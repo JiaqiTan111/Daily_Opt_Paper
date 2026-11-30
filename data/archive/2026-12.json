@@ -1,0 +1,159 @@
+{
+  "papers": {
+    "arxiv:2611.37884:v1": {
+      "analysis": {
+        "analysis": "作者将四类应用统一写成目标级加权雅可比J∈R^{M×N}的记号，推导线性标量化步长会增加某一目标损失的一阶条件，从而把问题结构化为梯度方向冲突与归一化尺度问题；随后在长尾分类、自监督细胞分割、VAE/VQ-VAE生成模型和分子强化学习四个场景中分别构造目标向量，并对比LS与MGDA及其归一化变体、AMTL、UPGrad、平滑Tchebycheff标量化，以区分目标构造与聚合方法各自的增量效应。",
+        "challenges": [
+          "加权和更新可能导致单个目标损失上升，需给出一阶条件刻画",
+          "不同应用的目标数量与尺度差异大（最多100个类条件目标），归一化与分解方式影响显著",
+          "聚合方法并非普遍占优：UPGrad改进五目标VQ-VAE却劣化三目标基模型",
+          "多目标训练在GPU上的额外训练成本可能不可行",
+          "梯度诊断的局限性使收益解释需谨慎"
+        ],
+        "corresponding_authors": [
+          "Rasa Khosrowshahli",
+          "Yifeng Li"
+        ],
+        "evidence": [
+          {
+            "claim": "论文研究单任务学习中多目标优化方法何时优于固定线性标量化",
+            "location": "abstract",
+            "quote": "In this paper, we study when established multi-objective optimization (MOO) methods that aggregate objective-wise gradients improve on fixed linear scalarization (LS) in single-task learning."
+          },
+          {
+            "claim": "加权和更新可能最大化至少一个子目标",
+            "location": "abstract",
+            "quote": "The weighted sum of objectives reduces the objective-wise gradients to a single vector, so an update that minimizes the total objectives can maximize at least one of objectives."
+          },
+          {
+            "claim": "归一化MGDA在CelebA上降低VAE重建FID",
+            "location": "abstract",
+            "quote": "Objective-wise optimization improved selected outcomes such as normalized MGDA reduced VAE reconstruction FID on CelebA from 79.0 to 46.6"
+          },
+          {
+            "claim": "多目标强化学习提高同时满足三项性质标准的分子比例",
+            "location": "abstract",
+            "quote": "multi-objective reinforcement learning raised the share of molecules meeting all three property criteria from 23.5% to 54.1%"
+          },
+          {
+            "claim": "收益依赖分解、归一化与聚合方法",
+            "location": "abstract",
+            "quote": "The gains depended strongly on the decomposition, normalization, and aggregation method."
+          },
+          {
+            "claim": "UPGrad对五目标与三目标模型效果不一致",
+            "location": "abstract",
+            "quote": "UPGrad improved a five-objective VQ-VAE but degraded the three-objective base model."
+          },
+          {
+            "claim": "运行时开销范围为2%至64%",
+            "location": "abstract",
+            "quote": "Measured runtime overhead ranged from 2% to 64% over the corresponding scalarized baselines."
+          }
+        ],
+        "experiments": [
+          "长尾分类：10或100个类条件目标，比较LS与MOO方法；类平衡分解配合LS解释了大部分分类收益",
+          "自监督细胞分割：六目标BIDCell设定，在Xenium、MERFISH、CosMx三个空间转录组平台上以LS为1.0归一化比较空间形态指标，并展示分割输出样本",
+          "VAE/VQ-VAE：CelebA与CelebA-HQ上重建与KL目标；归一化MGDA将CelebA上VAE重建FID从79.0降至46.6；CelebA-HQ表中MGDA-GN在MSE重建下取得rFID 129.4437、gFID 134.9142，优于LS的149.5810/153.5041，但vanilla MGDA、UPGrad与AMTL-min在四项重建指标上均不如LS；UPGrad改进五目标VQ-VAE但劣化三目标基模型；摘要另述PSNR从20.46升至24.35并改善SSIM与SSNR（材料未指明具体方法配置）",
+          "分子先导优化：三奖励多目标强化学习使同时满足三项性质标准的分子比例从23.5%升至54.1%",
+          "运行时开销：相对对应标量化基线测得2%至64%的额外开销",
+          "提供VAE训练中聚合更新方向与LS更新方向的余弦相似度随epoch变化的曲线；材料未说明统一的公平计算预算校准细节"
+        ],
+        "first_affiliation": "布鲁克大学数学与科学学院计算机科学系，加拿大圣凯瑟琳斯",
+        "insight": "目标级梯度保留了加权和梯度所丢失的方向与幅度信息，因此可利用梯度冲突结构构造更新；但收益并非来自“多目标”标签本身，而取决于目标分解方式、归一化与聚合规则的匹配，且收益需与2%–64%的运行时开销权衡。",
+        "limitations": [
+          "收益强烈依赖分解、归一化与聚合方法，无法给出通用推荐",
+          "部分比较未将归一化与其他有效更新尺度变化完全隔离",
+          "梯度诊断存在局限",
+          "多GPU上多训练成本的顺序或同时执行可能不可行",
+          "细胞分割比较针对替换重叠损失后的适配训练形式"
+        ],
+        "method": [
+          "以偏好权重λ_m乘各目标梯度g_m=λ_m∇θL_m，组成加权雅可比J，每行对应一个目标梯度",
+          "以固定线性标量化LS为基线，将多个损失加权求和后反向传播",
+          "引入基于目标级梯度的聚合方法：MGDA及归一化变体（MGDA-LN/LGN/GN）、AMTL（min/median）、UPGrad，以及平滑Tchebycheff标量化STCH",
+          "在长尾分类中把交叉熵分解为最多100个类条件目标，并考察类平衡分解",
+          "在BIDCell U-Net 3+架构的自监督细胞分割中使用六个损失（核封装、细胞调用、过分割、多重分配、正/负标记损失），并将原重叠损失替换为多重分配损失",
+          "在变分与向量量化自编码器中使用2至5个目标（重建与KL正则等），比较BCE与MSE重建损失配置",
+          "在分子先导优化中把三个奖励属性作为目标，用多目标强化学习训练策略",
+          "汇总各应用的公式与结果，给出关于归一化敏感性、梯度诊断局限和运行时开销的实践建议"
+        ],
+        "motivation": "单任务网络常用加权和训练，但加权和把各目标梯度压成单一向量，最小化总目标可能最大化至少一个子目标；需要系统考察目标级梯度聚合的多目标优化方法在何种条件下优于固定线性标量化。",
+        "primary_topic": "单任务深度学习中基于目标梯度聚合的多目标优化方法比较",
+        "relation_to_research": "论文本身不针对生产调度或组合优化求解器，而是研究深度网络训练中多目标梯度的聚合；其目标级梯度冲突刻画、归一化敏感性与聚合方法失败案例，可迁移到以多目标损失训练调度策略网络或学习辅助搜索的评价网络这一环节（推测）。迁移到柔性作业车间、流水车间等多目标调度需要把完工时间、能耗、拖期等目标写成可微或近似可微的损失并验证梯度冲突条件，若用于强化学习调度智能体则需改造多目标奖励聚合；这些均为推测，非作者结论。",
+        "relevance_score": 6,
+        "setting": "研究单任务神经网络训练中多个损失准则如何组合的问题：决策对象是参数更新方向，目标是在M个目标损失（如重建与正则、空间与生物约束、多属性奖励、类条件风险）之间取得改进，关键约束是固定线性标量化（LS）可能使某一目标的单步更新变大（一阶条件），信息假设是每步可获得各目标对参数的梯度（加权雅可比），环境为四类静态监督/自监督/强化学习训练任务的离线训练过程；材料未说明在线或动态扰动环境。",
+        "tags": [
+          "多目标优化",
+          "梯度聚合",
+          "梯度冲突",
+          "线性标量化",
+          "MGDA",
+          "强化学习多目标奖励",
+          "长尾分类"
+        ],
+        "title_zh": "探索多目标优化在单任务模型学习中的潜力",
+        "uncertainty": "论文分类为cs.LG，核心是单任务深度学习训练而非生产调度或运筹求解；全文节选缺少部分实验协议、附录与完整表格数值，公平计算预算与统计显著性未充分呈现；因此相关性评为6（有具体迁移路径的相邻工作），迁移判断均属推测。",
+        "why_recommended": "对关注多目标约束优化与学习辅助求解的研究者，该文提供了少见的“负面结果+条件性收益”证据：目标级梯度聚合并非总是优于加权和，收益取决于目标分解与归一化，并量化了2%–64%的训练开销；这有助于在调度策略学习中审慎选择多目标训练机制、设计消融并报告计算预算，避免因术语相似而高估方法普适性。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-01T01:27:34.184126+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2611.37884v1",
+        "status": "not_found"
+      },
+      "final_score": 0.5322531893998804,
+      "provenance": {
+        "analyzed_at": "2026-11-30T17:28:27.566019Z",
+        "input_hash": "fd09255faf9343399af4cb148ef48e6eca5c6bdcab785786079761e6694522d5",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "full_text"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Single-task neural networks are often trained on a weighted sum of several criteria. Generative models balance reconstruction against latent regularization, self-supervised segmentation combines spatial and biological constraints, and reinforcement learning rewards aggregate several properties of one output. Even cross-entropy decomposes into class-conditional risks. The weighted sum of objectives reduces the objective-wise gradients to a single vector, so an update that minimizes the total objectives can maximize at least one of objectives. In this paper, we study when established multi-objective optimization methods that aggregate objective-wise gradients improve on fixed linear scalarization (LS) in single-task learning. We express four applications in a common Jacobian notation and state a first-order condition under which an LS step increases an individual loss. We then compare LS with MGDA and its normalized variants, AMTL, UPGrad, and smooth Tchebycheff scalarization on long-tailed classification with up to 100 class-wise objectives, self-supervised cell segmentation with six losses, variational and vector-quantized autoencoders with two to five objectives, and molecular lead optimization with three rewards. Objective-wise optimization improved selected outcomes such as normalized MGDA reduced VAE reconstruction FID on CelebA from 79.0 to 46.6, and multi-objective reinforcement learning raised the share of molecules meeting all three property criteria from 23.5% to 54.1%. The gains depended strongly on the decomposition, normalization, and aggregation method. Class-balanced decomposition with LS accounted for most classification gains, and UPGrad improved a five-objective VQ-VAE but degraded the three-objective base model. Measured runtime overhead ranged from 2% to 64% over the corresponding scalarized baselines. We derive practical guidance on when this added cost is justified.",
+          "authors": [
+            "Rasa Khosrowshahli",
+            "Brendan Park",
+            "Aws Al Jumaily",
+            "Tsz Yi Kwok",
+            "Qi Chen Gao",
+            "Maysara Al Jumaily",
+            "Beatrice Ombuki-Berman",
+            "Shahryar Rahnamayan",
+            "Yifeng Li"
+          ],
+          "canonical_id": "2611.37884",
+          "categories": [
+            "cs.LG"
+          ],
+          "comment": "22 pages including appendix.9 figures in the main text",
+          "pdf_url": "https://arxiv.org/pdf/2611.37884",
+          "published_at": "2026-11-27T18:35:51Z",
+          "source": "arxiv",
+          "title": "Exploring the Potential of Multi-objective Optimization for Single-task Model Learning",
+          "updated_at": "2026-11-27T18:35:51Z",
+          "url": "https://arxiv.org/abs/2611.37884",
+          "version": 1
+        },
+        "rank": 1,
+        "score": {
+          "base_score": 0.47682398072705523,
+          "exploration": 0.21566716016188076,
+          "matched_terms": [
+            "multi-objective optimization",
+            "reinforcement learning"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.4779994068449391,
+          "topic": 0.5511043791405668
+        }
+      },
+      "tier": "deep_read"
+    }
+  },
+  "schema_version": 1,
+  "updated_at": "2026-12-01T01:27:34.184126+08:00"
+}
