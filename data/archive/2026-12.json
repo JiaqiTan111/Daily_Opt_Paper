@@ -1,5 +1,1007 @@
 {
   "papers": {
+    "arxiv:2509.22023:v3": {
+      "analysis": {
+        "analysis": "作者把 NP 类问题的求解刻画为候选解迭代生成与验证的试错过程，用数独作为范例；在方法层面把规则模仿学习与 DFS 探索解耦，并通过 depth-1 guessing 的经验观察把猜测预算压缩到常数级；理论侧将这一设定形式化为与 Min-Sum Set Cover 的上下文变体的联系，以给出严格分析。材料未说明更细的下界、分解或图表示设计。",
+        "challenges": [
+          "LLM 在组合与算术问题上能力不足",
+          "在不使用外部工具或函数调用的前提下保证解的可行性",
+          "如何在搜索中做出有信息的猜测并有效回溯",
+          "如何减少猜测次数并对其理论刻画",
+          "将试错过程形式化为可分析的优化问题"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文以数独为范例，采用生成候选解并用验证器验证的试错方法求解 NP 类问题",
+            "location": "abstract",
+            "quote": "We address this gap through a novel trial & error approach for solving problems in the class NP, where candidate solutions are iteratively generated and efficiently validated using verifiers."
+          },
+          {
+            "claim": "方法使用普通 decoder-only Transformer（GPT-2），不依赖外部工具或函数调用",
+            "location": "abstract",
+            "quote": "our method employs a vanilla decoder-only Transformer (GPT-2) without external tools or function calling"
+          },
+          {
+            "claim": "方法结合规则模仿学习与含猜测和回溯的显式 DFS 探索",
+            "location": "abstract",
+            "quote": "Our method integrates imitation learning of simple Sudoku rules with an explicit Depth-First Search (DFS) exploration strategy involving informed guessing and backtracking."
+          },
+          {
+            "claim": "以最小化猜测次数为目标，并经验性显示多数数独至多一次猜测即可解出",
+            "location": "abstract",
+            "quote": "showing empirically that almost all Sudoku can be solved using the puzzle's rules with at most one guess"
+          },
+          {
+            "claim": "作者将设定与 Min-Sum Set Cover 的上下文变体建立形式化联系",
+            "location": "abstract",
+            "quote": "formalizing its connection to a contextual variant of Min-Sum Set Cover"
+          },
+          {
+            "claim": "在数独上报告 99% 准确率并优于先前神经符号方法",
+            "location": "abstract",
+            "quote": "We focus on the paradigmatic task of Sudoku and achieve state-of-the-art accuracy (99%) compared to prior neuro-symbolic approaches."
+          }
+        ],
+        "experiments": [
+          "在数独任务上报告 99% 准确率，作者称优于先前的神经符号方法",
+          "对比对象为先前的神经符号方法；与不使用定制架构的 vanilla GPT-2 设定对照",
+          "经验性结果显示几乎所有数独可用题目规则在至多一次猜测内解出",
+          "摘要未提供实例规模、运行时间、训练开销、公平计算预算、消融与泛化实验的细节"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "其有效性来自把“规则层面的模仿学习”与“显式 DFS 式试探—回溯”结合：模型先学会按数独规则局部推进，搜索层在不确定处做有信息的猜测并在失败时回溯，而验证器给出即时反馈；进一步把学习目标从模仿转移到最小化到达解之前的猜测次数，并经验性地发现多数数独至多一次猜测即可由规则完成，从而把试错成本压到很低。",
+        "limitations": [
+          "材料未说明"
+        ],
+        "method": [
+          "以 vanilla decoder-only Transformer（GPT-2）作为策略模型，不使用外部工具或函数调用",
+          "融合对数独简单规则的模仿学习",
+          "外接显式深度优先搜索（DFS）探索策略，包含有信息的猜测与回溯",
+          "用 verifier 对候选解做高效验证并驱动迭代试错",
+          "以最小化到达解所需猜测数为学习目标，采用 depth-1 guessing 设定",
+          "将设定形式化为上下文型 Min-Sum Set Cover 变体并做理论分析"
+        ],
+        "motivation": "大语言模型在语言任务上表现良好，但在可满足性、旅行商问题和基础算术等组合问题上仍显薄弱；作者希望缩小这一差距，探索一条不依赖定制架构与外部求解工具的通用试错路线。",
+        "primary_topic": "用试错、模仿学习与搜索结合训练解码器 Transformer 求解 NP 类组合问题",
+        "relation_to_research": "论文事实：它研究的是以数独为范例的 NP 类组合问题，方法核心是模仿学习加 DFS 式猜测回溯、以验证器闭环试错并最小化猜测次数。与智能优化、生产调度的关系属于间接迁移：其“规则学习+搜索回溯+验证反馈+最小化试探次数”的机制与学习辅助搜索、约束可行性验证的思路相通；推测若要迁移到柔性作业车间或流水车间调度，需要把调度可行性检查器、解构造状态与回溯动作重新定义，并处理目标函数优化而非唯一解判定，这些均非作者结论。",
+        "relevance_score": 6,
+        "setting": "论文研究 NP 类组合问题的求解：以数独为范例任务，决策对象是在解题过程中每一步填入的数字或作出的猜测，目标是以尽量少的猜测次数配合问题规则得到可行且正确的完整解；关键约束是仅使用一个 vanilla decoder-only Transformer（GPT-2），不借助外部工具或函数调用，候选解由 verifier 高效验证；信息假设与静态或动态环境属性材料未说明。",
+        "tags": [
+          "组合优化",
+          "Transformer",
+          "模仿学习",
+          "深度优先搜索",
+          "回溯",
+          "猜测最小化",
+          "Min-Sum Set Cover",
+          "数独"
+        ],
+        "title_zh": "通过高效试错教会 Transformer 求解组合问题",
+        "uncertainty": "仅能依据标题与摘要判断，缺少全文，无法核实实验设置、基线细节、计算预算与泛化表现；论文任务为数独这一唯一解判定问题，向生产调度等带目标优化的约束问题迁移的有效性完全未经作者验证，相关性评分因此定为 6。",
+        "why_recommended": "对关注学习辅助搜索与约束可行性的人而言，本文提供了一个干净的“神经策略+显式搜索+验证器”耦合范式，并把猜测次数作为可优化、可理论分析的量；其将试错过程形式化为 Min-Sum Set Cover 上下文变体的做法，对研究带验证反馈的组合求解与计算预算分配具有方法启发。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-02T03:17:09.849637+08:00",
+        "figures": [
+          {
+            "caption": "Example of a training transcript. Values in blue brackets indicate the multiple valid labels for the output of each token during the rule-application step. Yellow brackets show the set of valid candidates when the model reaches a guess token at a given level. The selected guess is shown as a gray circle with yellow outline. If it leads to a dead end, a follow-up guess is made at the same cell.",
+            "label": "Figure 2",
+            "number": 2,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2509.22023/v3/fig2-panel1.png",
+                "original_url": "https://arxiv.org/html/2509.22023v3/figures/transcript_fig.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2509.22023v3#S3.F2"
+          }
+        ],
+        "html_url": "https://arxiv.org/html/2509.22023v3",
+        "status": "available"
+      },
+      "final_score": 0.550674663203347,
+      "provenance": {
+        "analyzed_at": "2026-12-01T19:19:46.081128Z",
+        "input_hash": "cf57326d1b501f7b93a4c76f767f991be93b39193c671fc130fed48eb9fa5d44",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Despite their proficiency in various language tasks, Large Language Models (LLMs) struggle with combinatorial problems like Satisfiability, Traveling Salesman Problem, or even basic arithmetic. We address this gap through a novel trial & error approach for solving problems in the class NP, where candidate solutions are iteratively generated and efficiently validated using verifiers. We focus on the paradigmatic task of Sudoku and achieve state-of-the-art accuracy (99%) compared to prior neuro-symbolic approaches. Unlike prior work that used custom architectures, our method employs a vanilla decoder-only Transformer (GPT-2) without external tools or function calling. Our method integrates imitation learning of simple Sudoku rules with an explicit Depth-First Search (DFS) exploration strategy involving informed guessing and backtracking. Moving beyond imitation learning, we seek to minimize the number of guesses until reaching a solution. This is achieved using depth-1 guessing, showing empirically that almost all Sudoku can be solved using the puzzle's rules with at most one guess. We provide a rigorous analysis of this setup formalizing its connection to a contextual variant of Min-Sum Set Cover, a well-studied problem in algorithms and stochastic optimization.",
+          "authors": [
+            "Panagiotis Giannoulis",
+            "Yorgos Pantis",
+            "Christos Tzamos"
+          ],
+          "canonical_id": "2509.22023",
+          "categories": [
+            "cs.LG"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2509.22023",
+          "published_at": "2025-09-26T07:57:34Z",
+          "source": "arxiv",
+          "title": "Teaching Transformers to Solve Combinatorial Problems through Efficient Trial & Error",
+          "updated_at": "2026-11-29T10:23:26Z",
+          "url": "https://arxiv.org/abs/2509.22023",
+          "version": 3
+        },
+        "rank": 19,
+        "score": {
+          "base_score": 0.5103175694606309,
+          "exploration": 0.6889048589972444,
+          "matched_terms": [
+            "traveling salesman",
+            "transformer",
+            "stochastic optimization"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.5528538478686377,
+          "topic": 0.4471394071907392
+        }
+      },
+      "tier": "browse"
+    },
+    "arxiv:2511.03340:v2": {
+      "analysis": {
+        "analysis": "作者利用问题的双层结构：外层用分支切割枚举整数策略组合，内层将每个参与者的最优反应嵌入为约束。在仿射整数约束假设下，根节点问题是线性规划，因而可在最优顶点处用LP基锥构造交集割；作者证明在三类成本函数条件下存在(α,β)-NE-free集，从而保证交集割或梯度割可切掉当前整数可行解。对标准NEP引入另一种割并借助“每个参与者只有有限个不同最优反应集”假设证明有限终止；对GNEP借用固定重复整数剖面的回退策略保证终止。还基于该B&C设计单树二分搜索以计算最优近似参数。",
+        "challenges": [
+          "混合整数可行域非凸，经典均衡存在性定理不适用，均衡可能不存在",
+          "需要在有限时间内要么找到近似均衡要么证明其不存在",
+          "交集割的存在性依赖成本函数形态与约束结构，需分别在多种函数条件下证明",
+          "广义纳什情形下有限终止性需要额外的回退策略",
+          "最优近似参数(α,β)本身是待搜索对象，需在单棵树内完成搜索"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文研究混合整数广义纳什博弈的近似均衡计算，并提出分支切割方法",
+            "location": "abstract",
+            "quote": "We propose a branch-and-cut (B&C) method that, upon termination, computes such approximate equilibria or proves their non-existence."
+          },
+          {
+            "claim": "近似概念同时包含乘性与加性松弛",
+            "location": "abstract",
+            "quote": "We consider an approximation concept that incorporates both multiplicative and additive relaxations of optimality."
+          },
+          {
+            "claim": "交集割的存在性依赖仿射整数约束与三类成本函数条件",
+            "location": "abstract",
+            "quote": "we adopt intersection cuts and show their existence under the assumption of affine integer-valued constraints and that each player's cost function satisfies one of three conditions"
+          },
+          {
+            "claim": "对标准NEP情形引入另一种割并在有限最优反应集假设下证明有限终止",
+            "location": "abstract",
+            "quote": "we introduce an alternative type of cut and show that the method terminates finitely, provided that each player has only finitely many distinct best-response sets"
+          },
+          {
+            "claim": "基于B&C提出单树二分搜索以计算最优近似均衡",
+            "location": "abstract",
+            "quote": "we introduce a single-tree binary-search method to compute best-approximate equilibria"
+          },
+          {
+            "claim": "实验覆盖混合整数流博弈与凹二次成本函数广义纳什均衡",
+            "location": "abstract",
+            "quote": "we implemented these methods and present numerical results for a class of mixed-integer flow games and for generalized Nash equilibrium problems with concave quadratic cost functions"
+          }
+        ],
+        "experiments": [
+          "在混合整数流博弈与凹二次成本函数的广义纳什均衡两类实例上做了数值研究，验证方法适用性",
+          "单树变体中，simple binary search在找最优乘性参数上效率低于其他三个变体，而singleTree、singleTree+Cuts、singleTree+allCuts三者表现相近；材料称三者差异的进一步实验超出本文范围",
+          "对singleTree+Cuts，12.9%的实例找到了α=1的近似NE；α=10处的曲线突变是起始值α⁺取10造成的伪影，α>10段的变化表明第一次B&C调用证明了不存在性，α≤10段表明第一次调用即找到近似NE",
+          "在该实例集上，singleTree+Cuts仅在3个实例上以α=10证明不存在性，对200个实例证明了存在性，另有247个实例（54.9%）在第一次B&C调用结束前停止",
+          "对凹二次广义博弈，在270个实例中寻找使(α,1)-NE存在的最小乘性参数α，并报告了NEP实现博弈两个实例上(α,…,α,1),(β,…,β,0)型均衡的α下确界（容差0.01）；具体基线对比与运行时间细节材料未完整说明"
+        ],
+        "first_affiliation": "特里尔大学数学系（Trier University, Department of Mathematics）",
+        "insight": "核心洞察在于：把“策略剖面是否为(α,β)-近似均衡”这一否定条件（即存在某参与者可显著改进）编码为可被切割掉的凸区域，从而在分支切割框架中用交集割（intersection cuts）与梯度割逐步排除非均衡点；当节点问题在仿射整数约束假设下保持为线性规划时，交集割可由LP基锥构造，使搜索既保持有限终止性又可给出不存在性证明。",
+        "limitations": [
+          "交集割的推导依赖仿射整数约束与三类成本函数条件，未来工作拟将仿射约束放松为凸约束",
+          "有限终止性在GNEP情形需要类似的最优反应集有限假设并借助回退策略",
+          "数值研究规模有限，作者自称是“small numerical study”，更全面的算法变体比较超出本文范围",
+          "单树二分搜索需在一定简化假设下才能计算最优近似均衡"
+        ],
+        "method": [
+          "定义(α,β)-近似纳什均衡：对任意参与者i与任意可行偏离y_i，有π_i(x) ≤ α_i π_i(y_i,x_{-i}) + β_i",
+          "提出分支切割（B&C）算法：在节点上求解LP松弛，若解为近似均衡则终止，否则构造(α,β)-NE-free集并生成交集割或梯度割",
+          "在仿射整数约束与三类成本函数条件下证明交集割的存在性；节点问题保持线性，割为仿射",
+          "针对标准NEP定义替代类型割，在有限最优反应集假设下证明有限终止",
+          "对GNEP采用固定重复整数剖面的回退策略，在类似假设下保证有限终止",
+          "基于B&C构建单树二分搜索，计算最优（最小）乘性近似参数α的近似均衡，并在实例上比较简单二分、singleTree、singleTree+Cuts、singleTree+allCuts等变体"
+        ],
+        "motivation": "混合整数广义纳什博弈在电力市场、通信网络、交通系统等应用中出现，但整数性使经典凸性存在性定理失效，已有文献证明许多电力与天然气市场实例根本不存在精确均衡；同时要求所有参与者都能全局最优求解非凸问题也不现实。因此需要研究近似均衡的计算方法，并能给出存在性或不存在性的确定结论。",
+        "primary_topic": "混合整数广义纳什均衡问题的近似均衡计算与分支切割算法",
+        "relation_to_research": "论文本身研究的是博弈均衡计算，并非生产调度问题；但其分支切割机制、以割平面否定“可改进偏离”的建模思路、以及在单棵树内搜索最优近似参数的二分策略，与学习辅助搜索、数学规划求解器的割管理有方法层面的共性。推测：若将参与者最优反应替换为调度子问题的智能求解器或近似反应预言机，并把非均衡点编码为割，则可能迁移到多主体分布式调度中的策略稳定性评估；这一迁移需要可行域具备仿射整数结构或可构造有效割，且需保证预言机精度，属于推测而非作者结论。",
+        "relevance_score": 6,
+        "setting": "研究对象是混合整数广义纳什均衡问题（GNEP）：每个参与者求解一个目标函数与可行域都依赖对手策略的混合整数优化问题，目标是寻找或证明不存在(α,β)-近似纳什均衡，其中α≥1为乘性松弛、β≥0为加性松弛。关键约束是参与者策略含整数变量导致可行集非凸，且由于可行域随对手策略变化，均衡可能不存在；信息假设是各参与者的成本函数与约束对全体策略剖面的依赖形式已知（满足凸性/可微、凹性加仿射依赖或对对手策略凸且Lipschitz连续三类条件之一），环境为静态一次性博弈，材料未说明动态或多阶段设定。",
+        "tags": [
+          "广义纳什均衡",
+          "混合整数博弈",
+          "近似均衡",
+          "分支切割",
+          "交集割",
+          "整数规划",
+          "非合作博弈"
+        ],
+        "title_zh": "计算混合整数广义纳什博弈近似均衡的分支切割方法",
+        "uncertainty": "输入仅提供摘要与部分全文节选，数值实验的完整基线、实例规模、运行时间与训练开销未全部给出，部分实验数字来自节选片段可能不完整；此外论文与生产调度、强化学习或神经网络辅助求解没有直接方法联系，相关性评分（6）主要基于数学规划与割方法的可迁移性判断，而非论文主题本身。",
+        "why_recommended": "对关注数学规划与博弈交叉、约束可行性证明、以及“求解器内嵌搜索最优参数”的研究者有参考价值：它展示了如何在非凸、可能无解的问题上给出存在性与不存在性的确定性算法结论，并以割平面保证有限终止；这种严谨的终止性与可行性视角可启发生产调度中多主体协同与近似最优性证书的设计，尽管与车间调度本身无直接对应。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-02T03:17:09.849637+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2511.03340v2",
+        "status": "not_found"
+      },
+      "final_score": 0.6023349510623777,
+      "provenance": {
+        "analyzed_at": "2026-12-01T19:19:00.610262Z",
+        "input_hash": "2c1c4fb7ac3c9e5680105b82cf557b8e81f7889bd821c90dd5d5e1bce75b50b4",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "full_text"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Generalized Nash equilibrium problems with mixed-integer variables constitute an important class of games in which each player solves a mixed-integer optimization problem, where both the objective and the feasible set are parameterized by the rivals' strategies. However, such games are known for failing to admit exact equilibria and the assumption of all players being able to solve nonconvex problems to global optimality is questionable. This motivates the study of approximate equilibria. We consider an approximation concept that incorporates both multiplicative and additive relaxations of optimality. We propose a branch-and-cut (B&C) method that, upon termination, computes such approximate equilibria or proves their non-existence. For this, we adopt intersection cuts and show their existence under the assumption of affine integer-valued constraints and that each player's cost function satisfies one of three conditions: (i) convexity and differentiability in the entire strategy profile, (ii) concavity in the entire strategy profile and an affine dependence on the rivals' strategies, or, (iii) convexity in the rivals' strategies and Lipschitz continuity in the entire strategy profile. For the special case of standard Nash equilibrium problems, we introduce an alternative type of cut and show that the method terminates finitely, provided that each player has only finitely many distinct best-response sets. Based on these cuts, we further discuss a fallback strategy that guarantees finite termination for generalized Nash equilibrium problems under similar assumptions. Finally, based on the B&C method, we introduce a single-tree binary-search method to compute best-approximate equilibria. We implemented these methods and present numerical results for a class of mixed-integer flow games and for generalized Nash equilibrium problems with concave quadratic cost functions.",
+          "authors": [
+            "Alo\\\"is Duguet",
+            "Tobias Harks",
+            "Martin Schmidt",
+            "Julian Schwarz"
+          ],
+          "canonical_id": "2511.03340",
+          "categories": [
+            "cs.GT",
+            "math.OC"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2511.03340",
+          "published_at": "2025-11-05T10:15:49Z",
+          "source": "arxiv",
+          "title": "Branch-and-Cut for Computing Approximate Equilibria of Mixed-Integer Generalized Nash Games",
+          "updated_at": "2026-11-30T15:00:39Z",
+          "url": "https://arxiv.org/abs/2511.03340",
+          "version": 2
+        },
+        "rank": 8,
+        "score": {
+          "base_score": 0.6042453655679594,
+          "exploration": 0.5697752003577743,
+          "matched_terms": [
+            "mixed integer",
+            "mixed-integer",
+            "branch and cut"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.7448788372145267,
+          "topic": 0.5739129923004214
+        }
+      },
+      "tier": "deep_read"
+    },
+    "arxiv:2511.10426:v2": {
+      "analysis": {
+        "analysis": "作者利用有向无环图的拓扑结构，把定义在整图上的高维约束满足问题分解为定义在各个节点上的低维子问题；对每个子问题用采样方法获得可行域的内近似，再取这些子问题解集的笛卡尔积来收紧先验参数域，最后在此收紧后的域上求解完整图问题。摘要未说明作者如何证明分解的正确性或如何分析近似误差。",
+        "challenges": [
+          "组成函数和约束可能是黑箱、昂贵或专有的，无法获得闭式表达或梯度。",
+          "在完整图问题上直接采样会遭遇维数灾难。",
+          "需要保证分解后的子问题解集之积能够有效收紧先验参数域，且不破坏可行性认证。",
+          "论文声明未来才处理有环图与参数不确定性，说明当前方法受限于无环结构和确定性参数。"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文把决策可行性认证表述为约束满足问题，并关注有向无环图上组成函数的约束。",
+            "location": "abstract",
+            "quote": "Certifying feasibility in decision-making, critical in many industries, can be framed as a constraint satisfaction problem. This paper focuses on characterising a subset of parameter values from an a priori set that satisfy constraints on a directed acyclic graph of constituent functions."
+          },
+          {
+            "claim": "函数和约束可以求值，但不要求闭式，可能来自昂贵或专有仿真。",
+            "location": "abstract",
+            "quote": "The main assumption is that these functions and constraints may be evaluated for given parameter values, but they need not be known in closed form and could result from expensive or proprietary simulations."
+          },
+          {
+            "claim": "论文利用图结构把问题分解为节点上的低维子问题，以缓解维数灾难。",
+            "location": "abstract",
+            "quote": "To mitigate the curse of dimensionality, the paper contributes new methodology to leverage the graph structure for decomposing the problem into lower-dimensional subproblems defined on the respective nodes."
+          },
+          {
+            "claim": "论文的工作假设是子问题解集的笛卡尔积可在求解完整问题前收紧先验参数域，并用四个案例展示。",
+            "location": "abstract",
+            "quote": "The working hypothesis that the Cartesian product of the solution sets yielded by the subproblems will tighten the a priori parameter domain, before solving the full problem defined on the graph, is demonstrated through four case studies relevant to machine learning and engineering."
+          },
+          {
+            "claim": "作者明确把有环图和参数不确定性列为未来工作。",
+            "location": "abstract",
+            "quote": "Future research will extend this approach to cyclic graphs and account for parametric uncertainty."
+          }
+        ],
+        "experiments": [
+          "论文报告了四个与机器学习和工程相关的案例研究，用于展示“子问题解集笛卡尔积可在求解完整问题前收紧先验参数域”这一工作假设。",
+          "摘要未给出基线、实例规模、解质量指标、运行时间、采样预算、消融或泛化结果，因此这些方面均未验证或材料未说明。"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "核心洞察在于：约束是沿有向无环图的节点逐步构成的，每个节点只依赖其上游的局部函数与参数子集，因此可在节点层面定义低维子问题；这些子问题解集的笛卡尔积可以在求解完整图问题之前先收紧先验参数域，从而缩小后续搜索空间。论文通过四个机器学习和工程案例展示了这一工作假设。",
+        "limitations": [
+          "摘要明确说明，未来研究才会把方法扩展到有环图，并考虑参数不确定性；因此当前方法不覆盖这两类情形。"
+        ],
+        "method": [
+          "把有向无环图上的约束满足问题按节点拆分为低维子问题。",
+          "对各节点子问题采用采样方法，得到可行域的内近似解集。",
+          "取子问题解集的笛卡尔积，作为对先验参数域的收紧。",
+          "在收紧后的参数域上求解定义于完整图的问题，以完成可行性刻画。",
+          "方法假设函数和约束对给定参数可求值，但不要求闭式形式。"
+        ],
+        "motivation": "在许多工业决策中，认证可行性至关重要，而仅靠对完整图问题直接采样会遭遇维数灾难，因此需要利用图结构降低求解维度。",
+        "primary_topic": "有向无环图上数值约束满足问题的分解与可行域内近似",
+        "relation_to_research": "论文本身不是生产调度或智能优化论文，而是面向黑箱仿真约束的可行性认证与可行域刻画。它与本研究的相关性在于“分解加采样内近似”的机制：在生产调度中，如果可行性约束（如工艺路线、资源容量、交付窗口）可沿工序网络或供应链有向无环图局部求值，那么可以推测先按节点或阶段收紧参数与决策域，再用精确或启发式求解器处理全局问题；但这需要满足无环结构、约束可局部求值、子问题内近似不丢失全局可行解等条件。这一迁移只是推测，并非作者结论；论文未涉及车间调度、强化学习、神经网络辅助搜索或多目标优化。",
+        "relevance_score": 6,
+        "setting": "论文研究这样一个决策可行性认证问题：决策对象的参数取值来自一个先验集合，需要找出其中满足一组约束的参数子集；这些约束施加在由若干组成函数构成的有向无环图上。约束是硬约束，函数与约束对给定参数可求值，但无需闭式表达，且可能来自昂贵或专有的仿真。论文未说明具体的生产场景，也未说明环境是静态还是动态；从问题形式看，它是静态的参数可行性刻画问题，而参数不确定性被留作未来工作。",
+        "tags": [
+          "约束满足",
+          "有向无环图",
+          "问题分解",
+          "采样",
+          "可行域刻画",
+          "黑箱仿真"
+        ],
+        "title_zh": "有向无环图上数值约束满足问题的分解方法",
+        "uncertainty": "仅有标题与摘要，没有全文；子问题的具体定义、采样策略、内近似的严格性、案例细节和计算开销均未知，因此对方法有效性和可迁移性的判断存在较大不确定性。",
+        "why_recommended": "对关注约束可行性和计算预算的研究者，该文提供了一个可迁移的思路：在求解全局约束问题前，用图结构分解出低维子问题并做采样内近似，先收紧搜索域。它有助于思考生产调度中“先局部可行域收紧、再全局优化”的求解架构，以及黑箱仿真约束下的可行性认证。但由于缺少调度实例、学习机制和计算预算对比，它更适合作为方法论参考，不宜作为核心调度文献。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-02T03:17:09.849637+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2511.10426v2",
+        "status": "not_found"
+      },
+      "final_score": 0.4518396760980226,
+      "provenance": {
+        "analyzed_at": "2026-12-01T19:20:37.977412Z",
+        "input_hash": "5f2008db6c6f86fbc340aa4fcb1cd3d6afb2d3618a64f658cef0fb32d362f12f",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Certifying feasibility in decision-making, critical in many industries, can be framed as a constraint satisfaction problem. This paper focuses on characterising a subset of parameter values from an a priori set that satisfy constraints on a directed acyclic graph of constituent functions. The main assumption is that these functions and constraints may be evaluated for given parameter values, but they need not be known in closed form and could result from expensive or proprietary simulations. This setting lends itself to using sampling methods to gain an inner approximation of the feasible domain. To mitigate the curse of dimensionality, the paper contributes new methodology to leverage the graph structure for decomposing the problem into lower-dimensional subproblems defined on the respective nodes. The working hypothesis that the Cartesian product of the solution sets yielded by the subproblems will tighten the a priori parameter domain, before solving the full problem defined on the graph, is demonstrated through four case studies relevant to machine learning and engineering. Future research will extend this approach to cyclic graphs and account for parametric uncertainty.",
+          "authors": [
+            "Max Mowbray",
+            "Nilay Shah",
+            "Beno\\^it Chachuat"
+          ],
+          "canonical_id": "2511.10426",
+          "categories": [
+            "eess.SY",
+            "cs.SY"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2511.10426",
+          "published_at": "2025-11-13T15:45:40Z",
+          "source": "arxiv",
+          "title": "A Decomposition Approach to Solving Numerical Constraint Satisfaction Problems on Directed Acyclic Graphs",
+          "updated_at": "2026-11-29T16:18:37Z",
+          "url": "https://arxiv.org/abs/2511.10426",
+          "version": 2
+        },
+        "rank": 39,
+        "score": {
+          "base_score": 0.3306175929054956,
+          "exploration": 0.1818671046805799,
+          "matched_terms": [
+            "constraint satisfaction"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.5880179356099119,
+          "topic": 0.29957477733992394
+        }
+      },
+      "tier": "browse"
+    },
+    "arxiv:2609.07302:v2": {
+      "analysis": {
+        "analysis": "作者先以 12 个制造相关参数的 1501 个物理仿真设计生成 1442 个质量受控样本，为各目标训练专属代理模型；随后用总阶 Sobol 分析刻画各参数对三个目标的敏感性并指出排序差异；再以跨目标排序并集策略保留对至少一个目标有影响的变量，在降维后的空间上执行进化 Pareto 优化，并用原始物理模型重新评估优化候选以确认改进。",
+        "challenges": [
+          "退化的慢时间尺度评估与能量密度、充电时间的快时间尺度评估在计算组织上不一致",
+          "物理仿真昂贵，难以支撑大规模多目标进化所需的重复评估",
+          "三个目标对设计参数的敏感性排序不同，统一降维可能损害部分目标",
+          "代理模型近似误差可能使 Pareto 前沿偏离真实物理模型下的可行解"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文采用按时间尺度拆分的代理辅助框架，分别评估快、慢时间尺度的目标",
+            "location": "abstract",
+            "quote": "This work develops a timescale-aware surrogate-assisted framework that evaluates energy density and charging time in the fast timescale and battery degradation in the slow timescale."
+          },
+          {
+            "claim": "作者用目标专属代理模型支撑总阶 Sobol 敏感性分析，并发现三目标参数排序不同",
+            "location": "abstract",
+            "quote": "Objective-specific surrogates support total-order Sobol analysis, which reveals distinct parameter rankings across the three metrics."
+          },
+          {
+            "claim": "采用跨目标排序并集策略保留对任一目标有影响的变量后再做进化 Pareto 优化",
+            "location": "abstract",
+            "quote": "A cross-objective rank-union strategy then retains variables influential to at least one objective before evolutionary Pareto optimization."
+          },
+          {
+            "claim": "用原始物理模型回验优化候选，确认三指标均优于参考电池",
+            "location": "abstract",
+            "quote": "Re-evaluation of the optimized candidates using the original physics-based models confirms designs that outperform the reference cell in all three metrics."
+          },
+          {
+            "claim": "摘要给出三个目标各自最优解的改进幅度，但未说明基线算法对比",
+            "location": "abstract",
+            "quote": "Attained by different designs, the objective-wise best solutions can reduce battery capacity loss by 40%, increase volumetric energy density by 19%, and shorten charging time by 30%."
+          }
+        ],
+        "experiments": [
+          "物理仿真覆盖 1501 个电池设计，经质量控制得到 1442 个样本、12 个制造相关参数",
+          "敏感性分析显示三个目标的参数排序存在明显差异",
+          "重新用原始物理模型评估后，优化候选在全部三个指标上均优于参考电池",
+          "各目标最优解由不同设计取得：容量损失降低 40%，体积能量密度提高 19%，充电时间缩短 30%",
+          "摘要未给出与基线多目标算法的对比、计算预算的公平性、训练开销、代理模型精度或泛化性验证结果"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "该方法有效的关键，在于它充分利用了目标在时间尺度上的可分性以及它们在参数敏感性上的差异：把快速与慢速演化的目标分开评估，用目标专属代理模型代替昂贵的物理仿真；再通过敏感性排序的跨目标并集保留对任一目标有影响的变量。这样在不丢弃任一目标关键变量的前提下压缩搜索维度，使跨时间尺度的 Pareto 探索在计算上可行。",
+        "limitations": [
+          "材料未说明"
+        ],
+        "method": [
+          "构建时间尺度感知的代理辅助框架：快时间尺度评估能量密度与充电时间，慢时间尺度评估电池退化",
+          "基于 1501 个电池设计的物理仿真生成 1442 个质量受控样本，覆盖 12 个制造相关参数",
+          "为各目标训练目标专属代理模型",
+          "在代理模型上进行总阶 Sobol 敏感性分析，得到三个目标的参数排序",
+          "采用跨目标排序并集策略保留对至少一个目标有影响的变量，实现变量约简",
+          "在约简变量空间上执行进化 Pareto 多目标优化",
+          "用原始物理模型重新评估优化候选，验证其相对参考电池的表现"
+        ],
+        "motivation": "电池单元设计需要同时平衡能量密度、快充能力与退化，但这些指标在不同时间尺度上演化，联合优化代价高昂。直接用物理仿真驱动的多目标进化优化难以承担大范围评估开销，因此需要一种在不牺牲多目标探索能力的前提下降低计算成本的方法。",
+        "primary_topic": "时间尺度感知的代理辅助多目标进化优化及在电池单元设计中的应用",
+        "relation_to_research": "论文属于代理辅助进化多目标优化，与智能优化和学习辅助搜索直接相关；其时间尺度分治、目标专属代理、基于敏感性分析的变量约简和原模型回验流程，在方法论上可以迁移到生产调度中的多目标仿真优化，例如同时考虑能效、交付期与设备退化的调度。迁移属于推测：需要把制造设计参数替换为调度决策变量，并验证代理模型在离散或混合整数调度空间中的精度；届时还需重新界定每个目标对应的时间尺度分解方式和约束可行性处理方式，论文本身不涉及生产调度。",
+        "relevance_score": 6,
+        "setting": "论文研究电池单元设计中同时优化能量密度、快充能力和退化程度的工程多目标问题；决策对象是 12 个与制造相关的电池单元设计参数。三个目标在时间尺度上不同：能量密度和充电时间属于快时间尺度，退化属于慢时间尺度。目标是在物理仿真昂贵、目标相互冲突的条件下寻找 Pareto 候选解。摘要未说明具体的工艺或物理约束形式，也未说明运行环境的静态或动态性质。",
+        "tags": [
+          "代理辅助优化",
+          "多目标优化",
+          "进化算法",
+          "时间尺度分解",
+          "Sobol敏感性分析",
+          "变量约简",
+          "电池设计",
+          "多物理仿真"
+        ],
+        "title_zh": "面向能量密度、快充与退化的时间尺度感知代理辅助电池单元多目标优化",
+        "uncertainty": "只依据标题与摘要判断，没有全文，因此无法确认代理模型类型、进化算法配置、基线对比、计算预算设定、可行性约束处理、消融实验与统计显著性；相关性分数基于方法可迁移性而非作者对调度领域的结论。",
+        "why_recommended": "该论文给出了一个较完整的高代价多目标仿真优化流程：按目标时间尺度拆分评估、用目标专属代理模型近似、用敏感性驱动的变量并集做降维、最后用原模型回验候选解，涉及约束可行性与计算预算的权衡。对研究学习或代理辅助搜索与进化算法结合、并把此类机制迁移到生产调度与 AI4OR 的研究者，具有机制层面的参考价值；但其应用领域是电池设计，与调度问题仍有距离。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-02T03:17:09.849637+08:00",
+        "figures": [
+          {
+            "caption": "Workflow of the surrogate-assisted multi-objective optimization and PyBaMM confirmation procedure.",
+            "label": "Figure 1",
+            "number": 1,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2609.07302/v2/fig1-panel1.png",
+                "original_url": "https://arxiv.org/html/2609.07302v2/figures/figure1.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2609.07302v2#S1.F1"
+          }
+        ],
+        "html_url": "https://arxiv.org/html/2609.07302v2",
+        "status": "available"
+      },
+      "final_score": 0.551731912048119,
+      "provenance": {
+        "analyzed_at": "2026-12-01T19:19:36.133926Z",
+        "input_hash": "d74ef1c36e012810c6c838edca6bdffdce3d51b138b3a612acd57500d571407f",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Battery cell design must balance energy density, fast-charging capability, and degradation, yet these metrics evolve over different timescales and are costly to optimize jointly. This work develops a timescale-aware surrogate-assisted framework that evaluates energy density and charging time in the fast timescale and battery degradation in the slow timescale. Physics-based simulations of 1501 cell designs generate 1442 quality-controlled samples across 12 manufacturing-relevant parameters. Objective-specific surrogates support total-order Sobol analysis, which reveals distinct parameter rankings across the three metrics. A cross-objective rank-union strategy then retains variables influential to at least one objective before evolutionary Pareto optimization. Re-evaluation of the optimized candidates using the original physics-based models confirms designs that outperform the reference cell in all three metrics. Attained by different designs, the objective-wise best solutions can reduce battery capacity loss by 40%, increase volumetric energy density by 19%, and shorten charging time by 30%. The framework makes Pareto exploration across disparate electrochemical timescales computationally tractable, enabling systematic multi-objective optimization of battery cell design.",
+          "authors": [
+            "Qingbo Zhu",
+            "Changfu Zou",
+            "Yicun Huang",
+            "Chunqiu Xia",
+            "Torsten Wik"
+          ],
+          "canonical_id": "2609.07302",
+          "categories": [
+            "eess.SY",
+            "cs.SY"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2609.07302",
+          "published_at": "2026-09-07T10:20:55Z",
+          "source": "arxiv",
+          "title": "Timescale-aware surrogate-assisted multi-objective optimization of battery cell design for energy density, fast charging, and degradation",
+          "updated_at": "2026-11-30T13:29:57Z",
+          "url": "https://arxiv.org/abs/2609.07302",
+          "version": 2
+        },
+        "rank": 15,
+        "score": {
+          "base_score": 0.5122398400874889,
+          "exploration": 0.4763245323450666,
+          "matched_terms": [
+            "multi-objective optimization",
+            "surrogate-assisted"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.7332414466200098,
+          "topic": 0.4593580404331751
+        }
+      },
+      "tier": "browse"
+    },
+    "arxiv:2609.18130:v2": {
+      "analysis": {
+        "analysis": "作者通过系统实证分析：先评估TabPFNv2在不同适应度景观、不同样本规模和维度下的基础预测能力，再将其分别集成到离线与在线SAEA框架中，在单目标、多目标、约束、组合、混合变量及工程优化问题上与传统代理模型进行预测性能和优化性能的比较，并基于观察讨论适用性与局限性。",
+        "challenges": [
+          "离线SAEA中静态离线数据无法动态更新，易受分布外误差导致的“虚假最优”问题影响",
+          "TabPFNv2在不同样本规模和维度下的预测特性尚不明确",
+          "SAEA与贝叶斯优化框架差异大，需要多种SAEA设置下的系统评估",
+          "约束、多目标、组合、混合变量等不同问题场景对代理模型的要求差异显著"
+        ],
+        "corresponding_authors": [
+          "Handing Wang"
+        ],
+        "evidence": [
+          {
+            "claim": "代理模型对SAEA性能影响很大，传统代理模型表征能力有限。",
+            "location": "abstract",
+            "quote": "surrogate models are used to reduce the number of expensive evaluations and can substantially influence optimization performance"
+          },
+          {
+            "claim": "本文对TabPFNv2在离线与在线SAEA设置中的多种问题场景进行实证评估。",
+            "location": "abstract",
+            "quote": "we evaluate its performance in both offline and online SAEA settings across various problem scenarios, including single-objective, multi-objective, constrained, combinatorial, mixed-variable, and engineering optimization problems"
+          },
+          {
+            "claim": "实验结果表明TabPFNv2的有效性依赖于问题场景，并未一致优于传统代理模型。",
+            "location": "abstract",
+            "quote": "the effectiveness of TabPFNv2 is problem dependent, and it does not consistently outperform conventional surrogate models across all considered scenarios"
+          },
+          {
+            "claim": "作者声明通讯作者为Handing Wang，第一单位为西安电子科技大学人工智能学院。",
+            "location": "supplied_full_text",
+            "quote": "Corresponding author: Handing Wang"
+          },
+          {
+            "claim": "离线SAEA面临静态离线数据无法更新带来的虚假最优问题。",
+            "location": "supplied_full_text",
+            "quote": "Its primary technical bottleneck is the vulnerability to the “false optima” problem, where the EA converges toward regions the surrogate misleadingly predicts as promising due to out-of-distribution (OOD) errors."
+          }
+        ],
+        "experiments": [
+          "实验覆盖单目标、多目标、约束、组合、混合变量和工程优化问题，并区分离线与在线SAEA设置",
+          "比较TabPFNv2与传统代理模型的预测性能和优化性能",
+          "实验结果表明TabPFNv2的有效性依赖于问题场景，并未在所有考虑场景中一致优于传统代理模型",
+          "摘要未给出具体数值结果、实例规模、运行时间或训练开销"
+        ],
+        "first_affiliation": "西安电子科技大学人工智能学院",
+        "insight": "TabPFNv2的有效性依赖于具体问题场景，其预训练先验并不能保证在所有SAEA场景中稳定优于传统代理模型；因此将其作为SAEA代理模型时需要结合问题类型、样本规模、维度以及离线/在线框架进行审慎选择，而非默认替代传统模型。",
+        "limitations": [
+          "TabPFNv2的有效性依赖于问题场景，不能在所有场景中稳定优于传统代理模型",
+          "离线SAEA中静态离线数据无法动态更新，存在分布外误差和虚假最优问题",
+          "作者未在摘要中系统列出全部局限性，正文中可能讨论了适用性限制和实际使用注意事项"
+        ],
+        "method": [
+          "将TabPFNv2作为Transformer-based表格基础模型，支持上下文学习，无需参数微调；给定支持集和查询特征，通过单次前向传播预测查询目标",
+          "TabPFNv2回归时输出非参数条形分布，将目标空间划分为K个预定义区间并采用分类式输出",
+          "在离线SAEA设置中将TabPFNv2用于代理构建与离线模型管理，包括数据预处理与挖掘、数据生成与增强、代理集成与选择",
+          "在在线SAEA设置中结合填充采样策略，代理先对后代种群做初步筛选，再选出少量关键候选进行真实评估",
+          "与传统代理模型（如GP、RBFN、SVR、树模型、NN）进行比较"
+        ],
+        "motivation": "代理模型对SAEA性能影响很大，传统代理模型（GP、RBFN、SVR、树模型、NN）结构简单、表征能力有限，难以拟合高维复杂适应度景观。TabPFNv2作为基于预训练先验的表格基础模型，在贝叶斯优化和个别SAEA研究中已显示出潜力，但缺乏跨多种SAEA设置的系统证据，因此作者开展实证研究。",
+        "primary_topic": "代理辅助进化算法中的代理模型选择与评估",
+        "relation_to_research": "该论文属于代理辅助进化算法与昂贵优化方向，与智能优化和学习辅助搜索直接相关，可作为学习辅助搜索中代理模型选择与评估的参考。论文未涉及生产调度、柔性作业车间等问题，也未验证调度约束下的表现；若迁移到生产调度，需要重新评估TabPFNv2在调度适应度景观、约束可行性和混合变量上的预测能力，这属于推测。",
+        "relevance_score": 6,
+        "setting": "研究设定为昂贵优化问题（EOPs），决策对象是候选解向量，目标是在有限昂贵评估预算下用代理辅助进化算法（SAEA）获得高质量解；关键约束是真实评估次数受限；信息假设是可用少量已评估的离线数据或在线逐步积累的评估数据来训练代理模型；环境包含单目标、多目标、约束、组合、混合变量和工程优化问题，静态问题设置，未说明动态扰动环境。",
+        "tags": [
+          "昂贵优化",
+          "代理辅助进化算法",
+          "TabPFNv2",
+          "表格基础模型",
+          "离线与在线SAEA",
+          "约束优化",
+          "多目标优化"
+        ],
+        "title_zh": "将表格基础模型作为昂贵进化优化中的代理模型进行基准测试",
+        "uncertainty": "仅依据摘要和部分全文节选，未获得完整实验数值、具体实例规模、统计检验和消融结果；作者单位信息来自全文节选，部分方法细节和局限性讨论可能不完整。",
+        "why_recommended": "对研究学习辅助搜索和代理模型选择的研究者有参考价值：它提供了跨多种SAEA设置的实证基准，提醒不能因基础模型带有“预训练先验”就默认其优于传统代理模型，并强调需要按问题类型、样本规模和维度评估代理模型，这与关注算法机制、约束可行性和公平计算预算的研究取向一致。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-02T03:17:09.849637+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2609.18130v2",
+        "status": "not_found"
+      },
+      "final_score": 0.6371677305507841,
+      "provenance": {
+        "analyzed_at": "2026-12-01T19:18:27.251299Z",
+        "input_hash": "04afab045fb49c92b4f41257f37563e13bd6ec230e7d4fe7bb8b1be2b0eea673",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "full_text"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Surrogate-assisted evolutionary algorithms (SAEAs) are effective approaches for solving expensive optimization problems (EOPs), where surrogate models are used to reduce the number of expensive evaluations and can substantially influence optimization performance. In recent years, tabular foundation models have attracted increasing attention, and the Tabular Prior-data Fitted Network (TabPFN) has been explored as a surrogate model for EOPs, showing promising predictive and optimization performance. Motivated by its potential application in SAEAs, this work presents an empirical investigation of TabPFNv2 as a surrogate model in evolutionary optimization. Specifically, we evaluate its performance in both offline and online SAEA settings across various problem scenarios, including single-objective, multi-objective, constrained, combinatorial, mixed-variable, and engineering optimization problems. We also compare TabPFNv2 with conventional surrogate models to examine its predictive and optimization performance under different settings. The experimental results indicate that the effectiveness of TabPFNv2 is problem dependent, and it does not consistently outperform conventional surrogate models across all considered scenarios. Based on these observations, we discuss its applicability and limitations in different optimization settings and highlight several practical considerations for incorporating it into SAEAs.",
+          "authors": [
+            "Lu Han",
+            "Jin Wang",
+            "Yuchen Li",
+            "Haoran Gu",
+            "Shulei Liu",
+            "Ziyang Shi",
+            "Wenao Lu",
+            "Handing Wang"
+          ],
+          "canonical_id": "2609.18130",
+          "categories": [
+            "cs.NE",
+            "cs.LG"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2609.18130",
+          "published_at": "2026-09-16T05:08:36Z",
+          "source": "arxiv",
+          "title": "Benchmarking Tabular Foundation Models as Surrogates in Expensive Evolutionary Optimization",
+          "updated_at": "2026-11-29T02:38:17Z",
+          "url": "https://arxiv.org/abs/2609.18130",
+          "version": 2
+        },
+        "rank": 3,
+        "score": {
+          "base_score": 0.6675776919105166,
+          "exploration": 0.6172141552610233,
+          "matched_terms": [
+            "evolutionary optimization",
+            "expensive optimization",
+            "surrogate-assisted"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.5099631502468183,
+          "topic": 0.727
+        }
+      },
+      "tier": "deep_read"
+    },
+    "arxiv:2609.35651:v3": {
+      "analysis": {
+        "analysis": "材料未说明作者对问题结构的具体分析方式；从摘要只能看出作者以 D4orm 的动力学感知扩散去噪为基本构件，将候选控制轨迹的形变优化与海量并行采样结合，并通过解耦、滚动时域和分布式三种架构应对可扩展性、在线反馈和资源受限需求。",
+        "challenges": [
+          "非凸、多模态、高维轨迹空间的高效搜索",
+          "在采样优化中保证运动学与动力学可行且无冲突",
+          "大规模机器人数量下的可扩展性",
+          "在线运行与反馈控制下的实时性",
+          "资源受限平台上的分布式与全自主部署"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文以 D4orm 动力学感知扩散去噪框架为基础，通过大规模并行采样生成轨迹。",
+            "location": "abstract",
+            "quote": "This work builds upon D4orm, a dynamics-aware diffusion-denoising framework, and develops a family of planning architectures for diverse operational requirements."
+          },
+          {
+            "claim": "扩散去噪结构迭代优化候选控制轨迹的形变，生成动力学可行且无冲突的轨迹。",
+            "location": "abstract",
+            "quote": "Its diffusion-denoising structure iteratively optimizes deformations to candidate control trajectories, providing an efficient and versatile paradigm for generating kinodynamically feasible and conflict-free trajectories."
+          },
+          {
+            "claim": "作者提出解耦规划器、带反馈控制的在线滚动时域规划器和资源受限下的分布式规划器。",
+            "location": "abstract",
+            "quote": "we present a decoupled planner for improved scalability, an online receding-horizon planner with feedback control, and a distributed planner for resource-constrained settings."
+          },
+          {
+            "claim": "实验表明基于 D4orm 的方法比 MPPI 和学习型扩散模型方法更快、更可靠地找到高质量解。",
+            "location": "abstract",
+            "quote": "D4orm-based approaches find high-quality solutions faster and more reliably than other sampling-based optimization methods, such as MPPI, as well as a learned diffusion-model-based method."
+          },
+          {
+            "claim": "论文展示十架真实四旋翼零样本部署、100 个仿真机器人去冲突和六台地面机器人机载分布式终身运行。",
+            "location": "abstract",
+            "quote": "zero-shot deployment on ten real quadrotors with obstacles, large-scale deconfliction with 100 simulated robots, and fully onboard distributed ``lifelong'' operation with six ground robots."
+          }
+        ],
+        "experiments": [
+          "在二维与三维环境中使用差速驱动和全向机器人进行评估",
+          "报告基于 D4orm 的方法相较 MPPI 等采样优化方法以及一种基于学习的扩散模型方法，能更快、更可靠地找到高质量解",
+          "展示在十架真实四旋翼（含障碍物）上的零样本部署",
+          "展示 100 个仿真机器人的大规模去冲突",
+          "展示六台地面机器人完全机载的分布式“终身”运行",
+          "摘要未给出具体成功率、运行时间、轨迹代价或训练开销等数值，也未说明消融与公平计算预算设置"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "核心洞察是把轨迹规划转化为对候选控制轨迹的迭代“去噪—形变”优化：通过大规模并行采样覆盖多模态解空间，并让扩散去噪结构反复修正轨迹形变，从而在采样类优化中同时获得动力学可行性与无冲突性；该范式可作为通用构建模块，按需组合成解耦、滚动时域反馈和分布式规划器，以换取可扩展性和在线适应能力。",
+        "limitations": [
+          "材料未说明"
+        ],
+        "method": [
+          "以 D4orm 动力学感知扩散去噪框架为基础，通过大规模并行采样在 GPU 等现代计算架构上生成候选控制轨迹",
+          "扩散去噪结构对候选控制轨迹的形变进行迭代优化，输出满足运动学与动力学可行且无冲突的轨迹",
+          "构建解耦式规划器以提升可扩展性",
+          "构建带反馈控制的在线滚动时域规划器",
+          "构建面向资源受限场景的分布式规划器"
+        ],
+        "motivation": "多机器人轨迹规划因非凸、多模态和高维而计算困难，传统数值优化难以兼顾求解速度、可靠性与可扩展性；作者希望利用现代 GPU 的大规模并行采样能力，建立一套可适配不同运行需求的扩散去噪规划框架。",
+        "primary_topic": "基于扩散去噪采样的多机器人轨迹规划",
+        "relation_to_research": "论文事实：该工作研究多机器人轨迹规划，采用扩散去噪采样优化，并给出解耦、滚动时域和分布式三类规划架构及真实与大规模仿真验证。迁移设想（推测）：其“并行采样 + 迭代去噪形变”的机制可能启发生产调度中的候选解生成与修复，例如把调度方案编码为候选轨迹式的高维决策序列，用去噪网络迭代修正以满足机器能力、工序先后与冲突约束；但迁移需解决离散决策与连续轨迹的表示差异、约束可行性保障、目标函数嵌入以及公平计算预算下的比较问题。",
+        "relevance_score": 6,
+        "setting": "研究多机器人轨迹规划问题：在非凸、多模态、高维的动力学约束下，为多个机器人生成满足运动学与动力学可行性且无冲突的轨迹；目标是在此约束下高质量、快速且可靠地求解。环境包括二维与三维、差速驱动与全向机器人，并提供在线反馈控制与分布式资源受限运行模式。机器人数量、避障模型、通信假设和动态扰动形式等具体设定材料未说明。",
+        "tags": [
+          "多机器人协调",
+          "轨迹规划",
+          "扩散去噪",
+          "采样优化",
+          "分布式规划",
+          "滚动时域",
+          "GPU并行采样"
+        ],
+        "title_zh": "去噪多机器人轨迹规划",
+        "uncertainty": "仅有标题与摘要，缺少问题形式化、网络结构、训练细节、约束处理方式、实验数值与消融结果；无法确认其约束可行性保障机制、计算预算设置及与生产调度问题的可迁移程度，因此相关性评为 6 而非更高。",
+        "why_recommended": "虽然该论文面向多机器人轨迹规划而非车间调度，但其将扩散去噪作为学习辅助搜索算子、并通过解耦与滚动时域架构兼顾可扩展性与在线反馈的思路，对 AI4OR 中“学习辅助搜索 + 并行采样 + 约束可行解生成”的研究具有方法借鉴价值；同时其与 MPPI、学习型扩散基线的对比以及大规模、真实系统验证，为评估采样优化方法的可靠性与部署性提供了参考范式。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-02T03:17:09.849637+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2609.35651v3",
+        "status": "html_unavailable"
+      },
+      "final_score": 0.5952491053200689,
+      "provenance": {
+        "analyzed_at": "2026-12-01T19:18:37.972220Z",
+        "input_hash": "f1e898728ad965060a19221dca7af4e05cbcdeb9b66a466d5aa0b701aca8c028",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Multi-robot trajectory planning is a fundamental problem in multi-robot coordination but remains computationally challenging due to its nonconvex, multimodal, and high-dimensional nature. This work builds upon D4orm, a dynamics-aware diffusion-denoising framework, and develops a family of planning architectures for diverse operational requirements. Unlike conventional numerical optimization methods, D4orm employs sampling-based optimization to generate solution trajectories through massively parallel sampling, leveraging modern computing architectures such as GPUs. Its diffusion-denoising structure iteratively optimizes deformations to candidate control trajectories, providing an efficient and versatile paradigm for generating kinodynamically feasible and conflict-free trajectories. Using D4orm as the building block for advanced planners, we present a decoupled planner for improved scalability, an online receding-horizon planner with feedback control, and a distributed planner for resource-constrained settings. Evaluations with differential-drive and holonomic robots in 2D and 3D environments demonstrate that D4orm-based approaches find high-quality solutions faster and more reliably than other sampling-based optimization methods, such as MPPI, as well as a learned diffusion-model-based method. We further demonstrate zero-shot deployment on ten real quadrotors with obstacles, large-scale deconfliction with 100 simulated robots, and fully onboard distributed ``lifelong'' operation with six ground robots. Overall, these results establish diffusion denoising as a scalable and reliable framework for multi-robot coordination. Code and video: https://github.com/proroklab/d4orm",
+          "authors": [
+            "Yuhao Zhang",
+            "Keisuke Okumura",
+            "Ajay Shankar",
+            "Amanda Prorok"
+          ],
+          "canonical_id": "2609.35651",
+          "categories": [
+            "cs.RO",
+            "cs.MA"
+          ],
+          "comment": "Accepted to IEEE Transactions on Robotics (T-RO) 2026",
+          "pdf_url": "https://arxiv.org/pdf/2609.35651",
+          "published_at": "2026-09-28T17:18:58Z",
+          "source": "arxiv",
+          "title": "Denoising Multirobot Trajectories",
+          "updated_at": "2026-11-30T16:18:50Z",
+          "url": "https://arxiv.org/abs/2609.35651",
+          "version": 3
+        },
+        "rank": 6,
+        "score": {
+          "base_score": 0.5913620096728525,
+          "exploration": 0.8136482301849223,
+          "matched_terms": [
+            "resource-constrained",
+            "diffusion model"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.7550583763373351,
+          "topic": 0.4810812704795515
+        }
+      },
+      "tier": "explore"
+    },
+    "arxiv:2611.15641:v2": {
+      "analysis": {
+        "analysis": "作者把地形分析问题转化为对已评估点插值曲面的水平集（等高线）分析：二维情形用超水平集的持久性过滤合并树识别峰，高维情形用射线投射水平集与爬山定位峰；再基于光滑峰附近的渐近几何规律（超水平集体积的 2/d 次幂线性消失、质心线性收敛、二阶矩刻画形状）对嵌套水平集做拟合，外推峰高、峰位置与形状。据此设计两种算法：CA-EA 在 GA、DE、PSO 中插入轮廓步，按外推峰高选择峰并从外推位置启动 Nelder–Mead 局部搜索，同时维护已探索峰记忆；CA-SAEA 面向昂贵优化，在代理筛选的子代与轮廓图峰值采样之间分配评估，从插值曲面最大值进入峰，以估计形状在各自信赖域内采样，并因少量解构建的图排序不可靠而保留多个候选峰并逐步缩减为一个。",
+        "challenges": [
+          "从少量已评估点构建的插值曲面所导出的峰值排序不可靠，需要多候选峰并在过程中逐步缩减。",
+          "高维中轮廓图的维度选择与降维方式未解决；射线投射水平集需要射线数随维度增长，且成本与 O(N^3) 的 RBF 拟合叠加。",
+          "射线投射假设峰周围区域星形，且只能看到峰可见部分，会漏掉病态拉长峰的长轴；峰值记忆使用固定半径 r_e。",
+          "方法假设少量在评估点尺度上光滑的峰；在 Rastrigin、Schwefel 等崎岖地形上插值会抹平精细结构，局部搜索落入附近局部最优。",
+          "轮廓步开销只有在评估昂贵时才划算，维度超过约几十维需要不同的水平集描述子。",
+          "峰数增多（如三十个峰）时相对 DYCORS/TS-DDEO 的优势变小，且在其上 ESA 在满预算下精度更高，说明选定峰后的收敛过程本身有待改进。"
+        ],
+        "corresponding_authors": [
+          "Jun Zhang"
+        ],
+        "evidence": [
+          {
+            "claim": "论文提出用已评估解的插值曲面轮廓估计峰的位置、高度与形状，并引导搜索到未探索的峰。",
+            "location": "abstract",
+            "quote": "This paper proposes contour-assisted evolutionary computation (CA-EC), which estimates the locations, heights and shapes of the peaks from the contours (level sets) of a surface interpolating the evaluated solutions and directs the search to unexplored peaks."
+          },
+          {
+            "claim": "二维用持久性过滤的合并树识别峰，高维用射线投射水平集爬山。",
+            "location": "abstract",
+            "quote": "Peaks are identified by a persistence-filtered merge tree of superlevel sets in two dimensions and by hill climbing with ray-cast level sets in higher dimensions."
+          },
+          {
+            "claim": "光滑峰附近超水平集体积的 2/d 次幂线性消失、质心线性逼近，可用于外推峰高与位置，二阶矩给出形状。",
+            "location": "abstract",
+            "quote": "Around a smooth peak in $d$ dimensions, the volume of the superlevel set raised to the power $2/d$ vanishes linearly at the peak height and its centroid approaches the peak location linearly; fitting these laws to nested level sets extrapolates peak height and location, and second moments give the shape."
+          },
+          {
+            "claim": "CA-EA 将轮廓步插入 GA、DE、PSO，从按外推峰高选出的峰的外推位置启动局部搜索。",
+            "location": "abstract",
+            "quote": "CA-EA inserts contour steps into a genetic algorithm, differential evolution or particle swarm optimization, each starting local search from the extrapolated location of a peak selected by extrapolated height."
+          },
+          {
+            "claim": "CA-SAEA 因少量解构建的图排序不可靠而维护多个候选峰并逐步缩减为一个。",
+            "location": "abstract",
+            "quote": "since maps built from few solutions rank peaks unreliably, it maintains several candidate peaks and progressively reduces them to one."
+          },
+          {
+            "claim": "方法假设少量在评估点尺度上光滑的峰，崎岖地形上插值抹平精细结构，局部搜索终止于附近局部最优。",
+            "location": "supplied_full_text",
+            "quote": "The method assumes a few peaks that are smooth on the scale of the evaluated points. On rugged landscapes such as Rastrigin and Schwefel, the interpolated surface smooths out the fine structure; the peaks of the map then correspond to the envelope of many local optima, and local searches end in nearby local optima."
+          },
+          {
+            "claim": "高维中轮廓图应在哪些维度计算、如何降维是作者认为的主要开放问题。",
+            "location": "supplied_full_text",
+            "quote": "A contour map describes the landscape in a low-dimensional space, so in a high-dimensional problem the question becomes which dimensions the map should be computed in and how the dimension should be reduced. We regard these two choices as the main open problem of the approach."
+          },
+          {
+            "claim": "轮廓步开销只有在评估昂贵时才划算，方法面向至多几十维、评估昂贵的地形。",
+            "location": "supplied_full_text",
+            "quote": "Finally, the overhead of a contour step pays off only when evaluations are expensive."
+          }
+        ],
+        "experiments": [
+          "二维基准上，CA-EA 所需评估次数显著少于底层 EA；节选称 GA 所需评估被降低 12 至 112 倍，且在多局部最优函数上带轮廓步的 GA 比从最好点做局部搜索的 GA 快 1.3 至 2.3 倍，大部分增益来自局部搜索本身。",
+          "CA-EA 在二维、五维与十维基准上测试；CA-SAEA 在自设计的多峰地形（峰高、朝向不同，拉长度不同，条件数最高 10^6）以及经典函数上，以 50d 次评估、五至三十维，对比 DYCORS、ESA 与 TS-DDEO。",
+          "节选称在方法所针对的地形（一到五个光滑峰及由单峰主导的经典函数）上，CA-SAEA 在一百维类函数的 83/96 上优于 DYCORS；对 TS-DDEO 的优势仅限约三分之一的 class-A 函数；DYCORS 在两个崎岖的 class-B 函数上更好。",
+          "作者披露 CA-SAEA 开发中修订了三个组件，其中保留多峰的第一阶段是在首批实验后加入，因此报告结果来自算法固定前未运行过任何算法的实例。",
+          "节选称十维 Rastrigin 上单独 GA 的中位最终误差小于所有带局部搜索的变体，且 CA-SAEA 在这些函数上相对 DYCORS 无优势；峰数增至三十时优势所剩无几；ESA 在满预算下于光滑峰上精度高于 CA-SAEA。",
+          "节选称所有方法实现、测试地形生成器、实验脚本与原始结果将在发表后公开，EA、CA-EA 及其主要对照、DYCORS 与 CA-SAEA 初始设计有两套独立实现。"
+        ],
+        "first_affiliation": "韩国汉阳大学 ERICA 校区（Hanyang University ERICA）；文中同时列出南开大学与朝阳科技大学为 Jun Zhang 的隶属机构",
+        "insight": "贡献的有效性来自把评估点集视为对适应度地形的稀疏采样，用超水平集轮廓的几何规律把“峰”从离散采样中反演出来：在二维用持久性过滤合并树识别峰，在高维用射线投射水平集爬山；并利用光滑峰附近超水平集体积的 2/d 次幂随高度线性消失、质心线性逼近峰位置、二阶矩给出形状这些规律，对嵌套水平集外推峰高与峰位置。由此搜索不再是盲目变异或仅按预测值筛选，而是按外推峰高选择峰并从外推位置启动局部搜索，从而把评估预算集中到未被探索的峰上。",
+        "limitations": [
+          "方法假设少量峰且在评估点尺度上光滑；在 Rastrigin、Schwefel 等崎岖地形上插值抹平精细结构，峰值对应多个局部最优的包络，局部搜索终止于附近局部最优。",
+          "十维 Rastrigin 上单独 GA 的中位最终误差小于所有带局部搜索的变体，CA-SAEA 相对 DYCORS 无优势。",
+          "峰数增多时相对 DYCORS 与 TS-DDEO 的优势变小，三十个峰时几乎没有。",
+          "ESA 在满预算下、包括单峰地形上精度高于 CA-SAEA；作者认为选定峰后 CA-SAEA 在峰上的收敛应优先改进。",
+          "射线投射水平集假设峰周围区域星形，射线数需随维度增长；其成本与 O(N^3) 的 RBF 拟合使 d=30 时减少射线数与建图频率，远超 30 维需要不同水平集描述子。",
+          "射线只看到峰可见部分，漏掉病态拉长峰的长轴；峰值记忆使用固定半径 r_e。",
+          "轮廓步开销仅在评估昂贵时划算；方法面向少量峰、在评估点尺度上光滑至中等崎岖、评估昂贵到建图开销可忽略、维度至多几十维的地形。",
+          "高维中轮廓图应在哪些维度计算、如何降维，被作者列为主要开放问题。"
+        ],
+        "method": [
+          "用已评估解插值出曲面，并取其水平集（轮廓）作为地形描述。",
+          "二维：对超水平集构建持久性过滤的合并树以识别峰；高维：用射线投射水平集结合爬山定位峰。",
+          "对每个峰拟合嵌套水平集规律：体积的 2/d 次幂在峰高处线性消失外推峰高，质心线性逼近峰位置，二阶矩给出峰形状。",
+          "CA-EA：在 GA、DE、PSO 中加入轮廓步，维护已探索峰记忆，按外推峰高选峰，从外推位置启动 Nelder–Mead 局部搜索。",
+          "CA-SAEA：在代理筛选的子代与峰周围采样之间分配昂贵评估；从插值曲面最大值进入峰；以估计形状在峰自身信赖域内采样。",
+          "CA-SAEA 因少量解构建的图排序不可靠，先保留多个候选峰，再逐步缩减为一个。"
+        ],
+        "motivation": "现有学习辅助进化算法主要学习“如何移动个体”（成功父子对、进化方向），代理辅助进化算法主要把代理当作点预测器回答“该候选解有多好”，却很少回答“地形有多少峰、峰在哪里、各峰可能多高”。作者认为已评估点在空间上相当于对地形的稀疏测绘，可用于推断峰值结构并引导搜索走向尚未探索的峰。",
+        "primary_topic": "基于适应度地形峰值结构学习的轮廓辅助进化计算与代理辅助昂贵优化",
+        "relation_to_research": "论文本身属于连续黑箱优化的进化计算与代理辅助优化，不是生产调度或柔性作业车间问题，也未涉及强化学习、图神经网络或多智能体调度。其与当前研究画像的关系是方法论层面的：把已评估解的空间信息转化为地形峰值结构并据此分配评估预算，这一“从解集学习结构、再引导搜索与局部搜索”的机制与学习辅助搜索、代理辅助进化和公平计算预算评估的思路相邻。迁移到生产调度属于推测：需要先把离散调度解映射为具有可插值连续结构的表示（或直接在解空间定义邻域水平集），并在动态扰动下重新定义峰值记忆与信赖域；可行性、约束处理与运行时间收益均未被本文验证。",
+        "relevance_score": 6,
+        "setting": "论文研究无约束（或材料未说明约束处理方式）的连续黑箱优化问题：决策对象是 d 维搜索空间中的一个或多个光滑峰值的位置、高度与形状；目标是以尽量少的函数评估次数找到高质量解。关键信息假设是：运行中已评估解携带适应度地形峰值结构信息，且地形由少量在研究尺度上光滑的峰构成；环境为静态优化，未涉及动态扰动。摘要与节选未给出生产调度、离散约束或动态事件设定。",
+        "tags": [
+          "进化计算",
+          "适应度地形分析",
+          "轮廓树/合并树",
+          "代理辅助优化",
+          "峰值结构学习",
+          "昂贵优化",
+          "GA",
+          "DE",
+          "PSO"
+        ],
+        "title_zh": "CA-EC：轮廓辅助的进化计算与峰值结构学习",
+        "uncertainty": "输入为摘要加全文节选，引言与实验部分内容不完整；相关倍数、83/96 等结果仅能在节选中看到的片段范围内引用，无法核对完整实验表与统计检验；材料未给出运行时间绝对值、训练或建图开销的具体数字，也未说明约束处理；因此对方法在实际调度问题上的价值判断不确定性较高。",
+        "why_recommended": "推荐给关注学习辅助搜索机制而非单纯套用神经网络的研究者：论文展示了如何用几何结构（轮廓、合并树、矩）从已有评估中提取可外推的全局信息，并按预算在探索新峰与局部收敛之间分配评估；其关于方法适用尺度的明确边界（崎岖地形、峰数增多、维度上升、评估廉价时失效）以及公开实现与原始结果的做法，对设计可复现、计算预算公平的智能优化实验有参考价值。若研究方向是生产调度或动态扰动下的约束优化，本文只能作为机制迁移的参考，不能作为调度问题上的证据。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-02T03:17:09.849637+08:00",
+        "figures": [
+          {
+            "caption": "One contour step on the Peaks function after four generations of a GA. (a) The 150 evaluated points and the contour map reconstructed from them (blue) over the true contours (grey). (b) Data-supported closed contours of the significant peaks. (c) Areas enclosed by the nested contours of the main peak versus the contour level, and the fitted area law; the zero of the fitted curve is the estimated peak height (8.113; true height 8.106; best evaluated value 8.073). (d) Centroids of the nested contours, colored by level, extrapolate to the estimated peak (star). A Nelder–Mead search started there (orange) reaches the global maximum to 10 − 14 10^{-14} in 86 evaluations.",
+            "label": "Figure 1",
+            "number": 1,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2611.15641/v2/fig1-panel1.png",
+                "original_url": "https://arxiv.org/html/2611.15641v2/figures/demo_peaks_2x2_en.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2611.15641v2#S3.F1"
+          }
+        ],
+        "html_url": "https://arxiv.org/html/2611.15641v2",
+        "status": "available"
+      },
+      "final_score": 0.6384440905351614,
+      "provenance": {
+        "analyzed_at": "2026-12-01T19:19:09.058973Z",
+        "input_hash": "d6405acf221eeffb531415a2883a27b67a9e9e43c08f0c4b4ad8563929f67041",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "full_text"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "The solutions evaluated during the run of an evolutionary algorithm (EA) carry information about the peak structure of the fitness landscape. This paper proposes contour-assisted evolutionary computation (CA-EC), which estimates the locations, heights and shapes of the peaks from the contours (level sets) of a surface interpolating the evaluated solutions and directs the search to unexplored peaks. Peaks are identified by a persistence-filtered merge tree of superlevel sets in two dimensions and by hill climbing with ray-cast level sets in higher dimensions. Around a smooth peak in $d$ dimensions, the volume of the superlevel set raised to the power $2/d$ vanishes linearly at the peak height and its centroid approaches the peak location linearly; fitting these laws to nested level sets extrapolates peak height and location, and second moments give the shape. CA-EA inserts contour steps into a genetic algorithm, differential evolution or particle swarm optimization, each starting local search from the extrapolated location of a peak selected by extrapolated height. CA-SAEA, for expensive optimization, enters each peak at the surface maximum and samples it with the estimated shape within its own trust radius; since maps built from few solutions rank peaks unreliably, it maintains several candidate peaks and progressively reduces them to one. On two-dimensional benchmarks, CA-EA requires substantially fewer evaluations than the underlying EAs; with $50d$ evaluations, CA-SAEA reaches lower errors than DYCORS and TS-DDEO on most functions in five to twenty dimensions, and than DYCORS in thirty.",
+          "authors": [
+            "Jun Zhang",
+            "Tong Qian",
+            "Hua Ding",
+            "Wei-Jie Yu",
+            "Zhi-Hui Zhan",
+            "Jian-Yu Li"
+          ],
+          "canonical_id": "2611.15641",
+          "categories": [
+            "cs.NE",
+            "cs.AI",
+            "math.OC"
+          ],
+          "comment": "17 pages, 4 figures, 6 tables; supplementary material as an ancillary file. v2: title changed; main line restated (learning the peak structure of the landscape from evaluated solutions); CA-SAEA now keeps several candidate peaks first; new experiments on multi-peak test landscapes in 5 to 30 dimensions; comparison with ESA and TS-DDEO added; text and references corrected",
+          "pdf_url": "https://arxiv.org/pdf/2611.15641",
+          "published_at": "2026-11-11T15:53:55Z",
+          "source": "arxiv",
+          "title": "CA-EC: Contour-Assisted Evolutionary Computation With Peak Structure Learning",
+          "updated_at": "2026-11-29T19:31:43Z",
+          "url": "https://arxiv.org/abs/2611.15641",
+          "version": 2
+        },
+        "rank": 4,
+        "score": {
+          "base_score": 0.6698983464275662,
+          "exploration": 0.03271382378619683,
+          "matched_terms": [
+            "evolutionary algorithm",
+            "evolutionary computation",
+            "differential evolution",
+            "expensive optimization",
+            "local search"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.608064982718955,
+          "topic": 0.8696177425275606
+        }
+      },
+      "tier": "deep_read"
+    },
     "arxiv:2611.37884:v1": {
       "analysis": {
         "analysis": "作者将四类应用统一写成目标级加权雅可比J∈R^{M×N}的记号，推导线性标量化步长会增加某一目标损失的一阶条件，从而把问题结构化为梯度方向冲突与归一化尺度问题；随后在长尾分类、自监督细胞分割、VAE/VQ-VAE生成模型和分子强化学习四个场景中分别构造目标向量，并对比LS与MGDA及其归一化变体、AMTL、UPGrad、平滑Tchebycheff标量化，以区分目标构造与聚合方法各自的增量效应。",
@@ -152,8 +1154,723 @@
         }
       },
       "tier": "deep_read"
+    },
+    "arxiv:2611.39893:v1": {
+      "analysis": {
+        "analysis": "作者指出现有方法采用线性rollout，每个想法仅展开一个代码实现，导致想法级质量估计不稳定，且中间想法得不到直接信用。他们通过引入树状采样，让每个想法展开多个实现，并分析如何利用这些实现的评估结果来聚合估计想法质量，以及通过想法间和想法内的比较来分配信用。",
+        "challenges": [
+          "如何从有限的代码实现样本中稳定估计一个想法的质量（可实现实现潜力）",
+          "基于标记的解析不能保证想法与代码内容的干净语义分离",
+          "在固定评估调用预算下，需要平衡探索多个想法与每个想法下多个实现的开销",
+          "实验显示ATPO并非在所有设置下都优于基线或GRPO"
+        ],
+        "corresponding_authors": [
+          "Ping Guo"
+        ],
+        "evidence": [
+          {
+            "claim": "现有LLM-AAD结合RL的方法主要依赖结果级监督，中间想法得不到直接信用",
+            "location": "abstract",
+            "quote": "However, these methods still rely primarily on outcome-level supervision. As a result, intermediate ideas and plans receive no direct credit, even though they guide the direction of algorithm design."
+          },
+          {
+            "claim": "ATPO采用树状采样，将每个想法扩展为多个可执行代码实现",
+            "location": "abstract",
+            "quote": "ATPO employs tree-based sampling to expand each idea into multiple executable code implementations, using their evaluation outcomes to estimate idea-level quality and provide structured credit at both the idea and code levels."
+          },
+          {
+            "claim": "ATPO与FunSearch、EoH、OpenEvolve集成后在大多数设置下提升了性能，且策略可迁移",
+            "location": "abstract",
+            "quote": "Experiments integrating ATPO with FunSearch, EoH, and OpenEvolve demonstrate improvements over their original counterparts. The learned policy also transfers to held-out problem instances and alternative search methods, suggesting its potential to generalize within the same AAD task."
+          },
+          {
+            "claim": "作者承认ATPO并非在所有设置下都优于基线或GRPO，且未在等墙钟时间等条件下建立优势",
+            "location": "supplied_full_text",
+            "quote": "Empirically, ATPO does not outperform the base search or GRPO in every setting. Our comparisons control the evaluator-call budget, but do not establish an advantage under equal wall-clock time, generated-token budgets, or GPU-hours."
+          },
+          {
+            "claim": "作者指出想法质量估计对实现质量和采样随机性敏感",
+            "location": "supplied_full_text",
+            "quote": "Although multiple implementations improve score stability, the estimate remains sensitive to implementation quality and sampling randomness."
+          }
+        ],
+        "experiments": [
+          "将ATPO与FunSearch、EoH和OpenEvolve集成，在ASP、OBP和TSP问题上进行评估",
+          "在固定评估调用预算下，ATPO在大多数设置中提升了原始搜索框架的性能",
+          "学习到的策略能够迁移到留出的问题实例和同一任务下的替代搜索方法",
+          "消融实验表明，使用top-K聚合（强调更强的实现）比算术平均获得更低的平均相对差距，但具体数值未在节选中给出",
+          "作者承认ATPO并非在所有设置下都优于基线或GRPO，且未在等墙钟时间、生成token预算或GPU小时下建立优势"
+        ],
+        "first_affiliation": "香港城市大学计算机科学系",
+        "insight": "作者的核心洞察是：通过树状采样，将每个想法扩展为多个可执行代码实现，并利用这些实现评估结果的聚合来估计该想法的“可实现实现潜力”，从而在想法间和想法内进行对比，为LLM提供更细粒度的学习信号。这种结构化信用分配能够引导LLM生成更高质量的想法和实现。",
+        "limitations": [
+          "想法质量估计依赖于有限数量的采样实现，对实现质量和采样随机性敏感",
+          "基于标记的解析不能保证干净的语义分离，模型可能将想法或实现内容放在错误段",
+          "实验上ATPO并非在所有设置下都优于基础搜索或GRPO",
+          "比较仅控制评估器调用预算，未在等墙钟时间、生成token预算或GPU小时下建立优势",
+          "迁移证据仅限于同一任务内的留出实例和替代搜索框架"
+        ],
+        "method": [
+          "ATPO采用树状采样结构：每个提示（prompt）下采样多个想法，每个想法下再采样多个可执行代码实现",
+          "利用评估器对每个代码实现给出性能分数，聚合这些分数来估计想法级质量（可实现实现潜力）",
+          "通过想法间比较（不同想法的质量差异）和想法内比较（同一想法下不同实现的优劣）来分配结构化信用",
+          "将ATPO集成到现有LLM-AAD方法的算法生成阶段，使用强化学习更新LLM策略",
+          "实验中使用Qwen2.5-1.5B模型，并采用top-K聚合来强调更强的实现以估计想法潜力"
+        ],
+        "motivation": "现有LLM-AAD结合强化学习的方法主要依赖结果级监督，即仅根据最终算法的性能来奖励生成器，而中间的想法和计划虽然决定了算法设计的方向，却得不到直接信用。因此，需要一种能够为想法和代码两级提供结构化信用的强化学习方法。",
+        "primary_topic": "基于大语言模型的自动化算法设计中的强化学习信用分配",
+        "relation_to_research": "该论文直接研究LLM驱动的自动化算法设计中的强化学习信用分配，属于AI4OR中学习辅助搜索与自动建模的交叉方向。其树采样和想法级信用分配机制可迁移到生产调度问题的算法自动生成中，例如自动设计启发式规则或调度策略。但迁移需要将评估器替换为调度仿真器，并处理约束可行性反馈。推测：若将ATPO用于生成调度规则，需要设计能够处理约束违反的奖励信号，并验证在动态扰动环境下的泛化性。",
+        "relevance_score": 8,
+        "setting": "研究问题是在基于大语言模型（LLM）的自动化算法设计（AAD）框架中，如何为生成算法的中间想法（idea）和代码实现提供更细粒度的奖励信号。决策对象是LLM生成的下一个想法和代码，目标是在固定评估调用预算下提升搜索得到的算法性能。关键约束包括评估预算有限、想法与代码之间的语义分离可能不干净。信息假设是评估器给出标量性能反馈，环境是静态的离线搜索过程，不涉及动态扰动。",
+        "tags": [
+          "LLM-AAD",
+          "强化学习",
+          "树采样",
+          "算法生成",
+          "信用分配",
+          "组合优化"
+        ],
+        "title_zh": "面向大语言模型自动化算法设计的树采样强化学习",
+        "uncertainty": "全文节选不完整，部分实验细节（如具体数值、消融实验的完整结果）未提供，因此对方法效果的量化判断存在不确定性。此外，论文针对的是组合优化问题（ASP、OBP、TSP），尚未涉及生产调度，迁移到调度领域需要额外验证。",
+        "why_recommended": "对于关注学习辅助搜索、LLM智能体和自动算法设计的研究者，本文提供了一种细粒度信用分配的强化学习框架，能够提升LLM在算法搜索中的样本效率和学习效果。其树采样思想与生产调度中启发式规则自动生成有潜在结合点，且作者坦诚讨论了局限性和公平计算预算问题，值得借鉴其方法论和实验设计。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-02T03:17:09.849637+08:00",
+        "figures": [
+          {
+            "caption": "Overview of the LLM-AAD framework with online policy optimization and comparison of rollout structures. (a) The search framework repeatedly selects existing algorithms to construct prompts that guide the generation of new algorithms, while evaluator feedback from the online rollout is used to optimize the policy. (b) Existing methods follow a linear rollout, with each sampled trajectory containing one idea/plan and one code candidate. The training signal is derived solely from the evaluation of the final code candidate. (c) Our tree-based rollout branches each prompt into multiple ideas and each idea into multiple code implementations, enabling idea-level potential estimation from multiple implementations and separate training signals for ideas and code.",
+            "label": "Figure 1",
+            "number": 1,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2611.39893/v1/fig1-panel1.png",
+                "original_url": "https://arxiv.org/html/2611.39893v1/rollout.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2611.39893v1#S1.F1"
+          },
+          {
+            "caption": "Overall pipeline integrating ATPO into an LLM-AAD search framework. (a) Existing LLM-AAD search methods, such as FunSearch and AlphaEvolve, maintain an evolving population of candidate programs, iteratively select promising algorithms to construct prompts, request LLMs to generate new algorithms, and update the population for future exploration. (b) For each selected prompt, we perform a tree-structured rollout: we first generate multiple idea candidates and then expand each idea into multiple code implementations, which are executed and scored by the task evaluator. (c) Code-level scores are computed for each leaf and aggregated upward into idea-level scores. We estimate idea-level advantages by comparing ideas generated under the same prompt, and code-level advantages by comparing implementations of the same idea. (d) The resulting prompt, idea, and code tokens are assembled into training batches for policy optimization. Valid algorithms and breakthrough prompts are registered in the population and the replay buffer, respectively.",
+            "label": "Figure 2",
+            "number": 2,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2611.39893/v1/fig2-panel1.png",
+                "original_url": "https://arxiv.org/html/2611.39893v1/algo_tree_rl.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2611.39893v1#S2.F2"
+          }
+        ],
+        "html_url": "https://arxiv.org/html/2611.39893v1",
+        "status": "available"
+      },
+      "final_score": 0.7431206476946085,
+      "provenance": {
+        "analyzed_at": "2026-12-01T19:18:28.355104Z",
+        "input_hash": "be9d8f8e037130e3d991e6636d4928b53b432c1d05d98538a9550a745ffeb6a5",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "full_text"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Large Language Model-based Automated Algorithm Design (LLM-AAD) has shown promising results across diverse domains by coupling LLMs with iterative search. Recent efforts have begun to combine this paradigm with reinforcement learning (RL), using reward feedback from algorithm evaluators to update the LLM and better guide subsequent algorithm generation. However, these methods still rely primarily on outcome-level supervision. As a result, intermediate ideas and plans receive no direct credit, even though they guide the direction of algorithm design. We introduce Algorithm Tree Policy Optimization (ATPO), a reinforcement learning method that can be integrated into the algorithm-generation stage of existing LLM-based automated algorithm design methods. ATPO employs tree-based sampling to expand each idea into multiple executable code implementations, using their evaluation outcomes to estimate idea-level quality and provide structured credit at both the idea and code levels. Experiments integrating ATPO with FunSearch, EoH, and OpenEvolve demonstrate improvements over their original counterparts. The learned policy also transfers to held-out problem instances and alternative search methods, suggesting its potential to generalize within the same AAD task. Source code is available at https://github.com/RayZhhh/atpo-aad.",
+          "authors": [
+            "Rui Zhang",
+            "Ping Guo",
+            "Liyong Lin",
+            "Zhichao Lu",
+            "Qingfu Zhang"
+          ],
+          "canonical_id": "2611.39893",
+          "categories": [
+            "cs.AI"
+          ],
+          "comment": "Accepted to NeurIPS 2026",
+          "pdf_url": "https://arxiv.org/pdf/2611.39893",
+          "published_at": "2026-11-29T17:14:52Z",
+          "source": "arxiv",
+          "title": "Tree Sampling for Reinforcement Learning in Automated Algorithm Design with LLMs",
+          "updated_at": "2026-11-29T17:14:52Z",
+          "url": "https://arxiv.org/abs/2611.39893",
+          "version": 1
+        },
+        "rank": 1,
+        "score": {
+          "base_score": 0.696582995808379,
+          "exploration": 0.8976680483079273,
+          "matched_terms": [
+            "automated algorithm design",
+            "reinforcement learning",
+            "large language model",
+            "policy optimization"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.5937884286381565,
+          "topic": 0.6685
+        }
+      },
+      "tier": "deep_read"
+    },
+    "arxiv:2611.40474:v1": {
+      "analysis": {
+        "analysis": "作者通过实验生成分别使NSGA-II或MOEA/D表现更好的基准问题，并分析生成问题的特征（如目标函数尺度差异、Pareto前沿凸性），从而说明方法能够自主发现利用算法弱点的实例。具体分析过程材料未详细说明。",
+        "challenges": [
+          "如何将大语言模型有效嵌入进化算法的遗传算子以保持问题公式的合法性",
+          "如何设计适应度评价以驱动生成使特定算法表现更好的问题",
+          "如何自动发现利用算法弱点的特征"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "该研究提出将大语言模型与进化算法结合自动生成多目标优化基准问题",
+            "location": "abstract",
+            "quote": "This study proposes a method that integrates large language models (LLMs) with evolutionary algorithms to automatically generate multi-objective optimization benchmark problems."
+          },
+          {
+            "claim": "大语言模型被用作遗传算子（交叉和变异）直接进化数学公式表示的问题",
+            "location": "abstract",
+            "quote": "the proposed method enables the generation of problems with diverse characteristics by leveraging the LLMs as genetic operators, such as crossover and mutation, to directly evolve problems represented as mathematical formulas."
+          },
+          {
+            "claim": "实验生成了分别使NSGA-II或MOEA/D表现更好的基准问题",
+            "location": "abstract",
+            "quote": "we conducted experiments to generate benchmark problems in which either NSGA-II or MOEA/D performs better."
+          },
+          {
+            "claim": "NSGA-II偏好问题呈现目标函数间尺度显著不同的特征，MOEA/D偏好问题具有凸Pareto前沿",
+            "location": "abstract",
+            "quote": "NSGA-II-preferred problems exhibit significantly different scales between objective functions, which MOEA/D struggles with. On the other hand, MOEA/D-preferred problems have convex Pareto fronts, for which decomposition-based search performs well."
+          },
+          {
+            "claim": "方法能够自主发现利用各算法特定特征和弱点的基准问题",
+            "location": "abstract",
+            "quote": "These results demonstrate that the proposed method can autonomously discover benchmark problems that exploit the specific characteristics and weaknesses of each algorithm."
+          }
+        ],
+        "experiments": [
+          "实验生成分别使NSGA-II或MOEA/D表现更好的基准问题",
+          "结果表明：NSGA-II偏好问题呈现目标函数间尺度显著不同的特征，而MOEA/D对此表现较差",
+          "MOEA/D偏好问题具有凸Pareto前沿，分解式搜索表现良好",
+          "未提供实例规模、运行时间、训练开销、公平计算预算、泛化或消融等具体数字"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "将大语言模型作为遗传算子（交叉和变异）直接进化数学公式表示的问题，能够自主发现利用特定算法弱点（如目标函数尺度差异大、Pareto前沿形状）的基准问题，从而揭示算法偏好。",
+        "limitations": [
+          "材料未说明"
+        ],
+        "method": [
+          "使用大语言模型作为遗传算子，执行交叉和变异操作，直接进化以数学公式表示的问题",
+          "通过进化算法驱动问题生成，使生成的问题具有特定算法偏好",
+          "没有提供网络输入输出、状态动作奖励、智能体分工等细节，材料未说明"
+        ],
+        "motivation": "现有数学定义的基准问题往往缺乏真实问题中的多样性和特定特征，限制了多目标优化算法的评估与比较。作者希望利用大语言模型生成具有多样特征的问题，以更全面地测试算法。",
+        "primary_topic": "多目标优化基准问题自动生成",
+        "relation_to_research": "该论文直接涉及智能优化中的基准问题自动生成，属于进化算法与大语言模型结合的方向。其方法可迁移到生产调度问题的基准实例生成：推测可以通过LLM进化调度问题公式或实例参数，生成具有特定算法偏好的调度基准，但需要解决调度问题的约束可行性、目标函数定义和评价函数设计等条件。论文未直接涉及生产调度、强化学习或多智能体优化。",
+        "relevance_score": 7,
+        "setting": "研究设定为自动生成多目标优化基准问题。决策对象是以数学公式表示的基准问题，目标是通过进化算法与大语言模型协作，生成具有特定算法偏好（使NSGA-II或MOEA/D之一表现更好）的问题实例。关键约束与信息假设材料未说明；环境为静态，不涉及动态扰动。",
+        "tags": [
+          "大语言模型",
+          "进化算法",
+          "多目标优化",
+          "基准问题生成",
+          "NSGA-II",
+          "MOEA/D"
+        ],
+        "title_zh": "基于进化算法与大语言模型的多目标优化基准问题自动生成",
+        "uncertainty": "仅基于标题和摘要，缺乏全文细节，无法确认方法的具体实现、实验规模和统计显著性；对迁移到生产调度的可行性仅为推测。",
+        "why_recommended": "对于研究智能优化和AI4OR的博士生，该工作展示了LLM作为遗传算子自动生成优化基准问题的可能性，有助于理解如何利用LLM发现算法弱点并设计更鲁棒的调度算法测试集。其思路可启发将LLM与进化算法结合用于生产调度问题的自动建模与基准构造。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-02T03:17:09.849637+08:00",
+        "figures": [
+          {
+            "caption": "Flow chart of LLM-EBG",
+            "label": "Figure 1",
+            "number": 1,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2611.40474/v1/fig1-panel1.png",
+                "original_url": "https://arxiv.org/html/2611.40474v1/LLM-EBG_flowchart_EN.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2611.40474v1#S2.F1"
+          }
+        ],
+        "html_url": "https://arxiv.org/html/2611.40474v1",
+        "status": "available"
+      },
+      "final_score": 0.577339622176162,
+      "provenance": {
+        "analyzed_at": "2026-12-01T19:19:53.284562Z",
+        "input_hash": "613a0911880219586ff7c08195576811ee43ef87802a781be367af03176e744f",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "This study proposes a method that integrates large language models (LLMs) with evolutionary algorithms to automatically generate multi-objective optimization benchmark problems. Existing mathematically defined benchmark problems often lack the diversity and specific characteristics found in real-world problems. In contrast, the proposed method enables the generation of problems with diverse characteristics by leveraging the LLMs as genetic operators, such as crossover and mutation, to directly evolve problems represented as mathematical formulas. To evaluate the effectiveness of the proposed method, we conducted experiments to generate benchmark problems in which either NSGA-II or MOEA/D performs better. Experimental results showed that the proposed method generates benchmark problems possessing characteristics specific to each algorithm. Specifically, NSGA-II-preferred problems exhibit significantly different scales between objective functions, which MOEA/D struggles with. On the other hand, MOEA/D-preferred problems have convex Pareto fronts, for which decomposition-based search performs well. These results demonstrate that the proposed method can autonomously discover benchmark problems that exploit the specific characteristics and weaknesses of each algorithm.",
+          "authors": [
+            "Koki Onomura",
+            "Yuto Araki",
+            "Yuhiro Ono",
+            "Tomohiro Harada"
+          ],
+          "canonical_id": "2611.40474",
+          "categories": [
+            "cs.NE"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2611.40474",
+          "published_at": "2026-11-30T05:29:47Z",
+          "source": "arxiv",
+          "title": "Automatic Generation of Multi-Objective Optimization Benchmark Problems via Evolutionary Algorithms and Large Language Models",
+          "updated_at": "2026-11-30T05:29:47Z",
+          "url": "https://arxiv.org/abs/2611.40474",
+          "version": 1
+        },
+        "rank": 24,
+        "score": {
+          "base_score": 0.47698113122938546,
+          "exploration": 0.629517249621788,
+          "matched_terms": [
+            "multi-objective optimization"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.6745951777186693,
+          "topic": 0.376938226977475
+        }
+      },
+      "tier": "browse"
+    },
+    "arxiv:2611.40804:v1": {
+      "analysis": {
+        "analysis": "作者从自由能关于动作群体的 Wasserstein 梯度流出发，对其进行分裂，得到近端步，并用高预算优化器在 FlowOpt Policy 实际遇到的候选群体上产生的候选来定义流匹配目标；该形式化同时引出对群体的注意力机制，使单个候选的更新依赖其他候选的位置与 rollout 代价，并据此说明 MPPI、CEM 是该机制的特例。摘要未给出具体问题结构分解或下界推导。",
+        "challenges": [
+          "规划时域上的非凸动作序列优化需要反复求解，计算代价高",
+          "手工采样更新难以利用跨实例结构",
+          "如何在没有示范数据的条件下构造自监督训练目标",
+          "如何让候选更新依赖群体中其他候选的位置与 rollout 代价",
+          "如何避免生成策略对训练目标过拟合、在未见目标上泛化差"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文把动作序列优化表述为学习式传输问题",
+            "location": "abstract",
+            "quote": "FlowOpt Policy, which casts the optimization of action sequences as a learned transport problem"
+          },
+          {
+            "claim": "学习流根据 rollout 评估迭代传输候选群体",
+            "location": "abstract",
+            "quote": "a learned flow iteratively transports the candidate population based on its rollout evaluations"
+          },
+          {
+            "claim": "训练无需示范数据，目标由更高预算优化器生成的候选定义",
+            "location": "abstract",
+            "quote": "enabling self-supervised training without demonstration data"
+          },
+          {
+            "claim": "MPPI 与 CEM 被视为该机制的特殊情形",
+            "location": "abstract",
+            "quote": "classical methods such as MPPI and CEM emerge as special cases of this mechanism"
+          },
+          {
+            "claim": "在基于物理与学习世界模型任务上优于手工及学习式采样规划器",
+            "location": "abstract",
+            "quote": "Across physics-based and learned world-model tasks, FlowOpt Policy outperforms both handcrafted and learned sampling-based planners"
+          },
+          {
+            "claim": "对未见目标的泛化优于以状态为条件的生成策略",
+            "location": "abstract",
+            "quote": "generalizes better than state-conditioned generative policies to unseen objectives"
+          }
+        ],
+        "experiments": [
+          "在基于物理的任务与学习世界模型任务上，FlowOpt Policy 优于手工设计以及基于学习的采样规划器",
+          "相比以状态为条件的生成策略，FlowOpt Policy 对未见目标泛化更好；摘要称原因在于它学习如何优化而不是输出什么",
+          "摘要未提供基线细节、实例规模、约束可行性、解质量数值、运行时间、训练开销、公平计算预算与消融结果"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "贡献的关键不在于再增加一个生成模块，而在于把候选动作群体的优化过程本身建模为可学习的传输问题：对自由能关于动作群体的 Wasserstein 梯度流做分裂，得到近端步，并以该近端步定义流匹配目标，从而使网络学习应该如何根据 rollout 代价与群体位置更新候选，而不是学习直接输出动作。由此，候选之间的注意力交互以及 MPPI、CEM 等经典更新得以作为该机制的特例出现，说明学习的是优化机制而非解的先验。",
+        "limitations": [
+          "材料未说明"
+        ],
+        "method": [
+          "把动作序列优化转化为学习式传输问题：学习一个流，根据 rollout 评估迭代传输候选群体",
+          "理论依据为动作群体上自由能的 Wasserstein 梯度流分裂，近端步给出流匹配目标",
+          "训练目标由更高预算优化器在 FlowOpt Policy 遇到的群体上产生的候选定义，实现无需示范数据的自监督训练",
+          "同一形式化引出群体上的注意力，使每个候选的更新依赖其他候选的位置与 rollout 成本",
+          "MPPI 与 CEM 被视为该机制的特殊情形"
+        ],
+        "motivation": "基于采样的优化器依赖手工设计的更新规则，无法利用跨规划实例共享的结构；而表达性生成策略直接输出动作，不在规划时域上借助预测模型进行优化。作者希望把采样优化与生成策略两类范式桥接起来。",
+        "primary_topic": "学习式采样优化器：用Wasserstein梯度流与流匹配学习动作序列优化",
+        "relation_to_research": "论文事实：该工作研究模型基规划中的动作序列优化，学习对象是采样优化器的群体更新机制，且与 MPPI、CEM 有理论联系。迁移设想（推测）：其“学习优化器更新规则而非直接输出解”的思路可迁移到生产调度中的分解式或滚动时域子问题求解，但需要把动作序列替换为调度决策变量、构造可评估的 rollout 代价，并处理离散与约束可行性；跨实例自监督训练还依赖能产生高质量近端目标的预算更高的求解器，这些条件在调度场景下是否成立未被作者验证。",
+        "relevance_score": 6,
+        "setting": "研究设定为模型基规划中的动作序列优化：给定预测模型，需要在规划时域内反复求解非凸的动作序列优化问题，目标应为最小化基于 rollout 评估的代价；关键约束、信息假设以及环境是静态还是动态，材料未说明。",
+        "tags": [
+          "学习优化",
+          "采样优化器",
+          "流匹配",
+          "Wasserstein梯度流",
+          "模型预测控制",
+          "动作序列规划",
+          "生成策略"
+        ],
+        "title_zh": "FlowOpt Policy：以流学习优化动作序列",
+        "uncertainty": "仅依据标题与摘要，未获取全文，因此方法细节（网络结构、训练与推理预算、近端目标构造的具体实现）、实验规模与数值、作者自述局限均无法核实；相关性定为 6 是因为该文面向一般模型基规划而非生产调度，但提供了可迁移的学习式优化器机制，迁移可行性本身属于推测。",
+        "why_recommended": "对关注学习辅助搜索与学习式优化器的研究者而言，该文提供了一个把经典采样优化（MPPI/CEM）纳入可学习传输框架的机制化视角，强调学习优化过程、群体间注意力与自监督近端目标；这类“学习如何优化”的范式与进化算法、数学规划及神经网络求解器结合的研究方向相邻，可作为设计学习型调度子问题求解器时的概念参照。由于缺少全文与调度实验，价值主要在方法论启发而非直接结论。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-02T03:17:09.849637+08:00",
+        "figures": [
+          {
+            "caption": "Conceptual overview. Our method FlowOpt Policy iteratively transports a population of candidate action sequences via a learned flow toward lower cost, conditioned on their rollout scores, bridging model predictive control, generative modeling and learning-to-optimize.",
+            "label": "Figure 1",
+            "number": 1,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2611.40804/v1/fig1-panel1.png",
+                "original_url": "https://arxiv.org/html/2611.40804v1/push_t_initial.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2611.40804v1#S1.F1"
+          }
+        ],
+        "html_url": "https://arxiv.org/html/2611.40804v1",
+        "status": "available"
+      },
+      "final_score": 0.5427253418638995,
+      "provenance": {
+        "analyzed_at": "2026-12-01T19:19:51.652872Z",
+        "input_hash": "f809f7af4898cd332c7118817538467c53f15e11c4b011c33d5155bfff69c2fa",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Model-based planning requires repeatedly solving complex non-convex optimization problems over action sequences. Sampling-based optimizers are most commonly used, yet their handcrafted updates cannot exploit structure shared across planning instances. From a complementary perspective, expressive generative policies produce action sequences directly without optimizing them over the planning horizon using a predictive model. We bridge these two paradigms by introducing FlowOpt Policy, which casts the optimization of action sequences as a learned transport problem. Rather than reweighting candidates and resampling from a proposal, or generating actions directly, a learned flow iteratively transports the candidate population based on its rollout evaluations. Our framework is theoretically grounded in a splitting of the Wasserstein gradient flow of a free energy over action populations. The resulting proximal step defines flow-matching targets using candidates obtained by a higher-budget optimizer from the populations FlowOpt Policy encounters, enabling self-supervised training without demonstration data. The same formulation also motivates attention over the population, allowing each candidate's update to depend on the others' locations and rollout costs. We further show that classical methods such as MPPI and CEM emerge as special cases of this mechanism. Across physics-based and learned world-model tasks, FlowOpt Policy outperforms both handcrafted and learned sampling-based planners, and generalizes better than state-conditioned generative policies to unseen objectives, as it learns how to optimize rather than what to output.",
+          "authors": [
+            "Augustinos D. Saravanos",
+            "Oswin So",
+            "Chuchu Fan"
+          ],
+          "canonical_id": "2611.40804",
+          "categories": [
+            "cs.LG",
+            "cs.RO"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2611.40804",
+          "published_at": "2026-11-30T09:49:00Z",
+          "source": "arxiv",
+          "title": "FlowOpt Policy: Learning to Optimize Actions with Flows",
+          "updated_at": "2026-11-30T09:49:00Z",
+          "url": "https://arxiv.org/abs/2611.40804",
+          "version": 1
+        },
+        "rank": 21,
+        "score": {
+          "base_score": 0.49586425793436284,
+          "exploration": 0.7034065270915256,
+          "matched_terms": [
+            "learning to optimize"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.7056473918546421,
+          "topic": 0.37662842848366507
+        }
+      },
+      "tier": "browse"
+    },
+    "arxiv:2611.41849:v1": {
+      "analysis": {
+        "analysis": "作者通过设计一个成本感知停止准则来分析问题：该准则预测进一步搜索的改进，并在期望改进不再能证明额外函数评估成本合理时终止算法；实验上使用同时考虑解质量和评估成本的指标，与现有停止准则以及拥有完整信息的事后最优基准进行比较。摘要未说明更具体的理论分析或问题结构利用方式。",
+        "challenges": [
+          "如何在线预测进化算法继续搜索可能带来的改进，而无需完整信息",
+          "如何将预测改进与函数评估成本放到同一尺度上进行比较",
+          "如何同时适用于单目标进化算法和多目标进化算法",
+          "如何公平评价停止准则在解质量与评估成本联合意义上的表现"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文提出面向单目标和多目标进化算法的成本感知停止准则",
+            "location": "abstract",
+            "quote": "This paper proposes a cost-aware stopping criterion for both single-objective EAs (SOEAs) and multi-objective EAs (MOEAs)."
+          },
+          {
+            "claim": "该准则预测进一步搜索的改进，并在期望改进不再值得额外函数评估成本时终止",
+            "location": "abstract",
+            "quote": "The proposed rule predicts the improvement of further search and terminates when the expected improvement no longer justifies the cost of additional function evaluations."
+          },
+          {
+            "claim": "实验使用同时考虑解质量和评估成本的指标与现有停止准则比较",
+            "location": "abstract",
+            "quote": "compare the proposed rule with existing stopping criteria using a metric that jointly accounts for solution quality and evaluation cost."
+          },
+          {
+            "claim": "结果显示所提准则取得更好的权衡，并接近事后最优基准",
+            "location": "abstract",
+            "quote": "The results show that the proposed stopping criterion achieves a better trade-off between solution quality and function evaluation cost, with performance close to the hindsight-best benchmark which has access to complete information."
+          }
+        ],
+        "experiments": [
+          "在SOEA和MOEA两种设定下进行实验",
+          "与现有停止准则进行比较",
+          "使用同时考虑解质量和函数评估成本的指标进行评价",
+          "结果显示所提停止准则在解质量与函数评估成本之间取得更好的权衡",
+          "性能接近拥有完整信息的事后最优基准",
+          "摘要未提供具体基线名称、实例规模、解质量数值、运行时间、训练开销、消融实验或泛化性验证等细节"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "该工作的核心洞察在于把停止决策转化为一个成本收益判断：用对进一步搜索改进的预测来估计继续搜索的收益，并与额外函数评估的成本进行比较，当期望改进不再足以抵消成本时终止算法，从而在解质量与评估成本之间实现更合理的权衡。",
+        "limitations": [
+          "材料未说明"
+        ],
+        "method": [
+          "提出面向单目标进化算法（SOEA）和多目标进化算法（MOEA）的成本感知停止准则",
+          "该准则预测进一步搜索的改进",
+          "当期望改进不再值得额外函数评估的成本时终止算法",
+          "使用同时考虑解质量和评估成本的指标来评价停止准则",
+          "将所提准则与现有停止准则以及事后最优基准（hindsight-best benchmark）进行比较"
+        ],
+        "motivation": "当函数评估代价高昂时，让进化算法过早停止会损失解质量，过晚停止则会浪费不必要的计算资源，因此需要一种能够判断继续搜索是否值得其成本的停止机制。",
+        "primary_topic": "进化算法在昂贵函数评估下的成本感知停止准则",
+        "relation_to_research": "该论文研究进化优化中的成本感知停止准则，与智能优化和生产调度中关注计算预算、函数评估成本以及求解质量与成本权衡的研究方向有直接关联。其停止机制原则上可以迁移到需要控制评估预算的调度优化或仿真优化场景，但迁移到柔性作业车间、流水车间、分布式制造等具体生产调度问题时，需要结合调度问题的解表示、评估代价模型和约束可行性判断进行适配；这属于推测，不是作者结论。",
+        "relevance_score": 7,
+        "setting": "研究问题为在函数评估代价高昂的场景下，如何为单目标进化算法（SOEA）和多目标进化算法（MOEA）决定合适的停止时机；决策对象是是否继续执行进化搜索；目标是在解质量与函数评估成本之间取得更好权衡；关键约束是函数评估具有成本，且需要一种可在线使用的停止规则；信息假设为可以预测进一步搜索的改进期望；静态或动态环境材料未说明。",
+        "tags": [
+          "进化算法",
+          "停止准则",
+          "昂贵优化",
+          "成本感知",
+          "单目标优化",
+          "多目标优化",
+          "计算预算",
+          "基准测试"
+        ],
+        "title_zh": "进化优化中的成本感知停止准则与基准测试",
+        "uncertainty": "仅依据标题和摘要进行分析，未提供全文，因此无法确认改进预测的具体实现方式、实验规模、基线细节、统计显著性以及作者明确陈述的局限性；迁移到生产调度问题的可行性属于推测，需进一步阅读全文验证。",
+        "why_recommended": "对于关注进化算法与搜索过程计算预算管理的研究者，该工作提供了一种将改进预测与评估成本结合起来的停止决策思路，并使用联合考虑解质量和成本的评价指标，这与生产调度和智能优化中强调公平计算预算和求解质量权衡的关切一致，具有方法借鉴价值。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-02T03:17:09.849637+08:00",
+        "figures": [
+          {
+            "caption": "An illustrative prediction example of a representative CMA-ES run for one instance of f 15 f_{15} in bbob functions, dimensions n = 3 n=3 . The prediction starts at generation 15 15 and iterates for the following 20 generations. The weights for the last fitted curve at generation 35 are ω 1 = 0.62 , ω 2 = 0.00 , ω 3 = 0.35 , ω 4 = 0.03 \\omega_{1}=0.62,\\omega_{2}=0.00,\\omega_{3}=0.35,\\omega_{4}=0.03 .",
+            "label": "Figure 1",
+            "number": 1,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2611.41849/v1/fig1-panel1.png",
+                "original_url": "https://arxiv.org/html/2611.41849v1/fig_raw_prediction_allfits.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2611.41849v1#S4.F1"
+          },
+          {
+            "caption": "Mean cost-aware performance of the stopping methods across the 24 bbob functions for dimensions n = 2 n=2 . Solid lines shows the mean performance over 15 problem instances, and the shaded region represents ± \\pm one standard error. Lower values indicate better stopping performance.",
+            "label": "Figure 2",
+            "number": 2,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2611.41849/v1/fig2-panel1.png",
+                "original_url": "https://arxiv.org/html/2611.41849v1/fig_cmaes_performance_n2_log.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2611.41849v1#S6.F2"
+          }
+        ],
+        "html_url": "https://arxiv.org/html/2611.41849v1",
+        "status": "available"
+      },
+      "final_score": 0.6135992947969671,
+      "provenance": {
+        "analyzed_at": "2026-12-01T19:19:33.447637Z",
+        "input_hash": "8766e54dde3cb6d7210c06874fb80c6cf1f74d2b83a5e4b1d17f5248e8697212",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "In particular when function evaluations are costly, stopping an evolutionary algorithm at the right time can avoid unnecessary computational effort. This paper proposes a cost-aware stopping criterion for both single-objective EAs (SOEAs) and multi-objective EAs (MOEAs). The proposed rule predicts the improvement of further search and terminates when the expected improvement no longer justifies the cost of additional function evaluations. We conduct experiments on both SOEA and MOEA settings and compare the proposed rule with existing stopping criteria using a metric that jointly accounts for solution quality and evaluation cost. The results show that the proposed stopping criterion achieves a better trade-off between solution quality and function evaluation cost, with performance close to the hindsight-best benchmark which has access to complete information.",
+          "authors": [
+            "Xin Li",
+            "Juergen Branke",
+            "Xuan Vinh Doan"
+          ],
+          "canonical_id": "2611.41849",
+          "categories": [
+            "cs.NE"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2611.41849",
+          "published_at": "2026-11-30T18:40:28Z",
+          "source": "arxiv",
+          "title": "Cost-aware Stopping and Benchmarking for Evolutionary Optimization",
+          "updated_at": "2026-11-30T18:40:28Z",
+          "url": "https://arxiv.org/abs/2611.41849",
+          "version": 1
+        },
+        "rank": 16,
+        "score": {
+          "base_score": 0.5429078087217583,
+          "exploration": 0.2904123147246754,
+          "matched_terms": [
+            "evolutionary algorithm",
+            "evolutionary optimization"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.7738547436560065,
+          "topic": 0.549064539882568
+        }
+      },
+      "tier": "browse"
+    },
+    "arxiv:2611.41887:v1": {
+      "analysis": {
+        "analysis": "作者通过把数据驱动配置任务形式化为具体的优化或可行性问题，并针对整数规划割配置、聚类链接指数选择和 Lasso 惩罚调节分别构造复杂性归约，得到 NP 完全性与近似困难结果；对于梯度下降 ERM，则分析分段二次目标上的常步长训练并建立 NP 难性与统计容量下界；随后在平滑分析框架下对输入施加独立高斯或独立有界密度扰动，分析 Lasso 路径长度与聚类树数量的期望复杂度以及 ERM 的 oracle 效率，并用增强的聚合 CG 构造说明硬度在独立扰动非零系数下仍可保持。",
+        "challenges": [
+          "单个 rank-one Chvátal-Gomory 割的共享乘子选择已是 NP 完全，且存在常数加性近似困难",
+          "选择实现指定根分裂的幂均值链接指数是 NP 难",
+          "在远离零的紧区间上调一个标量 Lasso 惩罚以达到零标准平方验证误差是 NP 完全",
+          "常步长梯度下降 ERM 在分段二次目标上的 NP 难性",
+          "需要给出步长、调度与初始化的统计容量下界",
+          "最坏情况硬度与平滑分析下的正面结果之间存在理论张力"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "数据驱动算法设计中选择经验最优配置本身可能计算困难",
+            "location": "abstract",
+            "quote": "Data-driven algorithm design selects configurations for application-specific inputs, but computing an empirically optimal configuration can itself be difficult."
+          },
+          {
+            "claim": "跨整数规划选择一个 rank-one Chvátal-Gomory 割的共享乘子是 NP 完全且具有常数加性近似困难",
+            "location": "abstract",
+            "quote": "For one rank-one Chv\\'atal-Gomory cut, choosing shared multipliers across integer programs is NP-complete and exhibits constant-additive approximation hardness."
+          },
+          {
+            "claim": "调节单个标量 Lasso 惩罚以达到零标准平方验证误差是 NP 完全",
+            "location": "abstract",
+            "quote": "Tuning one scalar Lasso penalty to achieve zero standard squared validation error on a compact interval bounded away from zero is NP-complete."
+          },
+          {
+            "claim": "作者在平滑分析下给出 Lasso 路径长度与聚类树数量的期望多项式正面结果",
+            "location": "abstract",
+            "quote": "Independent Gaussian design perturbations yield polynomial expected Lasso path length, we obtain sharper bounds than Li and Singer."
+          }
+        ],
+        "experiments": [
+          "摘要未报告数值实验；结果为理论复杂性、近似困难、统计容量下界与平滑分析下的期望多项式界",
+          "未提供基线、实例规模、运行时间或训练开销等实验数字",
+          "未说明消融或泛化实验"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "贡献的核心不在于提出新的配置求解器，而在于揭示即使只调一个标量或一组共享乘子，数据驱动配置问题仍可能 NP 完全或 NP 难，并具有常数加性近似困难；同时，通过平滑分析说明独立随机扰动可以显著改变问题结构，使 Lasso 路径长度和聚类树数量在期望意义下变为多项式，从而为“何时可有效求解、何时不应期待高效精确算法”提供分界。",
+        "limitations": [
+          "材料未说明"
+        ],
+        "method": [
+          "将数据驱动算法设计中的配置选择问题抽象为经验最优配置计算问题",
+          "针对 rank-one Chvátal-Gomory 割，分析跨整数规划选择共享乘子的复杂性与近似困难",
+          "针对幂均值链接聚类，分析选择链接指数以实现指定根分裂（目标二聚类）的复杂性",
+          "针对 Lasso，分析调节单个标量惩罚以在远离零的紧区间上达到零标准平方验证误差的复杂性",
+          "建立常步长梯度下降 ERM 在分段二次目标上的 NP 难性及步长、调度、初始化的统计容量下界",
+          "在平滑分析下证明独立高斯设计扰动使 Lasso 路径长度期望为多项式，并给出比 Li 和 Singer 更紧的界",
+          "在幂均值链接聚类中，证明独立有界密度距离下不同聚类树数量期望为多项式且 ERM oracle 高效",
+          "构造增强的聚合 CG 实例，说明在独立扰动非零系数下硬度仍然存在"
+        ],
+        "motivation": "数据驱动配置在实践中常被当作可自动求解的调参问题，但作者指出计算经验最优配置本身可能很困难；因此需要刻画这些配置问题的内在复杂性，并区分最坏情况硬度与在随机扰动下可处理的情形，为算法选择与求解策略提供理论边界。",
+        "primary_topic": "数据驱动算法配置的计算复杂性（NP 完全性与平滑分析）",
+        "relation_to_research": "该论文不直接研究柔性作业车间、流水车间、生产运输协同或强化学习调度，但其主题与 AI4OR 中的“学习辅助算法配置”和“数学规划求解器调参”有明确的理论联系：它说明在整数规划割配置、正则化参数选择和聚类结构选择上，经验最优配置可能不可高效精确求解。对生产调度研究的迁移属于推测：若把调度算法中的超参数或割平面策略选择建模为数据驱动配置，需要先验证具体配置问题的复杂性、近似性质与平滑分析条件，不能直接假定可高效优化。",
+        "relevance_score": 6,
+        "setting": "研究数据驱动算法设计问题：给定依赖应用场景的输入分布，需要为算法选择使经验性能最优的配置，例如整数规划中共享的 rank-one Chvátal-Gomory 割乘子、幂均值链接聚类的一个链接指数，以及 Lasso 的一个标量惩罚系数；目标是在给定经验输入上最小化配置对应的经验风险或达到指定结构目标，约束与信息假设由各子问题具体定义，静态离线设定，材料未说明动态或在线环境。",
+        "tags": [
+          "数据驱动算法设计",
+          "计算复杂性",
+          "整数规划",
+          "Chvátal-Gomory 割",
+          "聚类",
+          "Lasso",
+          "平滑分析"
+        ],
+        "title_zh": "数据驱动配置在整数规划、聚类与学习算法中的计算复杂性",
+        "uncertainty": "仅依据标题与摘要，未提供全文，无法确认归约细节、平滑分析假设的完整表述、结果强度与适用范围；作者机构、通讯作者和代码均未提供；与生产调度等具体应用的联系属于推测，摘要未讨论应用迁移。",
+        "why_recommended": "对关注 AI4OR、学习辅助搜索与数学规划结合的研究者而言，本文提供了重要的负面理论边界：数据驱动配置并非天然可解，单参数调优也可能 NP 难；同时平滑分析给出了随机扰动下可处理的正面结果。阅读它有助于在设计和声称“自动配置调度或整数规划求解器”时，先明确复杂性、近似困难与统计容量限制，避免把经验调参当作无代价优化。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-02T03:17:09.849637+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2611.41887v1",
+        "status": "not_found"
+      },
+      "final_score": 0.5503536499637436,
+      "provenance": {
+        "analyzed_at": "2026-12-01T19:19:28.750426Z",
+        "input_hash": "88212ac34467e4ed0f6504486773c40f2b0d4fa04ad4e4717548a68521558223",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Data-driven algorithm design selects configurations for application-specific inputs, but computing an empirically optimal configuration can itself be difficult. We study this problem for integer programming, clustering, and learning algorithms. For one rank-one Chv\\'atal-Gomory cut, choosing shared multipliers across integer programs is NP-complete and exhibits constant-additive approximation hardness. Choosing a power-mean linkage exponent that realizes a prescribed root split (target 2-cluster) is NP-hard. Tuning one scalar Lasso penalty to achieve zero standard squared validation error on a compact interval bounded away from zero is NP-complete. We establish NP-hardness of constant-step-size gradient-descent ERM on piecewise-quadratic objectives and statistical capacity lower bounds for step sizes, schedules, and initialization. We complement our worst-case hardness results with some positive results under smoothed analysis. Independent Gaussian design perturbations yield polynomial expected Lasso path length, we obtain sharper bounds than Li and Singer. In power-mean linkage clustering, independent bounded-density distances yield polynomial expected number of distinct cluster trees and oracle-efficient ERM. Conversely, an enhanced aggregated-CG construction remains hard under independently perturbed nonzero coefficients.",
+          "authors": [
+            "Dravyansh Sharma"
+          ],
+          "canonical_id": "2611.41887",
+          "categories": [
+            "cs.LG"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2611.41887",
+          "published_at": "2026-11-30T18:53:45Z",
+          "source": "arxiv",
+          "title": "Computational Complexity of Data-Driven Configuration for Integer Programming, Clustering, and Learning Algorithms",
+          "updated_at": "2026-11-30T18:53:45Z",
+          "url": "https://arxiv.org/abs/2611.41887",
+          "version": 1
+        },
+        "rank": 14,
+        "score": {
+          "base_score": 0.5097339090249883,
+          "exploration": 0.771883947832216,
+          "matched_terms": [
+            "integer programming"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.7756414159533078,
+          "topic": 0.3588603245291174
+        }
+      },
+      "tier": "explore"
     }
   },
   "schema_version": 1,
-  "updated_at": "2026-12-01T01:27:34.184126+08:00"
+  "updated_at": "2026-12-02T03:17:09.849637+08:00"
 }
