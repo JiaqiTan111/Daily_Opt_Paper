@@ -1,0 +1,2368 @@
+{
+  "dry_run": false,
+  "generated_at": "2026-12-04T06:40:35.315051+08:00",
+  "papers": [
+    {
+      "analysis": {
+        "analysis": "作者从下层问题的结构入手：先形式化子问题 (X, i)，再利用变量贡献函数的凸性、连续性、有限值以及评估 oracle，借助 Bauer 极值原理证明下层存在极点最优解，从而把连续运行水平的最优选择归结为有限组合情形；随后用动态规划过程精确求解跟随者问题，并把双层问题松弛重构为 2n 阶段顺序决策过程，以计算强下界，在深度优先分支定界中用于剪枝；此外还讨论了将方法推广到整体不满足曲率条件的分段定义贡献函数。",
+        "challenges": [
+          "下层含二元激活与有界连续变量及非线性目标，精确求解与下界构造困难",
+          "非线性目标仅在特定曲率条件下才能保证极点最优解，条件之外需另行处理（如分段定义函数）",
+          "强下界虽能缩小搜索树，但计算开销高，需要在子问题探索成本与下界强度之间权衡",
+          "通用双层求解器在规模上受限，需要设计可利用问题组合结构的专用算法",
+          "扩展到上下层均为混合整数或含指派型约束的情形仍待研究"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文研究带阻断约束与非线性下层目标的双层混合整数装箱问题，并设计组合分支定界算法",
+            "location": "abstract",
+            "quote": "We design a combinatorial branch-and-bound algorithm for a general class of bilevel mixed-integer packing problems with interdiction constraints."
+          },
+          {
+            "claim": "算法利用下层极点最优解性质与动态规划精确求解跟随者问题，并通过 2n 阶段顺序决策松弛计算强下界",
+            "location": "abstract",
+            "quote": "The proposed branch-and-bound algorithm efficiently solves the follower's optimization problem under certain conditions on the curvature of the nonlinear objective function and computes strong lower bounds by means of a relaxation that reformulates the bilevel problem as a 2n-stage sequential decision process."
+          },
+          {
+            "claim": "线性目标下算法在全部 650 个实例上优于通用双层求解器，并可扩展到 300 个物品",
+            "location": "abstract",
+            "quote": "For linear objective functions, where comparisons with existing methods are possible, the algorithm outperforms general-purpose bilevel solvers on all 650 instances and scales to problems with up to 300 items, whereas competing general-purpose methods are effectively limited to instances with approximately 50 items."
+          },
+          {
+            "claim": "第一单位信息",
+            "location": "supplied_full_text",
+            "quote": "Research Center for Operations Research & Statistics, KU Leuven, Belgium"
+          },
+          {
+            "claim": "作者明确指出的扩展方向与强下界的成本权衡",
+            "location": "supplied_full_text",
+            "quote": "The experiments further show that the stronger lower-bound relaxation can substantially reduce the search tree on difficult instances, although its higher computational cost makes it advantageous primarily when subproblem exploration becomes the dominant bottleneck."
+          }
+        ],
+        "experiments": [
+          "在线性目标且可与现有方法比较的 650 个实例上，所提算法全部优于通用双层求解器",
+          "算法可扩展到最多 300 个物品的实例，而竞争性通用方法实际限于约 50 个物品",
+          "二次与对数目标的附加实验表明算法在非线性设定下计算有效",
+          "对数目标的可扩展性实验（n=10、25、50、100）中对比了是否使用更强下界的分支定界，报告了求解数、平均节点数、GAP 与平均时间；更强下界能显著减小困难实例的搜索树，但其更高计算成本使其主要在子问题探索成为主导瓶颈时有利",
+          "公开了实现源代码、数据集与计算结果"
+        ],
+        "first_affiliation": "Research Center for Operations Research & Statistics, KU Leuven, Belgium",
+        "insight": "该贡献有效的关键在于利用下层问题最优解的结构性质：在下层为 min-max 中的最小化方且变量贡献函数满足凸性等曲率条件时，由 Bauer 极值原理可保证下层存在位于可行域极点的最优解，从而可将连续运行水平的决策压缩为有限组合结构，并据此设计动态规划，精确求解跟随者子问题；同时把双层问题松弛重构为 2n 阶段顺序决策过程以得到强下界，用该下界大幅削减分支定界的搜索空间，使算法能扩展到远超通用双层求解器的物品规模。",
+        "limitations": [
+          "作者指出：更强下界松弛的更高计算成本，使其优势主要体现在子问题探索成为主导瓶颈时",
+          "作者指出：需更精确刻画哪些非线性目标函数类可保证存在极点最优解",
+          "作者指出：上下层均为混合整数、下层含指派型约束以及近似算法等扩展留作未来工作"
+        ],
+        "method": [
+          "沿用 Weninger 与 Fukasawa 的组合分支定界框架，采用深度优先搜索，并形式化子问题 (X, i) 与物品顺序",
+          "基于下层可行域极点最优解性质，设计动态规划过程精确求解跟随者问题（二元激活与有界连续运行水平）",
+          "将双层问题松弛重构为 2n 阶段顺序决策过程，计算强下界用于分支定界剪枝",
+          "讨论分段定义变量贡献函数（不全局满足曲率条件）的扩展处理",
+          "针对线性目标特化算法并给出计算加速",
+          "在线性目标情形下与通用双层求解器对比；另在二次与对数目标下开展实验；代码、数据集与计算结果公开"
+        ],
+        "motivation": "现实阻断场景中，资源的利用往往同时涉及离散的激活决策和连续的运行决策：例如启用一条运输路线或生产设施需要固定设置成本，而其后续利用水平可在给定区间内连续变化，且贡献可能是非线性的；然而文献中许多阻断模型只考虑纯二元的下层决策，因此有必要研究带连续运行水平与非线性目标的双层混合整数装箱阻断问题，并给出可扩展的精确求解方法。",
+        "primary_topic": "双层混合整数装箱阻断问题的精确组合分支定界求解",
+        "relation_to_research": "论文事实：该工作研究的是双层混合整数装箱阻断问题的精确组合分支定界，核心是极点最优解结构、动态规划与 2n 阶段松弛下界，属于数学规划与组合优化的精确求解，不涉及神经网络、强化学习、大模型智能体或学习辅助搜索。推测：其下界构造、子问题动态规划与分支定界剪枝机制，在原则上有迁移到含离散激活与连续运行水平的生产调度、生产运输协同等问题的潜力，但需要问题具备可利用的极点或组合结构，并能构造可负担的强下界；这一迁移属于推测，并非作者结论。",
+        "relevance_score": 6,
+        "setting": "研究一类双层混合整数装箱阻断问题：上层（领导者）在装箱约束（阻断预算）下选择要阻断的物品集合，目标是最小化下层（跟随者）的最优值；下层在剩余物品上求解混合整数装箱问题，同时决定二元激活决策与有界连续运行水平，每个被激活物品对下层目标贡献一个固定项和一个可能非线性的连续运行水平函数。目标为 min-max 型；关键约束包括上层装箱型阻断约束、下层物品激活与有界连续运行水平约束，以及下层非线性目标函数在曲率上的条件（凸、连续、有限值并有评估 oracle）；信息假设为完全信息双层博弈；静态问题，材料未说明动态扰动。",
+        "tags": [
+          "双层优化",
+          "阻断问题",
+          "混合整数装箱",
+          "分支定界",
+          "动态规划",
+          "非线性目标",
+          "下界松弛"
+        ],
+        "title_zh": "带阻断约束与非线性目标的双层混合整数装箱问题的组合分支定界算法",
+        "uncertainty": "本次判断仅依据提供的摘要与全文节选，未能获得完整的模型定义、算法伪代码与全部实验表格；对应通讯作者信息在材料中未明确标注；与生产调度等目标领域的关联属于推测，迁移可行性尚未被作者验证，因此相关性评分定为相邻方向且有明确迁移路径的 6 分。",
+        "why_recommended": "对关注精确优化机制的研究者而言，本文提供了如何利用问题结构（极点最优解、动态规划、顺序决策松弛下界）在公平计算预算下大幅扩展可解规模的范例；其在线性目标下对通用双层求解器的全面胜出与 300 物品规模的可扩展性，以及强弱下界间的计算权衡分析，对设计学习辅助搜索中的下界与剪枝策略、评估求解质量与运行时间具有参考价值。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-04T06:40:35.315051+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2612.03854v1",
+        "status": "not_found"
+      },
+      "final_score": 0.6113682381191272,
+      "provenance": {
+        "analyzed_at": "2026-12-03T22:42:42.524364Z",
+        "input_hash": "92c1d11fa7a897719e34c98c2f531baf8cfe00021f9278338aec70a30ca6601e",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "full_text"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "We design a combinatorial branch-and-bound algorithm for a general class of bilevel mixed-integer packing problems with interdiction constraints. The upper-level decision maker interdicts items subject to a packing constraint to minimize the follower's optimal value, while the follower solves a mixed-integer packing problem involving binary selection decisions, bounded continuous variables and a nonlinear objective function. The proposed branch-and-bound algorithm efficiently solves the follower's optimization problem under certain conditions on the curvature of the nonlinear objective function and computes strong lower bounds by means of a relaxation that reformulates the bilevel problem as a 2n-stage sequential decision process. Computational experiments demonstrate the effectiveness of the proposed combinatorial algorithm. For linear objective functions, where comparisons with existing methods are possible, the algorithm outperforms general-purpose bilevel solvers on all 650 instances and scales to problems with up to 300 items, whereas competing general-purpose methods are effectively limited to instances with approximately 50 items. Additional experiments on quadratic and logarithmic objective functions demonstrate that the proposed algorithm is computationally effective in the nonlinear setting.",
+          "authors": [
+            "Kobe Grobben",
+            "Phablo F.S. Moura",
+            "Hande Yaman"
+          ],
+          "canonical_id": "2612.03854",
+          "categories": [
+            "math.OC"
+          ],
+          "comment": "23 pages",
+          "pdf_url": "https://arxiv.org/pdf/2612.03854",
+          "published_at": "2026-12-02T13:51:18Z",
+          "source": "arxiv",
+          "title": "A Combinatorial Branch-and-Bound Algorithm for Bilevel Mixed-Integer Packing Problems with Interdiction Constraints and Nonlinear Objectives",
+          "updated_at": "2026-12-02T13:51:18Z",
+          "url": "https://arxiv.org/abs/2612.03854",
+          "version": 1
+        },
+        "rank": 6,
+        "score": {
+          "base_score": 0.6206695238529585,
+          "exploration": 0.10160820390242002,
+          "matched_terms": [
+            "mixed integer",
+            "mixed-integer",
+            "branch and bound",
+            "branch-and-bound"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.7104260779169086,
+          "topic": 0.7433280283919836
+        }
+      },
+      "tier": "deep_read"
+    },
+    {
+      "analysis": {
+        "analysis": "作者利用 GDP 的结构性质：固定布尔变量即得到仅含连续变量的子问题，从而把离散配置选择转化为外部变量整数格点上的目标评估问题；逻辑约束（如有序条件、ξ1<ξ2）用于裁剪格点，FBBT 预处理剔除不可行配置；随后以子问题值作为黑箱目标，用代理模型拟合格点上的响应面并引导采样，与直接搜索、离散最速下降、逻辑分解、MINLP 重构、全局求解器和枚举进行对比分析。",
+        "challenges": [
+          "仿真器可能不暴露显式代数方程，只有输入输出评估",
+          "非凸模型经 MINLP 重构后可能不可解或给出矛盾证书",
+          "配置空间大时逐配置枚举或逻辑分解代价高",
+          "整数格点目标不可导且可能含欺骗性局部极小",
+          "需要在有限评估预算下保证解质量与约束可行性"
+        ],
+        "corresponding_authors": [
+          "David E. Bernal Neira"
+        ],
+        "evidence": [
+          {
+            "claim": "固定配置后子问题只含连续变量，配置选择可写成整数格上的黑箱目标优化",
+            "location": "abstract",
+            "quote": "The external-variable reformulation turns configuration choice into an optimization over an integer lattice whose objective is the subproblem value, which derivative-free optimization (DFO) can search while the GDP model continues describing the alternatives."
+          },
+          {
+            "claim": "代理方法 MISO 与 RBFOpt 在大反应器网络上以约 30 次子问题求解在多数运行中达到参考解",
+            "location": "abstract",
+            "quote": "On the largest reactor network, the surrogate methods MISO and RBFOpt reach the reference in nine or ten of ten runs with about 30 subproblem solves"
+          },
+          {
+            "claim": "催化精馏塔中 MINLP 求解器未找到接近最优的设计，全局求解器返回矛盾证书",
+            "location": "abstract",
+            "quote": "MINLP solvers find no design within 15% of it and global solvers return contradictory certificates"
+          },
+          {
+            "claim": "方法适用于配置空间过大、存在欺骗性局部极小或 MINLP 重构失效的情形",
+            "location": "abstract",
+            "quote": "This search pays off when the configuration space is too large to enumerate, has deceptive local minima, or has MINLP reformulations that fail, and enumeration or a direct reformulation is simpler for small algebraic models."
+          }
+        ],
+        "experiments": [
+          "基准包括 9 个过程模型、21 个测试函数、PharmaPy 仿真的制药流程以及含 100,947 个配置的催化精馏塔",
+          "最大反应器网络上，MISO 与 RBFOpt 在 10 次运行中 9 或 10 次达到参考解，约用 30 次子问题求解；逻辑分解方法几乎对每个可行配置求解一次子问题；多数 D-SDA 下降停在同一个局部极小",
+          "制药流程示例中 GDP 求解器不适用，RBFOpt 与 MISO 在每次运行中用 20 次评估找到 36 个仿真配置中的最优者",
+          "催化精馏塔中 D-SDA 与 MISO 用 100 次评估达到已知最佳设计，MINLP 求解器未找到距其 15% 以内的设计，全局求解器返回矛盾证书",
+          "小规模代数模型上，枚举或直接重构更简单；CSTR 对比未隔离可扩展性，评估预算随规模变化"
+        ],
+        "first_affiliation": "普渡大学戴维森化学工程学院（Davidson School of Chemical Engineering, Purdue University）",
+        "insight": "核心洞察是：固定布尔配置后剩余子问题只含连续变量，于是配置选择可等价写成对外部变量（整数格点）的优化，其目标值即子问题最优值；该目标对配置不可导但可评估，因此可直接用代理模型 DFO 与直接搜索在格点上序贯采样，而不是依赖 MINLP 重构或逐配置枚举。这样只需少量子问题求解即可逼近参考配置，尤其在配置空间大、存在欺骗性局部极小或 MINLP 重构失效时收益明显。",
+        "limitations": [
+          "材料未说明"
+        ],
+        "method": [
+          "以 GDP 模型描述配置替代方案，固定配置后求解连续变量子问题（NLP）作为目标评估",
+          "将配置选择表述为外部变量整数格上的优化，目标为子问题值 Φ(ξ)",
+          "采用代理 DFO 方法 MISO 与 RBFOpt 在格点上序贯选择候选并拟合响应面",
+          "采用直接搜索方法 NOMAD 与离散最速下降 D-SDA 作为对比搜索策略",
+          "利用逻辑可行性限制和 FBBT 预处理裁剪配置域",
+          "与逻辑分解求解器（LOA、GDPopt 的 RIC）、MINLP 求解器及全局求解器、枚举法对比"
+        ],
+        "motivation": "传统 GDP 方法依赖显式代数方程或 MINLP 重构，但仿真器可能不提供显式方程，且非凸模型经 Big-M/Hull 重构后可能难以求解；而逻辑分解方法在配置空间较大时需要对几乎每个可行配置求解子问题。因此作者希望把配置选择本身视为整数格上的黑箱优化，用无导数优化（DFO）在保持 GDP 模型描述能力的同时减少子问题求解次数。",
+        "primary_topic": "广义析取规划（GDP）中的离散配置选择与无导数优化搜索",
+        "relation_to_research": "论文事实：该工作把配置选择建模为整数格上的黑箱目标优化，并系统比较代理 DFO、直接搜索与数学规划方法，与 AI4OR 中“学习辅助搜索与精确求解器结合”的思想同源，但并未使用神经网络、图神经网络或强化学习。推测：其“固定离散配置→求子问题→用代理模型择优”的框架可迁移到柔性作业车间或分布式制造中的机器选择、工艺路线选择与生产运输协同模式选择，前提是离散配置固定后子问题可高效求解或评估，且需另行引入学习模型以处理高维配置与动态扰动，否则仅为无导数搜索而非学习驱动方法。",
+        "relevance_score": 6,
+        "setting": "研究问题是在广义析取规划框架下选择离散配置（布尔变量与析取约束描述的工艺替代方案），并在配置固定后求解连续变量子问题（NLP）；决策对象是工艺设计中的设备选择、级数、操作模式以及流量、温度、设备尺寸等连续量；目标为在较少子问题求解次数内找到高质量配置，约束由析取逻辑、逻辑命题及过程模型代数约束给出；信息假设为部分问题中仿真器不暴露显式方程、目标只能通过子问题求解或仿真获得黑箱值，属于静态配置搜索环境。",
+        "tags": [
+          "广义析取规划",
+          "无导数优化",
+          "黑箱优化",
+          "代理模型",
+          "混合整数非线性规划",
+          "过程系统工程",
+          "配置选择"
+        ],
+        "title_zh": "广义析取规划与无导数配置搜索",
+        "uncertainty": "论文未使用神经网络或强化学习，与当前研究画像中“学习辅助搜索”的直接重叠有限，相关性主要来自问题结构与求解框架而非学习机制；全文节选不完整，部分实验细节与作者声明的局限未能确认。",
+        "why_recommended": "对关注“离散决策+连续优化”分层求解、黑箱目标下有限评估预算、以及代理模型引导搜索的研究者有参考价值，可作为配置选择类问题的基线比较框架，并帮助判断何时学习/代理搜索优于枚举或 MINLP 重构。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-04T06:40:35.315051+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2611.05508v2",
+        "status": "not_found"
+      },
+      "final_score": 0.6050166867657156,
+      "provenance": {
+        "analyzed_at": "2026-12-03T22:42:18.547374Z",
+        "input_hash": "84a03ef4cebfbde58c0f7ff6de625038314a72ad81f7e36d426c82f76fdb8995",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "full_text"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Generalized disjunctive programming (GDP) describes process design alternatives with Boolean variables, disjunctions, and logical propositions, and fixing one configuration leaves a subproblem in the continuous variables. Conventional GDP methods require explicit equations, which a simulator may not expose, and mixed-integer nonlinear programming (MINLP) reformulations can be intractable for nonconvex models. The external-variable reformulation turns configuration choice into an optimization over an integer lattice whose objective is the subproblem value, which derivative-free optimization (DFO) can search while the GDP model continues describing the alternatives. We pair GDP models with surrogate DFO methods and the direct-search method NOMAD and compare them with discrete steepest descent (D-SDA), logic-based and MINLP solvers, and enumeration on nine process models, 21 test functions, a pharmaceutical flowsheet simulated in PharmaPy, and a catalytic distillation column with 100,947 configurations. On the largest reactor network, the surrogate methods MISO and RBFOpt reach the reference in nine or ten of ten runs with about 30 subproblem solves, whereas logic-based methods solve nearly one subproblem for each admissible configuration and most D-SDA descents end at one local minimum. In the flowsheet example, where GDP solvers do not apply, RBFOpt and MISO find the best of 36 simulated configurations in every run with 20 evaluations. For the catalytic column, D-SDA and MISO reach the best known design with 100 evaluations, whereas MINLP solvers find no design within 15% of it and global solvers return contradictory certificates. This search pays off when the configuration space is too large to enumerate, has deceptive local minima, or has MINLP reformulations that fail, and enumeration or a direct reformulation is simpler for small algebraic models.",
+          "authors": [
+            "Albert Joon Lee",
+            "Woosik Kim",
+            "David E. Bernal Neira"
+          ],
+          "canonical_id": "2611.05508",
+          "categories": [
+            "math.OC"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2611.05508",
+          "published_at": "2026-11-03T19:09:21Z",
+          "source": "arxiv",
+          "title": "Generalized Disjunctive Programming with Derivative-Free Configuration Search",
+          "updated_at": "2026-12-02T16:43:54Z",
+          "url": "https://arxiv.org/abs/2611.05508",
+          "version": 2
+        },
+        "rank": 5,
+        "score": {
+          "base_score": 0.6091212486649376,
+          "exploration": 0.6188284244912249,
+          "matched_terms": [
+            "mixed integer",
+            "mixed-integer"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.7320363546580232,
+          "topic": 0.5712291681451166
+        }
+      },
+      "tier": "deep_read"
+    },
+    {
+      "analysis": {
+        "analysis": "作者先通过分析 ACE playbook 的统计与剪枝实验说明问题：playbook 中存在负向标记和未标记的 bullet，移除这些 bullet 前后在 GDVBench 上的表现差异，说明累积式 playbook 含有噪声与冗余指导，需要按效用筛选；随后把 playbook 维护形式化为规则级进化过程，借助树状 rollout 在不同执行分支间形成对比证据，用 UCB 引导的留出评估给单条规则赋经验效用，并用门控协议决定编辑是否存活。材料未说明作者对问题结构做更细的理论分析（如界或收敛性）。",
+        "challenges": [
+          "在权重固定且缺少细粒度监督时，如何获得规则是否真正有用的可靠信号",
+          "如何暴露对比性的行为证据，以抽取可复用且非冗余的规则级洞察",
+          "如何在上下文预算约束下平衡探索新规则与保留已验证有效规则",
+          "LLM 反思在过易或过难样本上效果不佳，规则学习对训练样本顺序与难度敏感",
+          "随机在线分支生成的 rollout 多样性不足，且分支未压缩就送入 LLM，长上下文削弱洞察抽取"
+        ],
+        "corresponding_authors": [
+          "Peilin Zhao"
+        ],
+        "evidence": [
+          {
+            "claim": "论文提出将 playbook 维护重构为规则级进化优化，每条规则视为带经验效用的个体",
+            "location": "abstract",
+            "quote": "reconceptualizes playbook maintenance as rule-level evolutionary optimization: each rule is treated as an individual with empirically estimated utility"
+          },
+          {
+            "claim": "现有方法分别存在单体重写侵蚀知识或追加式膨胀上下文的问题",
+            "location": "abstract",
+            "quote": "existing methods often either rewrite monolithic playbooks, which risks eroding domain knowledge, or accumulate new guidance in an append-only manner, which inflates context length and dilutes relevant guidance"
+          },
+          {
+            "claim": "方法由树状 rollout、UCB 引导的留出估值与门控协议组成",
+            "location": "abstract",
+            "quote": "tree-structured rollouts expose contrastive behavioral evidence across execution branches for extracting reusable rule-level insights, an Upper Confidence Bound (UCB)-guided leave-out valuation estimates each rule’s empirical utility, and a gated protocol ensures that only beneficial edits survive"
+          },
+          {
+            "claim": "在 GDVBench 迁移实验中 RACE 将 Jaccard 从 42.85% 提升到 48.99%、precision 从 46.44% 提升到 55.71%",
+            "location": "supplied_full_text",
+            "quote": "The RACE playbook raised Jaccard from 42.85% to 48.99% and precision from 46.44% to 55.71%."
+          },
+          {
+            "claim": "作者明确指出随机在线分支与未压缩分支以及 LLM 反思对样本难度的敏感性是局限",
+            "location": "supplied_full_text",
+            "quote": "tree-structured rollouts are generated with random online branching, which may produce branches that are not sufficiently diverse and can introduce instability in the reflected insights"
+          }
+        ],
+        "experiments": [
+          "在三个专业任务上评估：新提出的 GDVBench（依据 ClinGen 基因-疾病有效性 SOP 从论文中抽取实验证据）、生物医学检索式问答、逆合成规划（使用产物库与单步逆合成模型构造可行合成路线）",
+          "基线包括 Base agent、GEPA、ACE，对比图覆盖三项任务",
+          "GDVBench 上，将各方法学到的 playbook 迁移到 Qwen3.7-Plus，页面检视统一用 Qwen3-VL-Plus、20 轮上限：RACE 使 Jaccard 从 42.85% 提升到 48.99%、precision 从 46.44% 提升到 55.71%；ACE 取得最高 Jaccard 50.27%，RACE 归一化 MAE 最低（0.1889）",
+          "检索式问答中，Gemma-4-E4B-it 上 BioASQ 为例外，ACE 为 33.5%，RACE 为 32.5%",
+          "作者总结称三项任务上 RACE 提升任务表现并保持紧凑的附加上下文预算，形成较优的性能-上下文长度权衡",
+          "材料未提供训练开销、每类任务的完整逐项数字表、消融细节与公平计算预算的明确对齐方式"
+        ],
+        "first_affiliation": "上海交通大学人工智能学院",
+        "insight": "其有效性来自把“上下文该写什么”从文档级或日志级决策降维成大量可独立评估的规则个体：每条规则有经验估计的效用，变异产生候选规则，评估用留一法估计其边际贡献，选择用门控只保留有益编辑。该结构同时缓解两个失效模式：规则粒度更新避免单体重写造成的知识侵蚀，效用驱动的淘汰与选择性保留避免只追加导致的上下文膨胀，从而在性能与上下文长度之间形成可调权衡。",
+        "limitations": [
+          "树状 rollout 采用随机在线分支，分支可能不够多样，给反思洞察带来不稳定性；分支未压缩即送入 LLM，较长上下文可能削弱洞察抽取，未来可用基于探索或熵的分支与轨迹摘要改进",
+          "基于 LLM 的反思在过易或过难样本上效果较弱，学到的规则对训练样本顺序与难度敏感，可用课程学习或自适应样本调度提升鲁棒性"
+        ],
+        "method": [
+          "将每条规则视为进化个体，维护一个带经验效用分数的活跃规则池，playbook 由被选中的规则组成",
+          "树状结构 rollout：在在线分支中生成多条执行轨迹，暴露跨分支的对比行为证据，用于抽取可复用的规则级洞察",
+          "UCB 引导的留出价值评估（leave-out valuation）：对每条规则估计经验效用，兼顾利用与探索",
+          "门控协议：只有被判为有益的规则编辑才进入 playbook，其余被丢弃",
+          "整体循环为对比证据生成、bandit 引导的规则估值、门控选择三部分组成的迭代过程，智能体基础模型与工具动作空间不变",
+          "材料未说明具体网络结构、状态/动作/奖励的形式化定义细节"
+        ],
+        "motivation": "现有上下文优化方法存在两类维护范式缺陷：GEPA 将上下文视为“提示即文档”，每轮可能重写单体产物，有侵蚀既有领域知识的风险；ACE 将 playbook 视为“日志”，只追加新洞察，会膨胀上下文长度并稀释相关指导。作者据此提出把 playbook 维护重构成规则级进化优化。",
+        "primary_topic": "面向工具使用型大模型智能体的规则级上下文（playbook）进化优化",
+        "relation_to_research": "论文属于 LLM 智能体的上下文层自我改进，不直接研究生产调度或组合优化求解，因此相关性为中等。其可迁移之处在于：规则池化 + UCB 价值估计 + 门控选择的机制，与智能优化中的邻域/算子选择、自适应大邻域搜索中的算子权重学习、以及学习辅助搜索中的策略筛选有结构上的相似性。推测：若把“规则”替换为调度启发式、邻域算子或约束修复策略，把 rollout 分支替换为在调度实例上的多次构造或改进轨迹，并以解质量或可行性作为效用反馈，可能将该框架迁移到柔性作业车间或分布式调度场景；但需要额外解决解质量反馈的噪声、跨实例泛化与可行性约束处理，这些均非作者结论。",
+        "relevance_score": 6,
+        "setting": "研究问题是在基础大模型权重固定、任务监督数据有限时，如何让工具使用型 LLM 智能体适配专业领域。决策对象是智能体的外部 playbook 中的规则集合：每条规则需被增删、修改与保留，目标是提升领域任务完成质量，同时将附加上下文长度控制在紧凑预算内。关键约束包括不更新模型参数、不扩展推理期动作空间（不引入外部记忆检索工具调用）、保持指导上下文紧凑。信息假设为只能依赖智能体历史执行轨迹与其成功/失败反馈来估计规则效用；材料未说明环境是静态还是动态，从全文看，三项任务均采用离线式训练与迁移评估流程。",
+        "tags": [
+          "大模型智能体",
+          "上下文工程",
+          "规则进化",
+          "UCB 价值评估",
+          "树状 rollout",
+          "科学发现基准"
+        ],
+        "title_zh": "RACE：规则进化的智能体上下文工程",
+        "uncertainty": "全文为节选，缺少完整的实验表格、训练成本与消融结果，无法核对三项任务的全部指标与公平预算；此外论文领域为生物医学与化学规划，与生产调度的迁移仅为推测，未经任何实验支持。",
+        "why_recommended": "对研究 AI4OR 与智能体优化的人而言，本文提供了一个可复用的“候选策略池 + 经验效用估值 + 门控淘汰”框架，与自动算法配置、算子选择及学习辅助搜索中的自适应机制同构；其关于上下文预算与性能权衡的实验设计思路，也可作为评估 LLM 智能体在专业领域任务中持续改进时的参照，尤其适合关注如何在不重训模型的前提下迭代求解策略的读者。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-04T06:40:35.315051+08:00",
+        "figures": [
+          {
+            "caption": "Overview of GDVBench. (a) Task definition. Given an SOP, a gene, a disease, a mode of inheritance (MOI), and a scientific paper, the agent interacts with the paper content to extract experimental evidence for gene-disease validity curation. (b) Data collection pipeline. (c) Benchmark agent framework. Each paper PDF is parsed into structured text and page images. The agent interacts with the parsed paper through a toolbox before producing the final experimental evidence.",
+            "label": "Figure 2",
+            "number": 2,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2612.03366/v1/fig2-panel1.png",
+                "original_url": "https://arxiv.org/html/2612.03366v1/benchmark.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2612.03366v1#S2.F2"
+          }
+        ],
+        "html_url": "https://arxiv.org/html/2612.03366v1",
+        "status": "available"
+      },
+      "final_score": 0.5919648613208295,
+      "provenance": {
+        "analyzed_at": "2026-12-03T22:42:20.014586Z",
+        "input_hash": "8fc3012dd8d1f1ff96745d574a51d1c853be9e950f04e84fa676b9122f025b06",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "full_text"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Large language model agents can solve increasingly complex tool-using tasks, yet adapting them to specialized domains remains difficult when model weights are fixed and task-specific supervision is limited. Recent context optimization methods improve agents by updating external prompts or playbooks based on past executions. However, existing methods often either rewrite monolithic playbooks, which risks eroding domain knowledge, or accumulate new guidance in an append-only manner, which inflates context length and dilutes relevant guidance. We introduce \\textsc{RACE} (Rule-evolving Agentic Context Engineering), a framework that reconceptualizes playbook maintenance as rule-level evolutionary optimization: each rule is treated as an individual with empirically estimated utility, and the playbook evolves through principled variation, evaluation, and selection. Concretely, tree-structured rollouts expose contrastive behavioral evidence across execution branches for extracting reusable rule-level insights, an Upper Confidence Bound (UCB)-guided leave-out valuation estimates each rule's empirical utility, and a gated protocol ensures that only beneficial edits survive. We evaluate \\textsc{RACE} on three specialized tasks: our newly introduced \\textsc{GDVBench}, a benchmark grounded in Gene-Disease Validity curation that requires agents to extract experimental evidence from scientific papers following expert-defined criteria; biomedical search-based question answering, where agents retrieve evidence from biomedical sources to answer domain-specific questions; and retrosynthesis planning, where agents use an available product library and a single-step retrosynthesis model to construct feasible synthesis routes. Across these tasks, \\textsc{RACE} improves task performance while maintaining compact guidance, yielding a favorable trade-off between performance and context length.",
+          "authors": [
+            "Zihao Chen",
+            "Xiangyue Zhao",
+            "Peilin Zhao"
+          ],
+          "canonical_id": "2612.03366",
+          "categories": [
+            "cs.AI"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2612.03366",
+          "published_at": "2026-12-02T08:10:07Z",
+          "source": "arxiv",
+          "title": "RACE: Rule-evolving Agentic Context Engineering",
+          "updated_at": "2026-12-02T08:10:07Z",
+          "url": "https://arxiv.org/abs/2612.03366",
+          "version": 1
+        },
+        "rank": 3,
+        "score": {
+          "base_score": 0.5853906569469627,
+          "exploration": 0.7765666343881978,
+          "matched_terms": [
+            "evolutionary optimization",
+            "agentic",
+            "large language model"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.6695672995538707,
+          "topic": 0.5067184797903502
+        }
+      },
+      "tier": "deep_read"
+    },
+    {
+      "analysis": {
+        "analysis": "作者将问题建模为有限时域约束最优控制，利用问题结构按决策变量分为上层信号灯配时与下层各流向车辆加速度控制；下层问题在给定信号灯时序参数下独立求解，上层利用下层解及参数化优化技术获得梯度/灵敏度信息，再用序列二次规划求解。材料未说明更具体的分解下界或图表示分析。",
+        "challenges": [
+          "混合整数非线性规划带来的组合复杂性与非凸性",
+          "上下层问题之间的耦合与参数化最优值函数的可微性/灵敏度获取",
+          "滚动时域下实时求解的计算负担",
+          "多车辆、多流向及高到达率时的扩展性",
+          "安全约束与信号灯时序约束的可行性保证"
+        ],
+        "corresponding_authors": [
+          "Giray Önür"
+        ],
+        "evidence": [
+          {
+            "claim": "论文将信号灯与自动驾驶车辆协同建模为有限时域约束最优控制，属于混合整数非线性规划。",
+            "location": "abstract",
+            "quote": "This paper tackles the challenge of coordinating traffic lights and automated vehicles at signalized intersections, formulated as a constrained finite-horizon optimal control problem. The problem falls into the category of mixed-integer nonlinear programming"
+          },
+          {
+            "claim": "作者采用上层信号灯配时与下层各流向车辆控制的分解方法。",
+            "location": "abstract",
+            "quote": "we introduce a decomposition approach consisting of an upper-level problem for traffic light timing allocation and a set of lower-level problems that generate appropriate commands for automated vehicles in each intersection movement"
+          },
+          {
+            "claim": "上层利用下层解和参数化优化技术，用标准序列二次规划求解。",
+            "location": "abstract",
+            "quote": "By leveraging solutions from the lower-level problems and employing parametric optimization techniques, we solve the upper-level problem using a standard sequential quadratic programming approach."
+          },
+          {
+            "claim": "数值示例表明协同算法优于无协同场景。",
+            "location": "abstract",
+            "quote": "The paper concludes by presenting an illustrative numerical example that highlights the effectiveness of our algorithm compared to scenarios where no coordination between traffic lights and vehicles exists."
+          },
+          {
+            "claim": "作者在结论中说明当前工作针对单个信号交叉口，未来将扩展到多交叉口网络。",
+            "location": "supplied_full_text",
+            "quote": "In this study, we introduced a two-level cooperative vehicle and traffic light control approach for a single signalized intersection."
+          }
+        ],
+        "experiments": [
+          "论文给出一个说明性数值仿真示例，比较所提协同算法与交通灯和车辆无协同场景的效果。",
+          "材料提到所提方法在显式燃料消耗和性能指标上优于一种SOTA方法，且在高车辆到达率下在目标函数、旅行时间和燃料消耗方面结果较好；但全文节选未提供具体数值、基线细节或计算预算。",
+          "材料未说明消融实验、训练开销（本文非学习方法）或大规模实例规模验证。"
+        ],
+        "first_affiliation": "Delft Center for Systems and Control, Delft University of Technology, Mekelweg 2, 2628 CD Delft, The Netherlands",
+        "insight": "通过将联合优化分解为上层信号灯配时问题与下层各流向车辆控制问题，下层最优值可视为上层决策参数的函数，从而利用参数化优化（灵敏度）信息将原混合整数非线性规划转化为可由标准序列二次规划求解的问题；该分解保留了车辆动力学与目标函数的灵活性，且不强制整数绿灯时长，使上下层协调在滚动时域内可行。",
+        "limitations": [
+          "作者明确指出当前框架仅针对单个信号交叉口。",
+          "未来工作需扩展到多交叉口网络并处理相邻交叉口间的耦合与计算需求。"
+        ],
+        "method": [
+          "建立单交叉口车辆动力学与信号灯时序的有限时域约束最优控制模型，目标为加权加速度平方与速度偏差平方和。",
+          "将原混合整数非线性规划分解为上层信号灯配时分配问题与一组下层各流向车辆控制问题。",
+          "下层问题在给定上层参数下为每辆车生成满足动力学与安全约束的加速度指令。",
+          "利用下层解和参数化优化技术计算上层目标对信号灯决策的灵敏度信息。",
+          "上层采用标准序列二次规划求解信号灯配时。",
+          "整体框架采用滚动时域控制，并声称不依赖特定车辆动力学或目标函数、不约束周期时长或整数绿灯时长。"
+        ],
+        "motivation": "单独控制交通灯或单独优化车辆轨迹难以同时提升交叉口效率、舒适性与能耗；联合优化可同时调节信号配时与车速，减少停车和加速带来的能耗与排放。混合整数非线性规划在大规模实例上求解困难，需要可扩展的分解与参数化方法。",
+        "primary_topic": "交通信号灯与自动驾驶车辆协同的分解优化与参数化优化",
+        "relation_to_research": "该论文属于数学优化与最优控制在交通信号协同中的应用，核心是分解与参数化优化求解混合整数非线性规划，并非直接研究生产调度或强化学习/神经网络辅助求解。但其“上层离散/配时决策+下层连续轨迹优化+参数化灵敏度+序列二次规划”的分解求解机制，与生产调度中机器分配/排序与连续时间决策的协同、以及学习辅助搜索中的上下层耦合有方法上的相似性；推测可迁移到含离散与连续变量的调度问题，但需满足下层问题可独立求解、参数化最优值可微或可近似梯度、且滚动时域计算预算允许等条件。",
+        "relevance_score": 6,
+        "setting": "研究单个信号交叉口处交通信号灯配时与自动驾驶车辆轨迹的联合优化问题，决策对象为信号灯相位时序和各车辆加速度指令；目标函数为加权最小化加速度变化与期望速度偏差；关键约束包括车辆动力学、速度与加速度边界、安全车距、信号灯最小/最大绿灯时长以及清空时间，且不要求整数绿灯时长或固定周期；信息假设为车辆与信号灯状态可测且期望速度已知；环境为有限时域滚动优化，材料未明确说明是否为动态随机环境，但滚动时域控制通常应对动态性。",
+        "tags": [
+          "最优控制",
+          "混合整数非线性规划",
+          "分解方法",
+          "参数化优化",
+          "滚动时域控制",
+          "智能交通"
+        ],
+        "title_zh": "基于优化的交叉口交通信号灯与自动驾驶车辆协同控制",
+        "uncertainty": "全文节选仅包含摘要、部分引言、模型片段与结论，缺少完整实验设置、对比基线细节、数值结果和算法伪代码；因此对实验规模、计算时间、可行性保证和与SOTA比较的量化优势判断存在较大不确定性。相关性评分基于方法机制而非直接问题领域。",
+        "why_recommended": "对关注混合整数非线性规划分解、参数化优化与滚动时域协同的研究者有参考价值：它展示了如何将组合性配时决策与连续车辆控制解耦，并利用下层灵敏度驱动上层标准SQP求解。虽然应用领域为交通而非生产调度，但其“上层离散决策+下层连续优化+参数化优化”的机制可为生产运输协同、动态扰动下的滚动调度及学习辅助搜索中的上下层耦合设计提供迁移思路。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-04T06:40:35.315051+08:00",
+        "figures": [
+          {
+            "caption": "Schematic illustration of an intersection. Drawn using https://www.icograms.com.",
+            "label": "Figure 1",
+            "number": 1,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2502.01315/v2/fig1-panel1.png",
+                "original_url": "https://arxiv.org/html/2502.01315v2/fig1-intersection.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2502.01315v2#S2.F1"
+          },
+          {
+            "caption": "Signal phase scheme.",
+            "label": "Figure 2",
+            "number": 2,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2502.01315/v2/fig2-panel1.png",
+                "original_url": "https://arxiv.org/html/2502.01315v2/fig2-signal-phase-scheme.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2502.01315v2#S2.F2"
+          }
+        ],
+        "html_url": "https://arxiv.org/html/2502.01315v2",
+        "status": "available"
+      },
+      "final_score": 0.5802392951655595,
+      "provenance": {
+        "analyzed_at": "2026-12-03T22:42:40.704726Z",
+        "input_hash": "ef0d2400c97cb40ae74cafcc774fb191b17b690c1be124ae27fa16c99b80b7b7",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "full_text"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "This paper tackles the challenge of coordinating traffic lights and automated vehicles at signalized intersections, formulated as a constrained finite-horizon optimal control problem. The problem falls into the category of mixed-integer nonlinear programming, posing challenges for solving large instances. To address this, we introduce a decomposition approach consisting of an upper-level problem for traffic light timing allocation and a set of lower-level problems that generate appropriate commands for automated vehicles in each intersection movement. By leveraging solutions from the lower-level problems and employing parametric optimization techniques, we solve the upper-level problem using a standard sequential quadratic programming approach. The paper concludes by presenting an illustrative numerical example that highlights the effectiveness of our algorithm compared to scenarios where no coordination between traffic lights and vehicles exists.",
+          "authors": [
+            "Azita Dabiri",
+            "Giray \\\"On\\\"ur",
+            "Sebastien Gros",
+            "Bart De Schutter"
+          ],
+          "canonical_id": "2502.01315",
+          "categories": [
+            "math.OC",
+            "cs.SY",
+            "eess.SY"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2502.01315",
+          "published_at": "2025-02-03T12:43:32Z",
+          "source": "arxiv",
+          "title": "Optimization-based Coordination of Traffic Lights and Automated Vehicles at Intersections",
+          "updated_at": "2026-12-01T15:56:30Z",
+          "url": "https://arxiv.org/abs/2502.01315",
+          "version": 2
+        },
+        "rank": 9,
+        "score": {
+          "base_score": 0.5640714457555626,
+          "exploration": 0.6536272359334067,
+          "matched_terms": [
+            "mixed integer",
+            "mixed-integer"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.5654382029007647,
+          "topic": 0.538093575091835
+        }
+      },
+      "tier": "deep_read"
+    },
+    {
+      "analysis": {
+        "analysis": "作者首先从业务上归纳分仓规划的三类失效模式（未协调的刺激、库存搁浅、顺序次优），并用实际服装零售部署数据说明这些病症真实存在；随后把每个商品-节点序列建模为周期 1 到 T 的马尔可夫决策过程，将状态定义为预测、误差、库存、在途、提前期、补货周期、价格、成本、弹性和预测信任区间，动作为三个职能获批动作的联合，从而把分仓规划表述为联合策略下的受限策略；再借助概率图模型论证可在不同动作间复用需求模拟，并用 CVaR 提供风险度量。",
+        "challenges": [
+          "需求预测、定价与库存决策在不同团队、不同时间节奏上分仓执行，彼此的决策互为输入输出，形成反馈回路",
+          "库存可得性会截断需求观测，使预测从被审查的数据中学习到偏差",
+          "真实零售环境中的在线实验缓慢且昂贵，难以直接进行大量策略试错",
+          "世界模型由需求模型与运筹仿真组合而成，存在模型错配风险，策略需要在模型失准时仍保持优势",
+          "动作空间是跨三个职能的联合离散/概率化动作集合，且需满足运营约束与获批动作限制"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文提出一个把需求预测、库存与定价连接在单一决策系统中的集成规划框架",
+            "location": "abstract",
+            "quote": "We present an integrated planning framework that connects these functions in a single decision system."
+          },
+          {
+            "claim": "神经网络需求模型与运筹仿真构成概率世界模型",
+            "location": "abstract",
+            "quote": "Neural network demand models and Operations Research simulations form a probabilistic world model of how planning choices may affect business outcomes."
+          },
+          {
+            "claim": "强化学习智能体在世界模型中评估跨时间的相互关联决策，并考虑不确定性与跨职能效应",
+            "location": "abstract",
+            "quote": "A Reinforcement Learning agent uses this model to evaluate interconnected decisions over time, accounting for uncertainty and cross-functional effects"
+          },
+          {
+            "claim": "智能体以共享的 north-star 目标与运营约束选择动作，而非孤立优化各职能",
+            "location": "abstract",
+            "quote": "Rather than optimizing each function in isolation, the agent selects actions against a shared north-star objective and operational constraints."
+          },
+          {
+            "claim": "在真实零售部署中智能体在测试的每个目标上都优于分仓规划，且在世界模型被故意错配时仍保持优势",
+            "location": "abstract",
+            "quote": "On a live retail deployment, the agent outperforms siloed planning on every objective tested, raising fill rate, in-stock availability and margin, and its advantage persists when the world model is deliberately misspecified."
+          }
+        ],
+        "experiments": [
+          "在真实零售部署（服装场景）中，智能体在测试的每个目标上都优于分仓规划，提升了履约率、有货率和毛利",
+          "作者报告了实际数据中的病症证据：降价引擎对 60% 的有库存款式加深降价，其中四分之一款式持有的库存不足四周预测需求；零售商自身日历规则与引擎在 60% 的款式上降价深度相差超过十个百分点；叠加全场优惠券后，在某个节假日周有 13% 的款式低于单位成本",
+          "在世界模型被故意错配时，作者在不重新优化的情况下用四个错误世界重新给已选计划打分：弹性减半或增加一半、需求低于或高于预测 20%；在每个世界中联合智能体的平衡奖励（0.604–0.670）都高于引擎（0.577–0.619）和日历节奏（0.522–0.572）",
+          "结论部分提到影子模式和受控试点是下一步工作，材料未给出训练开销、公平计算预算、消融实验与更大规模实例的细节"
+        ],
+        "first_affiliation": "TrueGradient AI",
+        "insight": "贡献有效的关键在于：不替换各职能的领域引擎，而是让每个引擎只暴露少量“获批”的概率化动作，从而把联合规划限制在一个可执行、可审计的动作集合内；再用神经网络需求模型与运筹仿真构成概率世界模型，使强化学习智能体能够在昂贵的真实交互之外评估跨职能、跨时间的连带效应（例如价格变化如何移动需求并改变库存需求）。由此，原本割裂的规划被刻画为联合策略的一个受限策略，联合优化相对分仓优化的优势来自对跨职能外部性与需求截断反馈的显式建模，而非单纯换用更强的预测器。",
+        "limitations": [
+          "作者在结论中说明影子模式与受控试点仍是下一步工作，即当前证据主要来自单一实际部署与回放式评估，尚未给出受控在线实验",
+          "材料未说明方法在其他零售品类或非服装场景中的泛化验证",
+          "材料未报告训练开销与计算预算的对比细节"
+        ],
+        "method": [
+          "将每个商品-节点序列建模为 MDP ⟨S, A, P, r, γ⟩，跨周期 t=1,…,T 决策",
+          "状态包含基础预测 ŷ_{t:T} 及其历史误差、库存 I_t、在途管道、提前期 L、补货周期 R、价格、单位成本、弹性 ε 与预测信任区间",
+          "动作为联合计划 a=(k,j,m)，取自各职能获批动作集合的笛卡尔积的子集 A(s) ⊆ A_F × A_P(s) × A_S(s)",
+          "世界模型由神经网络需求模型 P̂(D|s,j) 与运筹/供应链仿真器 s′=f(s,a,D) 组合而成，形成规划选择如何影响业务结果的概率模型",
+          "强化学习智能体在世界模型内规划，使用策略 π(a|s) 与价值 Q(s,a) 评估跨时间的相互关联决策，并考虑不确定性与跨职能效应",
+          "智能体以共享的 north-star 目标与运营约束选择动作，而非分别优化各职能",
+          "真实执行业务后，实际结果每个周期回写校正世界模型，形成“在世界模型中规划、在业务中执行、由现实更新模型”的闭环"
+        ],
+        "motivation": "零售规划通常把需求预测、库存与定价分仓处理，各团队只优化自身 KPI 并把其他团队决策当作固定输入；但预测本身是价格决策的输出，库存可得性又会截断后续预测学习到的需求。这种割裂导致三类反复出现的病症：促销或降价在未包含该动作的预测上执行，产生有需求却缺货的销售损失并让预测学到被截断的错误信号；供应依照会被定价推翻的预测采购，造成库存搁浅与后续更深的降价；即便交接干净，按预测精度、毛利、服务水平依次优化也会落入顺序次优。作者希望用单一决策系统同时看到三类杠杆，而不替换承载多年领域逻辑的既有引擎。",
+        "primary_topic": "基于世界模型的强化学习用于零售需求预测、定价与库存的联合规划",
+        "relation_to_research": "该论文与智能优化和 AI4OR 的关系在于：它把强化学习与世界模型（神经网络需求模型加运筹仿真）结合，用于跨职能的联合决策，并把既有领域引擎的获批动作作为受限动作集嵌入学习框架。这与“学习辅助搜索/求解器结合”的思路相邻，但其决策对象是零售需求预测、定价与库存，而非车间调度或生产运输协同；论文没有涉及柔性作业车间、流水车间、分布式制造或能耗约束。若要把该机制迁移到生产调度，推测需要把各职能引擎替换为调度与库存/运输的仿真器，把动作集替换为调度规则或局部修复动作，并验证在调度约束可行性与计算预算下的表现；这属于迁移设想而非作者结论。",
+        "relevance_score": 6,
+        "setting": "研究面向零售商品规划中需求预测、定价（含促销与降价）和安全库存/补货三类决策相互耦合的问题；决策对象是每个商品-节点序列在周期 t=1,…,T 上的联合计划 a=(k,j,m)，其中 k 为预测分位数与偏移，j 为获批的降价动作，m 为允许的服务水平；目标是在共享的 north-star 目标与运营约束下，在需求不确定、价格影响需求、库存可得性又截断需求观测的动态环境中，最大化综合业务表现（履约率、有货率、毛利等）。信息假设包括可用的基础预测 ŷ_{t:T} 及其历史误差、库存 I_t、在途、提前期 L、补货周期 R、价格、单位成本、弹性 ε 和预测信任区间；各职能仍保留自己的模型，只暴露一小集合获批的概率化动作。",
+        "tags": [
+          "强化学习",
+          "世界模型",
+          "需求预测",
+          "定价优化",
+          "库存优化",
+          "联合决策",
+          "概率预测",
+          "运筹优化仿真"
+        ],
+        "title_zh": "基于强化学习的零售商品规划",
+        "uncertainty": "本次判断的不确定性主要来自：可用材料仅为摘要与部分全文节选，缺少完整的实验设置、基线细节、训练开销与消融结果；实验仅涉及单一实际零售部署（服装），向生产调度等约束决策问题的迁移仍是推测，需要额外条件验证。",
+        "why_recommended": "值得当前研究者阅读的理由是：论文提供了一个清晰的“世界模型内规划加真实反馈校正”的闭环范式，并展示了如何在不替换既有领域引擎的前提下，用受限的获批动作集合把多个原本割裂的优化模块纳入统一学习框架；其把分仓规划表述为联合策略受限策略的视角，以及对世界模型错配的稳健性检验，对生产调度中多阶段、多决策主体的协同优化具有方法论借鉴意义。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-04T06:40:35.315051+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2612.00913v1",
+        "status": "not_found"
+      },
+      "final_score": 0.5797465716173198,
+      "provenance": {
+        "analyzed_at": "2026-12-02T19:00:01.281456Z",
+        "input_hash": "46a95fbc2e7290300b870a5ef932f42fe3ed924086671dd9e1d595cd601a924f",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "full_text"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Retail planning often treats demand forecasting, inventory, and pricing in silos, even though decisions in one function affect outcomes in the others. We present an integrated planning framework that connects these functions in a single decision system. Each function keeps its own model but exposes a small set of sanctioned, probabilistic actions. Neural network demand models and Operations Research simulations form a probabilistic world model of how planning choices may affect business outcomes. A Reinforcement Learning agent uses this model to evaluate interconnected decisions over time, accounting for uncertainty and cross-functional effects, for example, how a price change can shift demand and alter inventory requirements. Rather than optimizing each function in isolation, the agent selects actions against a shared north-star objective and operational constraints. On a live retail deployment, the agent outperforms siloed planning on every objective tested, raising fill rate, in-stock availability and margin, and its advantage persists when the world model is deliberately misspecified. The framework provides a path from probabilistic forecasts and simulations to coordinated planning decisions.",
+          "authors": [
+            "Ankur Verma",
+            "Namrata Gupta",
+            "Siddharth Shahi",
+            "Ankit Raj",
+            "Vasu Bhanderi",
+            "Vishnu Bhanderi",
+            "Ankit Solanki",
+            "Sharad LM"
+          ],
+          "canonical_id": "2612.00913",
+          "categories": [
+            "cs.LG"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2612.00913",
+          "published_at": "2026-12-01T04:21:20Z",
+          "source": "arxiv",
+          "title": "Retail Merchandise Planning using Reinforcement Learning",
+          "updated_at": "2026-12-01T04:21:20Z",
+          "url": "https://arxiv.org/abs/2612.00913",
+          "version": 1
+        },
+        "rank": 7,
+        "score": {
+          "base_score": 0.5631755847587633,
+          "exploration": 0.8758275124423879,
+          "matched_terms": [
+            "operations research",
+            "neural network",
+            "reinforcement learning"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.5011534559505701,
+          "topic": 0.4915670707943543
+        }
+      },
+      "tier": "deep_read"
+    },
+    {
+      "analysis": {
+        "analysis": "材料未说明作者如何从问题结构出发进行分解或推导；摘要仅说明用 FNN 近似总手术时长并嵌入超时约束，再与基于场景的建模和分段线性函数近似两类经典线性化方法在真实医院数据上比较。",
+        "challenges": [
+          "手术时长不确定性难以在 MILP 超时约束中准确表达",
+          "场景建模与分段线性近似等经典方法在精度与计算量之间存在权衡",
+          "将神经网络嵌入 MILP 后仍需保证求解效率与超时概率目标的一致性"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文将前馈神经网络集成到 MILP 中以近似超时约束里的总手术时长",
+            "location": "abstract",
+            "quote": "we propose a method that integrates feedforward neural networks (FNNs) into MILP models to approximate the total surgery duration in these overtime constraints"
+          },
+          {
+            "claim": "论文与基于场景的建模和分段线性函数近似两类经典方法比较",
+            "location": "abstract",
+            "quote": "compared against two classical approaches: scenario-based modelling and piecewise linear function approximations"
+          },
+          {
+            "claim": "FNN 方法在 5 分钟时间限制内最优性间隙低于 6.5%",
+            "location": "abstract",
+            "quote": "with the implicit formulation attaining an optimality gap below 6.5% in all instances within a time limit of 5 minutes"
+          },
+          {
+            "claim": "手术室利用率范围为 74.0% 至 87.2%",
+            "location": "abstract",
+            "quote": "It achieves high OR utilisation, ranging from 74.0% to 87.2%"
+          },
+          {
+            "claim": "FNN 方法在模拟超时概率和条件期望超时上平均最接近预设目标",
+            "location": "abstract",
+            "quote": "on average yields simulated overtime probabilities and conditional expected overtimes that are closest to their predefined targets compared to the classical linearisation techniques"
+          }
+        ],
+        "experiments": [
+          "使用真实医院数据进行评估",
+          "与场景建模和分段线性函数近似两类经典方法比较",
+          "FNN 方法计算高效，在所有实例中隐式形式在 5 分钟时间限制内达到低于 6.5% 的最优性间隙",
+          "手术室利用率较高，范围为 74.0% 至 87.2%",
+          "平均而言，模拟超时概率和条件期望超时最接近预设目标，优于经典线性化技术"
+        ],
+        "first_affiliation": "Erasmus University Medical Center, Rotterdam, the Netherlands",
+        "insight": "作者将前馈神经网络（FNN）作为总手术时长的近似器嵌入 MILP 的超时约束，用较小网络隐式表达原本需要大量场景或分段线性化才能刻画的随机超时关系；这使得模型在保持解质量的同时降低计算负担，并在模拟超时概率与条件期望超时上更贴近预设目标。",
+        "limitations": [
+          "材料未说明"
+        ],
+        "method": [
+          "将前馈神经网络（FNN）集成到混合整数线性规划模型中，用于近似超时约束中的总手术时长",
+          "采用较小的 FNN，并以隐式形式嵌入 MILP",
+          "与两类经典方法对比：基于场景的建模和分段线性函数近似",
+          "在不同预设允许超时概率下评估调度方案"
+        ],
+        "motivation": "手术时长的不确定性难以在手术室调度中建模，尤其是难以准确纳入混合整数线性规划（MILP）模型中的手术超时约束，因此作者希望找到既能刻画不确定超时、又保持计算可行的建模方式。",
+        "primary_topic": "将前馈神经网络嵌入混合整数线性规划以处理手术调度中的随机超时约束",
+        "relation_to_research": "论文直接研究不确定性下的调度约束建模，属于智能优化与运筹优化交叉方向：用神经网络替代难以线性化的随机约束。它与生产调度中的随机工时、机会约束和 MILP 建模有明确的可迁移路径，但论文面向手术室调度，未涉及柔性作业车间、流水车间、分布式制造或强化学习求解。若迁移到生产调度，推测需要重新定义超时或拖期约束、验证网络近似在机器与工件规模变化下的泛化能力，并在同一计算预算下与场景法和分段线性化比较。",
+        "relevance_score": 7,
+        "setting": "研究手术室调度问题，决策对象是手术在手术室中的排程安排，目标是在考虑手术时长不确定性的情况下生成高质量的手术室调度方案，并满足预设的允许超时概率。关键约束包括手术超时约束；信息假设是手术时长存在不确定性；环境属于静态优化设定，通过概率约束刻画不确定性，但材料未说明动态扰动、具体约束集合与实例规模。",
+        "tags": [
+          "手术调度",
+          "混合整数线性规划",
+          "前馈神经网络",
+          "随机约束",
+          "超时约束",
+          "分段线性近似",
+          "场景建模",
+          "运筹优化"
+        ],
+        "title_zh": "手术调度中混合整数线性规划的超时约束处理：神经网络与经典线性化技术的比较",
+        "uncertainty": "仅依据标题与摘要，未提供全文，因此无法确认 FNN 的输入输出、训练数据与训练损失、嵌入 MILP 的具体形式、实例规模、基线参数设置和消融细节；摘要中的数值结论无法独立核验。",
+        "why_recommended": "该文展示了“神经网络嵌入 MILP 约束”的具体建模路线，并给出与经典线性化方法在解质量、计算时间和概率目标贴合度上的对照，对研究随机约束调度、学习辅助数学规划以及约束可行性评估的读者有方法参考价值。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-04T06:40:35.315051+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2604.25357v2",
+        "status": "html_unavailable"
+      },
+      "final_score": 0.6118478133071207,
+      "provenance": {
+        "analyzed_at": "2026-12-03T22:42:55.849152Z",
+        "input_hash": "dcb030db6ae6e5832301f8f6ad1eea1185e6a9fc3b95bb60ca930b67ffe42293",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Uncertainty in surgery durations continues to be difficult to account for in operating room scheduling. In particular, it remains complex to accurately incorporate uncertainty in surgical overtime constraints within mixed integer linear programming (MILP) models. Therefore, we propose a method that integrates feedforward neural networks (FNNs) into MILP models to approximate the total surgery duration in these overtime constraints. The proposed approach is evaluated using real-life hospital data and compared against two classical approaches: scenario-based modelling and piecewise linear function approximations. We demonstrate that with a relatively small FNN, we achieve competitive operating room schedules in terms of both solution quality and computational performance for different predefined allowed overtime probabilities. The FNN-based approach is computationally efficient, with the implicit formulation attaining an optimality gap below 6.5% in all instances within a time limit of 5 minutes. It achieves high OR utilisation, ranging from 74.0% to 87.2%, and on average yields simulated overtime probabilities and conditional expected overtimes that are closest to their predefined targets compared to the classical linearisation techniques.",
+          "authors": [
+            "Cindy Pistorius (1",
+            "2)",
+            "J. Theresia van Essen (2) ((1) Erasmus University Medical Center",
+            "Rotterdam",
+            "the Netherlands",
+            "(2) Delft University of Technology",
+            "Delft",
+            "the Netherlands)"
+          ],
+          "canonical_id": "2604.25357",
+          "categories": [
+            "math.OC"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2604.25357",
+          "published_at": "2026-04-28T08:24:25Z",
+          "source": "arxiv",
+          "title": "Handling Overtime Constraints in Mixed Integer Linear Programming for Surgical Scheduling: A Comparison of Neural Network and Classical Linearisation Techniques",
+          "updated_at": "2026-12-02T12:57:34Z",
+          "url": "https://arxiv.org/abs/2604.25357",
+          "version": 2
+        },
+        "rank": 11,
+        "score": {
+          "base_score": 0.5397232969220376,
+          "exploration": 0.2148255702898469,
+          "matched_terms": [
+            "mixed integer",
+            "mixed-integer",
+            "neural network"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.7038295399451576,
+          "topic": 0.5856637208103433
+        }
+      },
+      "tier": "browse"
+    },
+    {
+      "analysis": {
+        "analysis": "作者先利用 proportionate 假设推导单车间 makespan 的闭式表达（总加工时间加 (m-1) 倍最长加工时间），从而把原问题化为一个带负载项与瓶颈项的分配问题，并指出它推广了 P||Cmax；随后用归约证明 k=2 时 NP-hard、k 为输入时强 NP-hard（对每个固定 m），界定了可追求精确解与近似解的范围。在算法分析上，作者按分配规则（最小负载、最小当前 makespan、最小结果 makespan）与排序方式（任意序、LPT）分类，逐一给出紧的或改进的最坏情况界，并指出各规则退化或保持 Graham 界的结构性原因；进而通过枚举每个车间的首个（最长）工件获得新的近似比，并设计 MULTIFIT 型二分算法，其比值随 m→∞ 趋于 1。摘要未说明下界构造与证明细节的具体形式。",
+        "challenges": [
+          "目标函数是负载项与瓶颈项的非线性叠加，经典并行机负载均衡的近似分析不能直接照搬",
+          "问题在 k=2 时已 NP-hard，k 为输入时对每个固定 m 都是强 NP-hard，精确求解不可行",
+          "需在最坏情况近似比与随机实例上的实际解质量之间同时给出保证",
+          "只按当前 makespan 分配的贪心规则会因瓶颈项累积而出现更差的近似比，说明规则设计对结构敏感",
+          "达到接近 1 的近似比需要对车间“最长工件”进行枚举或二分搜索，增加了算法结构与分析复杂度"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文将分布式同速流水车间问题刻画为负载项与瓶颈项结合的分配问题",
+            "location": "abstract",
+            "quote": "the makespan of a flow shop equals its total processing time plus $m-1$ times its longest processing time, so the problem reduces to an assignment problem combining a load term with a bottleneck term"
+          },
+          {
+            "claim": "问题是 NP-hard 甚至强 NP-hard",
+            "location": "abstract",
+            "quote": "we show it is NP-hard for $k=2$ and strongly NP-hard when $k$ is part of the input, for every fixed $m$"
+          },
+          {
+            "claim": "任意序下最小负载与最小结果 makespan 规则保持 Graham 紧界，而最小当前 makespan 规则退化",
+            "location": "abstract",
+            "quote": "the load and resulting-makespan rules retain Graham's tight bound $2-\\frac1k$, whereas the current-makespan rule deteriorates to $1+\\bigl(2-\\frac1m\\bigr)\\bigl(1-\\frac1k\\bigr)$"
+          },
+          {
+            "claim": "LPT 序下三种规则均获得统一近似比",
+            "location": "abstract",
+            "quote": "With LPT ordering, all three rules are $\\bigl(1+\\bigl(1-\\frac1m\\bigr)\\bigl(1-\\frac1k\\bigr)\\bigr)$-approximations"
+          },
+          {
+            "claim": "MULTIFIT 型算法在多实例上接近最优",
+            "location": "abstract",
+            "quote": "On $1800$ random instances, the MULTIFIT-type algorithm is within $0.17\\%$ of the optimum on average and optimal on $71\\%$ of them"
+          }
+        ],
+        "experiments": [
+          "在 1800 个随机实例上评估 MULTIFIT 型算法：平均与最优解相差 0.17%，其中 71% 的实例达到最优",
+          "摘要未说明基线算法的具体集合、实例规模分布、运行时间、与精确最优的对照方式及消融实验"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "核心洞察在于将 makespan 的目标结构显式分解为“负载项 + (m-1)×瓶颈项”：负载项对应经典并行机负载均衡，瓶颈项则惩罚单个超长工件。该分解解释了为何按最小负载和按最小结果 makespan 分配仍能保持 Graham 的紧界 2-1/k，而只按当前 makespan 分配会因忽视瓶颈项而退化；同时，LPT 排序通过优先放置长工件来同时压制瓶颈项，使三种规则都获得随 m 增大趋近 1 的近似比。进一步，枚举各车间的“首个（最长）工件”为瓶颈项提供了可控的下界刻画，MULTIFIT 型二分则利用该结构在负载与瓶颈之间取得更好平衡。",
+        "limitations": [
+          "材料未说明"
+        ],
+        "method": [
+          "建立单车间 makespan = 车间总加工时间 + (m-1)×车间最长加工时间的结构等式，将原问题转化为负载项与瓶颈项的联合分配问题",
+          "通过归约证明 k=2 时 NP-hard、k 为输入时对每个固定 m 强 NP-hard",
+          "分析三类列表调度规则：分配到最小负载车间、最小当前 makespan 车间、最小结果 makespan 车间；分别在任意工件序与 LPT 序下推导最坏情况近似比",
+          "证明任意序下负载规则与结果 makespan 规则保持紧界 2-1/k，而当前 makespan 规则退化为 1+(2-1/m)(1-1/k)",
+          "证明 LPT 序下三种规则均达到 (1+(1-1/m)(1-1/k))-近似",
+          "提出枚举各车间首个（最长）工件的算法，得到 (1+1/(m+2)(1-1/k))-近似",
+          "设计 MULTIFIT 型算法：对 k≥3 达到 1+1/(m+1)(1-1/k)，对 k=2 达到 1+1/(2(m+2))，两类比值随 m→∞ 趋于 1"
+        ],
+        "motivation": "分布式流水车间中工件在多车间间的分配决定整体交付周期；当工件在各机器上加工时间相同时，makespan 具有“总负载 + (m-1)×最长工件”的简洁结构，但由此产生的负载与瓶颈耦合使问题既不同于经典并行机调度，也不能直接套用 P||Cmax 的近似结论。作者希望刻画该问题的计算复杂性，并给出有最坏情况保证、且在实践中接近最优的分配算法。",
+        "primary_topic": "分布式流水车间调度的近似算法与最坏情况分析",
+        "relation_to_research": "论文直接研究分布式流水车间的最小化最大完工时间问题，属于生产调度中分布式制造与流水车间方向的理论工作，与画像中的分布式制造、流水车间高度相邻。其贡献是问题复杂性刻画与带最坏情况保证的近似算法，而非神经网络、强化学习或学习辅助搜索；摘要未涉及任何学习型或智能体机制。因此它对“智能优化”研究的主要价值在于：为分布式同速流水车间提供结构化的目标分解（负载项 + 瓶颈项）与近似比基准，可作为评估学习型或元启发式分配策略的对照与理论下界参考。若要迁移到柔性作业车间、生产运输协同或动态扰动场景，需要重新处理机器异质性、工件路径差异与在线信息，这属于推测，并非作者结论。",
+        "relevance_score": 7,
+        "setting": "研究分布式同速流水车间（distributed proportionate flow shop）问题：n 个工件需分配到 k 个相同的流水车间，每个车间含 m 台机器；每个工件在所有机器上的加工时间相同（proportionate 结构）。优化目标为最小化各车间最大完工时间（makespan）的最大值，即 min-max 负载均衡。关键结构约束是每个车间的 makespan 等于该车间工件总加工时间加上 (m-1) 倍该车间最长工件加工时间，因此目标同时包含负载项（load）与瓶颈项（bottleneck）。问题规模中 k 是否为输入的一部分决定复杂性；信息假设为离线、工件集合与加工时间已知的静态确定性环境，动态扰动与机器差异未涉及。",
+        "tags": [
+          "分布式制造",
+          "同速流水车间",
+          "最大完工时间",
+          "列表调度",
+          "LPT",
+          "MULTIFIT",
+          "近似比",
+          "NP-hard性"
+        ],
+        "title_zh": "分布式同速流水车间最小化最大完工时间的近似算法",
+        "uncertainty": "仅依据标题与摘要，未能核对定理证明细节、实例生成方式、MULTIFIT 的具体实现与对比基线，也未获得全文；摘要未提供作者单位与通讯作者信息。实验部分只报告了平均相对偏差与最优比例，缺少运行时间与规模分布，因此对实际计算开销的判断存在不确定性。",
+        "why_recommended": "对于关注分布式流水车间与并行机负载均衡的研究者，本文给出了明确的问题结构等式、复杂度边界以及一组从 2-1/k 到随 m 趋于 1 的近似比谱系，并配有大规模随机实例上接近最优的数值证据（平均差 0.17%、71% 最优）。这些结论可作为调度算法实验的强基线，也可为设计学习辅助分配规则提供可解释的结构先验（负载项与瓶颈项的权衡）；同时其纯理论定位有助于博士生理解近似保证与实验表现之间的差距。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-04T06:40:35.315051+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2612.02642v1",
+        "status": "not_found"
+      },
+      "final_score": 0.6029020618606102,
+      "provenance": {
+        "analyzed_at": "2026-12-03T22:43:06.526564Z",
+        "input_hash": "1603769cb506ea6786bd6e9e004723aff92ce02f37832673fc736d2690beab5c",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "We study the distributed proportionate flow shop problem, in which $n$ jobs are assigned to $k$ identical flow shops with $m$ machines each, and every job has the same processing time on all machines. The makespan of a flow shop equals its total processing time plus $m-1$ times its longest processing time, so the problem reduces to an assignment problem combining a load term with a bottleneck term. It generalizes $P\\,||\\,\\Cmax$, and we show it is NP-hard for $k=2$ and strongly NP-hard when $k$ is part of the input, for every fixed $m$. We analyze list scheduling algorithms that assign each job to a flow shop with the least load, the least current makespan, or the least resulting makespan. With arbitrary ordering, the load and resulting-makespan rules retain Graham's tight bound $2-\\frac1k$, whereas the current-makespan rule deteriorates to $1+\\bigl(2-\\frac1m\\bigr)\\bigl(1-\\frac1k\\bigr)$. With LPT ordering, all three rules are $\\bigl(1+\\bigl(1-\\frac1m\\bigr)\\bigl(1-\\frac1k\\bigr)\\bigr)$-approximations. Enumerating the leading job of each flow shop yields a $\\bigl(1+\\frac1{m+2}\\bigl(1-\\frac1k\\bigr)\\bigr)$-approximation, and a MULTIFIT-type algorithm achieves $1+\\frac1{m+1}\\bigl(1-\\frac1k\\bigr)$ for $k\\ge3$ and $1+\\frac1{2(m+2)}$ for $k=2$; both ratios tend to $1$ as $m\\to\\infty$. On $1800$ random instances, the MULTIFIT-type algorithm is within $0.17\\%$ of the optimum on average and optimal on $71\\%$ of them.",
+          "authors": [
+            "Dvir Shabtay",
+            "Baruch Mor",
+            "Gur Mosheiov"
+          ],
+          "canonical_id": "2612.02642",
+          "categories": [
+            "cs.DS",
+            "cs.OS"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2612.02642",
+          "published_at": "2026-12-01T19:19:57Z",
+          "source": "arxiv",
+          "title": "Approximation Algorithms for Minimizing the Makespan in Distributed Proportionate Flow Shops",
+          "updated_at": "2026-12-01T19:19:57Z",
+          "url": "https://arxiv.org/abs/2612.02642",
+          "version": 1
+        },
+        "rank": 14,
+        "score": {
+          "base_score": 0.5234582942920185,
+          "exploration": 0.4994867535171652,
+          "matched_terms": [
+            "flow shop",
+            "flow-shop"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.5857670538103044,
+          "topic": 0.5125048032224662
+        }
+      },
+      "tier": "browse"
+    },
+    {
+      "analysis": {
+        "analysis": "材料未说明作者如何具体分析问题结构或推导下界；从摘要可见，作者通过离散化方案将CETSP转化为MDP，并将决策分解为节点选择与位置确定两个子任务，利用适配的编码器提取特征，并在位置解码阶段引入k近邻子图交互以增强空间推理。",
+        "challenges": [
+          "基于邻域的访问准则使传统TSP的逐节点精确访问建模不再适用",
+          "需要同时决定访问顺序和邻域内的具体访问位置，决策空间包含连续或离散化的位置选择",
+          "需要在不同问题规模、空间分布和邻域半径类型（常数与随机）之间泛化",
+          "需要对动态环境具有鲁棒性"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文研究近似旅行商问题（CETSP），其访问准则为智能体进入节点周围紧凑邻域即视为访问。",
+            "location": "abstract",
+            "quote": "limited attention has been given to the close-enough TSP (CETSP), primarily due to the challenge introduced by its neighborhood-based visitation criterion, wherein a node is considered visited if the agent enters a compact neighborhood around it."
+          },
+          {
+            "claim": "作者采用离散化方案构建MDP，并提出统一双解码器框架将决策分离为节点选择和路径点确定。",
+            "location": "abstract",
+            "quote": "we formulate a Markov decision process (MDP) for CETSP using a discretization scheme and propose a novel unified dual-decoder DRL (UD3RL) framework that separates decision-making into node selection and waypoint determination."
+          },
+          {
+            "claim": "方法包含适配编码器、节点解码器和位置解码器，并在位置解码中引入k近邻子图交互。",
+            "location": "abstract",
+            "quote": "an adapted encoder is employed for effective feature extraction, followed by a node-decoder and a loc-decoder to handle the two sub-tasks, respectively. A k-nearest neighbors subgraph interaction strategy is further introduced to enhance spatial reasoning during location decoding."
+          },
+          {
+            "claim": "定制REINFORCE算法训练统一模型，可泛化到不同问题规模和邻域半径类型。",
+            "location": "abstract",
+            "quote": "we customize the REINFORCE algorithm to train UD3RL as a unified model capable of generalizing across different problem sizes and varying neighborhood radius types (i.e., constant and random radii)."
+          },
+          {
+            "claim": "实验表明UD3RL在解质量和运行时间上优于常规方法，并在问题规模、空间分布、半径范围及动态环境上表现良好。",
+            "location": "abstract",
+            "quote": "Experimental results show that UD3RL outperforms conventional methods in both solution quality and runtime, while exhibiting strong generalization across problem scales, spatial distributions, and radius ranges, as well as robustness to dynamic environments."
+          }
+        ],
+        "experiments": [
+          "实验结果表明UD3RL在解质量和运行时间上均优于常规方法",
+          "在问题规模、空间分布和半径范围上展现出强泛化能力",
+          "对动态环境具有鲁棒性",
+          "摘要未提供具体基线名称、实例规模、约束可行性指标、训练开销或消融实验的数字结果"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "CETSP 的核心困难在于“是否访问”与“在邻域内何处访问”耦合在一起。作者通过离散化方案将问题建模为马尔可夫决策过程，并将决策显式分解为节点选择和位置确定两个子任务，分别由两个解码器处理，同时利用 k 近邻子图交互增强位置解码时的空间推理，从而在一个统一模型中同时处理节点序列与连续位置选择，并泛化到不同问题规模和半径类型。",
+        "limitations": [
+          "材料未说明"
+        ],
+        "method": [
+          "采用离散化方案为CETSP构建马尔可夫决策过程（MDP）",
+          "提出统一双解码器深度强化学习框架（UD3RL），将决策分离为节点选择和路径点确定两个子任务",
+          "使用适配的编码器进行特征提取",
+          "设计节点解码器（node-decoder）处理节点选择子任务",
+          "设计位置解码器（loc-decoder）处理路径点确定子任务",
+          "在位置解码过程中引入k近邻子图交互策略以增强空间推理",
+          "定制REINFORCE算法训练UD3RL，使其成为可跨问题规模和不同邻域半径类型泛化的统一模型"
+        ],
+        "motivation": "深度强化学习在标准TSP上已取得进展，但近似旅行商问题（CETSP）因基于邻域的访问准则（智能体进入节点周围紧凑邻域即视为访问）而较少被研究，该准则为问题建模和求解带来了额外挑战，因此需要专门的方法设计。",
+        "primary_topic": "深度强化学习求解近似旅行商问题（CETSP）",
+        "relation_to_research": "该论文直接研究基于深度强化学习的组合优化问题（CETSP），其双解码器分解、k近邻子图交互和统一模型泛化机制与学习辅助搜索、图神经网络和强化学习求解优化问题的方向高度相关。虽然CETSP不是生产调度问题，但其将复杂决策分解为离散选择与连续/位置确定的思路，以及跨规模和半径类型的泛化设计，可推测迁移到柔性作业车间或生产运输协同等调度问题中，用于处理工序排序与资源/位置分配的耦合决策；迁移时需要将节点邻域访问准则替换为调度问题的约束（如机器可用性、工序先后关系、运输时间窗），并重新设计状态表示和奖励函数。",
+        "relevance_score": 7,
+        "setting": "研究近似旅行商问题（CETSP）：给定一组节点，每个节点周围有一个紧凑的邻域（半径类型可为常数或随机），智能体访问节点邻域内任意一点即视为该节点被访问，目标是最小化路径总长度。决策对象包括访问节点的顺序以及每个节点邻域内的具体访问位置（waypoint）。关键约束是每个节点仅需被访问一次且访问点必须落在其邻域内。信息假设为节点位置和邻域半径已知，环境静态；此外摘要提及对动态环境的鲁棒性，但具体动态机制材料未说明。",
+        "tags": [
+          "深度强化学习",
+          "近似旅行商问题",
+          "组合优化",
+          "双解码器",
+          "图神经网络",
+          "邻域访问",
+          "泛化"
+        ],
+        "title_zh": "一种统一的深度强化学习方法求解近似旅行商问题",
+        "uncertainty": "仅能依据标题和摘要进行判断，未提供全文，因此无法确认具体的网络架构细节、训练设置、基线对比、实验规模、消融实验和作者明确陈述的局限性；对动态环境的具体设定也不清楚。相关性评分基于CETSP与组合优化/强化学习方向的邻近性，而非直接的生产调度应用。",
+        "why_recommended": "对于关注神经网络辅助组合优化、强化学习求解路径问题以及学习模型泛化性的研究者，该论文提供了一个将复杂访问准则分解为两个子任务并由双解码器协同求解的清晰案例，其统一模型跨规模和半径类型泛化的设计思路对生产调度中的多子任务耦合决策具有借鉴意义，且涉及动态环境鲁棒性这一实际关切。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-04T06:40:35.315051+08:00",
+        "figures": [
+          {
+            "caption": "An example path in the CETSP, where an agent is required to visit a set of target neighborhoods, each represented by a circular region.",
+            "label": "Figure 1",
+            "number": 1,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2510.03065/v2/fig1-panel1.png",
+                "original_url": "https://arxiv.org/html/2510.03065v2/CETSP_sketch.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2510.03065v2#S1.F1"
+          }
+        ],
+        "html_url": "https://arxiv.org/html/2510.03065v2",
+        "status": "available"
+      },
+      "final_score": 0.5913769532633342,
+      "provenance": {
+        "analyzed_at": "2026-12-03T22:43:09.572417Z",
+        "input_hash": "32349b8035843a8486f82532274bf5a2f4456b9e3123bab8ab9260780fad3d5e",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "In recent years, deep reinforcement learning (DRL) has gained traction for solving the NP-hard traveling salesman problem (TSP). However, limited attention has been given to the close-enough TSP (CETSP), primarily due to the challenge introduced by its neighborhood-based visitation criterion, wherein a node is considered visited if the agent enters a compact neighborhood around it. In this work, we formulate a Markov decision process (MDP) for CETSP using a discretization scheme and propose a novel unified dual-decoder DRL (UD3RL) framework that separates decision-making into node selection and waypoint determination. Specifically, an adapted encoder is employed for effective feature extraction, followed by a node-decoder and a loc-decoder to handle the two sub-tasks, respectively. A k-nearest neighbors subgraph interaction strategy is further introduced to enhance spatial reasoning during location decoding. Furthermore, we customize the REINFORCE algorithm to train UD3RL as a unified model capable of generalizing across different problem sizes and varying neighborhood radius types (i.e., constant and random radii). Experimental results show that UD3RL outperforms conventional methods in both solution quality and runtime, while exhibiting strong generalization across problem scales, spatial distributions, and radius ranges, as well as robustness to dynamic environments.",
+          "authors": [
+            "Mingfeng Fan",
+            "Jiaqi Cheng",
+            "Yaoxin Wu",
+            "Yifeng Zhang",
+            "Yibin Yang",
+            "Guohua Wu",
+            "Guillaume Sartoretti"
+          ],
+          "canonical_id": "2510.03065",
+          "categories": [
+            "cs.LG",
+            "cs.AI"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2510.03065",
+          "published_at": "2025-10-03T14:49:05Z",
+          "source": "arxiv",
+          "title": "A Unified Deep Reinforcement Learning Approach for Close Enough Traveling Salesman Problem",
+          "updated_at": "2026-12-02T07:36:43Z",
+          "url": "https://arxiv.org/abs/2510.03065",
+          "version": 2
+        },
+        "rank": 18,
+        "score": {
+          "base_score": 0.5025035513878803,
+          "exploration": 0.6149669891018128,
+          "matched_terms": [
+            "traveling salesman",
+            "reinforcement learning"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.6656959741736357,
+          "topic": 0.4237447341022551
+        }
+      },
+      "tier": "browse"
+    },
+    {
+      "analysis": {
+        "analysis": "材料未说明",
+        "challenges": [
+          "自动为问题选择合适的问题变换映射",
+          "同时进化多个相关问题上的启发式并促进算法思想迁移",
+          "在减少人工骨架的同时保证生成启发式的可行性与质量，尤其对约束最强的问题仍需手工修复"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "现有LLM驱动的进化代码搜索框架仍需人类专家先决定问题表示并编写外围程序骨架。",
+            "location": "abstract",
+            "quote": "every one of them still requires human experts to first decide how the problem will be represented and to write the surrounding program that the search then improves."
+          },
+          {
+            "claim": "作者提出通过问题变换，让LLM将问题映射到多个相关问题并同时进化启发式，以迁移算法思想。",
+            "location": "abstract",
+            "quote": "an LLM first proposes mappings from the problem at hand into several related problems it has good knowledge about, then an evolutionary code search evolves heuristics for these problems at once so that algorithmic ideas migrate between them."
+          },
+          {
+            "claim": "在七个组合优化问题上，生成的启发式大多与手工骨架设计相当或更优，且人工脚手架代码行数约减少6倍。",
+            "location": "abstract",
+            "quote": "On seven combinatorial optimization problems, including the last-mile delivery routing problem on real operational data, heuristics produced this way are mostly competitive with or better than those designed within handcrafted program skeletons while requiring roughly 6x fewer lines of human-written scaffolding"
+          },
+          {
+            "claim": "约束最强的问题仍需要手工修复。",
+            "location": "abstract",
+            "quote": "though the most constrained one still needs handcrafted repair."
+          }
+        ],
+        "experiments": [
+          "在七个组合优化问题上评估，包括基于真实运营数据的最后一公里配送路径问题",
+          "生成的启发式大多与手工程序骨架设计相当或更优，且所需人工编写的脚手架代码行数约减少6倍",
+          "约束最强的问题仍需要手工修复"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "通过让LLM将原问题映射到多个其知识丰富的相关问题，并同时在这些问题上进化启发式，使算法思想在问题间迁移，从而绕过为原问题手工设计程序骨架的需要，降低人工脚手架代码量并保持启发式竞争力。",
+        "limitations": [
+          "约束最强的问题仍需要手工修复"
+        ],
+        "method": [
+          "LLM首先提出将当前问题映射到多个其熟悉的相关问题的变换方案",
+          "然后进化代码搜索同时为这些相关问题进化启发式算法",
+          "利用问题间的算法思想迁移来提升原问题的启发式设计，减少人工编写的程序骨架代码量"
+        ],
+        "motivation": "现有LLM驱动的进化代码搜索框架虽能自动设计启发式，但每个问题仍需人类专家先决定问题表示并编写外围程序骨架，这一步骤问题特定且对专家要求高，却在文献中描述不足，成为瓶颈。作者旨在通过自动问题变换减轻该人工负担。",
+        "primary_topic": "基于大语言模型的进化代码搜索自动设计启发式算法，通过问题变换减少人工设计程序骨架的依赖",
+        "relation_to_research": "该工作直接研究LLM驱动的进化代码搜索用于组合优化启发式自动设计，与AI4OR中学习辅助搜索、大模型智能体、自动建模方向相关。其问题变换思想可能可迁移到生产调度问题（如柔性作业车间、流水车间）的启发式自动生成，但需要验证问题变换的合理性和生成启发式在调度约束下的可行性；迁移属于推测，需进一步研究。",
+        "relevance_score": 7,
+        "setting": "研究问题为：在基于LLM的进化代码搜索框架中，如何自动为硬组合优化问题设计强启发式算法，减少对人类专家先验编写问题表示和程序骨架的依赖；决策对象是启发式算法的程序表示与代码；目标是为给定问题自动生成高质量启发式；关键约束是生成的启发式需在问题实例上可行且性能有竞争力；信息假设是LLM拥有对若干相关问题的良好知识；环境为静态的组合优化问题实例，未提及动态扰动。",
+        "tags": [
+          "LLM",
+          "进化代码搜索",
+          "启发式设计",
+          "问题变换",
+          "组合优化"
+        ],
+        "title_zh": "ReFrame：基于LLM的启发式设计的自动问题变换",
+        "uncertainty": "仅基于摘要，未提供全文，无法了解具体问题变换方式、进化代码搜索细节、实验基线设置、计算预算公平性及消融结果，因此对方法有效性和可迁移性的判断存在不确定性。",
+        "why_recommended": "对于研究智能优化与AI4OR的博士生，该工作展示了如何用LLM自动生成组合优化启发式并减少人工设计负担，其问题变换与多问题协同进化机制可能为生产调度中的启发式自动设计提供新思路，且涉及真实运营数据实验，具有参考价值。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-04T06:40:35.315051+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2505.20242v2",
+        "status": "not_found"
+      },
+      "final_score": 0.5908839420244961,
+      "provenance": {
+        "analyzed_at": "2026-12-03T22:43:03.677244Z",
+        "input_hash": "5335afa82fb48d2e93af69d7f982782e244b64378d99b22c85edb88270f94f6a",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Evolutionary code search frameworks driven by large language models (LLMs) can now automate the design of strong heuristics for hard optimization problems such as vehicle routing problems, but every one of them still requires human experts to first decide how the problem will be represented and to write the surrounding program that the search then improves. Such decision is problem-specific and demanding for human experts, yet under-specified in reported results. In this paper, we show that this bottleneck can be substantially mitigated via problem transformation, where an LLM first proposes mappings from the problem at hand into several related problems it has good knowledge about, then an evolutionary code search evolves heuristics for these problems at once so that algorithmic ideas migrate between them. On seven combinatorial optimization problems, including the last-mile delivery routing problem on real operational data, heuristics produced this way are mostly competitive with or better than those designed within handcrafted program skeletons while requiring roughly 6x fewer lines of human-written scaffolding, though the most constrained one still needs handcrafted repair. Ultimately, our approach provides an intuitive means to reduce the manual efforts involved in the ever-growing field of evolutionary code search.",
+          "authors": [
+            "Nguyen Thach",
+            "Nathan Huynh",
+            "Hau Chan"
+          ],
+          "canonical_id": "2505.20242",
+          "categories": [
+            "cs.LG"
+          ],
+          "comment": "Accepted to WSDM 2027 as Full Research Paper",
+          "pdf_url": "https://arxiv.org/pdf/2505.20242",
+          "published_at": "2025-05-26T17:21:16Z",
+          "source": "arxiv",
+          "title": "ReFrame: Automatic Problem Transformation for LLM-Based Heuristic Design",
+          "updated_at": "2026-12-01T00:00:41Z",
+          "url": "https://arxiv.org/abs/2505.20242",
+          "version": 2
+        },
+        "rank": 15,
+        "score": {
+          "base_score": 0.5016071673172656,
+          "exploration": 0.3181368730979045,
+          "matched_terms": [
+            "combinatorial optimization",
+            "vehicle routing"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.4789808499462002,
+          "topic": 0.560491913485959
+        }
+      },
+      "tier": "browse"
+    },
+    {
+      "analysis": {
+        "analysis": "作者首先指出固定折扣方案未考虑用户异质私有延迟敏感性；然后解析消去折扣变量，将LLM任务调度转化为等价累积调度形式；接着将联合优化重写为紧凑混合整数线性规划；最后采用Benders分解协调合同设计与工作负载调度，以提升计算可处理性。",
+        "challenges": [
+          "用户有效延迟敏感性异质且私有，合同设计需激励相容或自我选择",
+          "合同设计与能量感知调度的联合优化非线性、组合性强",
+          "LLM任务具有累积调度结构，需保持可处理性",
+          "需在满足工作负载要求的同时降低能耗成本与峰值功率"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文联合设计多个最大延迟折扣合同并优化能量感知LLM工作负载调度。",
+            "location": "abstract",
+            "quote": "In this paper, we jointly design multiple maximum-deferral-discount contracts for different users effective delay sensitivities and optimize energy-aware LLM workload scheduling"
+          },
+          {
+            "claim": "作者解析消去折扣变量并推导等价累积调度形式。",
+            "location": "abstract",
+            "quote": "we analytically eliminate the discount variables and derive an equivalent cumulative scheduling formulation for LLM tasks"
+          },
+          {
+            "claim": "作者将联合优化重写为紧凑混合整数线性规划并应用Benders分解。",
+            "location": "abstract",
+            "quote": "We then reformulate the joint optimization problem as a compact mixed-integer linear program and apply Benders decomposition to coordinate contract design and workload scheduling."
+          },
+          {
+            "claim": "实验显示每小时利润相对固定折扣基准提高4.49%至28.63%，最大实例求解时间0.245秒。",
+            "location": "abstract",
+            "quote": "the proposed method increases hourly profit by 4.49% to 28.63% relative to the flat discount benchmark and solves the largest tested instance in 0.245 s"
+          }
+        ],
+        "experiments": [
+          "使用BurstGPT工作负载和基于加州独立系统运营商（California Independent System Operator）数据的功率曲线进行仿真实验",
+          "与固定折扣基准相比，所提方法在各工作负载场景下将每小时利润提高4.49%至28.63%",
+          "最大测试实例在0.245秒内求解",
+          "经济收益取决于工作负载突发量相对于AI数据中心处理能力的幅度以及任务延迟的补偿"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "将折扣变量解析消去后，联合合同设计与调度可等价转化为累积调度形式，进而写成紧凑混合整数线性规划，并用Benders分解在主问题（合同设计）与子问题（工作负载调度）间迭代协调；这种分解利用了合同决策与调度决策的块结构，使问题可计算求解并兼顾用户私有延迟敏感性。",
+        "limitations": [
+          "材料未说明"
+        ],
+        "method": [
+          "设计多个最大延迟折扣合同以区分不同用户有效延迟敏感性",
+          "解析消去折扣变量，推导LLM任务的等价累积调度形式",
+          "将联合优化问题重写为紧凑混合整数线性规划",
+          "应用Benders分解协调合同设计与工作负载调度"
+        ],
+        "motivation": "统一固定折扣方案（24小时执行灵活性换50%折扣）未考虑用户异质且私有的有效延迟敏感性，无法同时最大化数据中心利润和满足用户需求；通过合同让用户主动披露延迟偏好，数据中心可利用灵活性降低能耗成本、削减峰值功率并缓解电网压力。",
+        "primary_topic": "AI数据中心中基于合同设计的LLM工作负载能量感知调度",
+        "relation_to_research": "该论文属于AI4OR中合同机制与能量感知调度的联合优化，采用MILP与Benders分解，与生产调度中的延迟惩罚、能量成本、需求响应和分解求解有方法层面的相邻性；但论文针对LLM数据中心负载与用户合同，不直接涉及柔性作业车间、流水车间或分布式制造。推测其合同设计与Benders协调框架可迁移到有可延迟任务和异质用户偏好的生产调度场景，迁移需具备可量化的延迟敏感性与补偿机制、可分解的调度约束结构以及可验证的能耗或峰值目标。",
+        "relevance_score": 6,
+        "setting": "研究问题为AI数据中心面向具有异质且私有有效延迟敏感性的LLM用户，联合设计多个最大延迟折扣合同并优化能量感知的LLM工作负载调度，目标为最大化数据中心利润并满足用户私有需求；关键约束包括用户延迟敏感性与可延迟时间、工作负载执行需求、能量成本与峰值功率；信息假设为用户延迟敏感性为私有信息且异质；环境为静态优化设定，未明确说明动态到达或在线决策。",
+        "tags": [
+          "合同设计",
+          "能量感知调度",
+          "混合整数线性规划",
+          "Benders分解",
+          "LLM工作负载",
+          "需求响应"
+        ],
+        "title_zh": "用延迟换折扣：AI数据中心的联合合同与能量管理",
+        "uncertainty": "仅依据标题与摘要，无法确认合同的具体形式、Benders分解的主子问题划分、实验基线细节、训练或求解开销、消融实验以及局限性；相关性评分基于方法可迁移性而非直接研究主题。",
+        "why_recommended": "对关注生产调度中延迟-成本权衡、能量感知调度、混合整数规划与Benders分解的研究者有参考价值；其解析消去变量与分解协调思路可为含私有偏好或合同决策的调度问题提供建模启发，但需注意其应用背景为AI数据中心而非经典车间调度。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-04T06:40:35.315051+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2612.02729v1",
+        "status": "html_unavailable"
+      },
+      "final_score": 0.5615887214709726,
+      "provenance": {
+        "analyzed_at": "2026-12-03T22:42:58.007250Z",
+        "input_hash": "2047daace931ddc39e33dc248b3669075e02beb636a09a4bf652595f8bbb443f",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Service discounts can incentivize large language model (LLM) users to give AI data centers more flexibility in how they execute workloads. This flexibility lets data centers lower energy costs, reduce peak power demand, and ease grid stress while meeting workload requirements. However, the current flat discount plan offers a 50% service discount for 24 hours of execution flexibility without accounting for users heterogeneous and private effective delay sensitivities. In this paper, we jointly design multiple maximum-deferral-discount contracts for different users effective delay sensitivities and optimize energy-aware LLM workload scheduling, so as to maximize AI data center profit and satisfy users private needs. To improve computational tractability, we analytically eliminate the discount variables and derive an equivalent cumulative scheduling formulation for LLM tasks. We then reformulate the joint optimization problem as a compact mixed-integer linear program and apply Benders decomposition to coordinate contract design and workload scheduling. We evaluate the proposed method through simulation experiments using BurstGPT workloads and power profiles based on data from the California Independent System Operator. Across workload scenarios, the proposed method increases hourly profit by 4.49% to 28.63% relative to the flat discount benchmark and solves the largest tested instance in 0.245 s. The economic benefits depend on the magnitude of workload bursts relative to AI data centers processing capacity and the compensation for task deferral. The code is available at https://github.com/Zijun0819/contract_ai_data_center.",
+          "authors": [
+            "Zijun Zhan",
+            "Yaxian Dong",
+            "Daniel Mawunyo Doe",
+            "Yuqing Hu",
+            "Shaohua Cao",
+            "Zhu Han"
+          ],
+          "canonical_id": "2612.02729",
+          "categories": [
+            "cs.GT",
+            "cs.LG"
+          ],
+          "comment": "15 pages, 7 figures",
+          "pdf_url": "https://arxiv.org/pdf/2612.02729",
+          "published_at": "2026-12-01T20:37:28Z",
+          "source": "arxiv",
+          "title": "Trading Delay for Discounts: Joint Contract and Energy Management for AI Data Centers",
+          "updated_at": "2026-12-01T20:37:28Z",
+          "url": "https://arxiv.org/abs/2612.02729",
+          "version": 1
+        },
+        "rank": 12,
+        "score": {
+          "base_score": 0.5301613117654047,
+          "exploration": 0.23831492181812625,
+          "matched_terms": [
+            "mixed integer",
+            "mixed-integer",
+            "large language model"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.5937034463217267,
+          "topic": 0.5953910990199636
+        }
+      },
+      "tier": "browse"
+    },
+    {
+      "analysis": {
+        "analysis": "作者将验证任务从直接比对参考模型或最优值，转为对问题特定需求的分层处理：先从问题中抽取简单文本规则以便人类核查，再将文本规则转化为符号规则，然后逐条用可满足性求解器对 LLM 生成的数学模型进行语义一致性检查。当规则被违反时，求解器识别语义不一致并返回反例，作者利用该反例作为反馈信号引导 LLM 迭代精化模型。摘要未说明规则抽取的具体机制、符号化细节以及搜索或分解策略。",
+        "challenges": [
+          "LLM 生成的数学模型可能包含语义层面的建模错误，而不仅是语法错误",
+          "人工完整核验数学模型需要较高的优化建模专业知识",
+          "自动验证通常依赖真实参考模型或最优目标值，真实场景中不可得",
+          "需要将自然语言问题需求可靠地转化为可被求解器检查的符号规则",
+          "需要将求解器返回的反例有效转化为 LLM 可执行的模型修正指令"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文提出一个神经符号框架，用于验证和精化 LLM 生成的数学模型",
+            "location": "abstract",
+            "quote": "Here we propose a neuro-symbolic framework for verifying and refining LLM-generated mathematical models."
+          },
+          {
+            "claim": "验证不依赖 ground-truth 模型或最优目标值，而是将问题需求转为文本规则再转为符号规则并用可满足性求解器检查",
+            "location": "abstract",
+            "quote": "Problem-specific requirements are extracted as simple textual rules that a human can easily verify, and then transformed into symbolic rules. Each symbolic rule is then checked against the mathematical model using a satisfiability solver."
+          },
+          {
+            "claim": "规则违反时求解器返回反例，用于引导 LLM 迭代精化模型",
+            "location": "abstract",
+            "quote": "When a rule is violated, the solver identifies the semantic inconsistency and returns a counterexample, which guides the LLM in refining the model iteratively."
+          },
+          {
+            "claim": "两个基准数据集上模型准确率分别从 82.3% 提升到 96.8%，从 30.9% 提升到 49.1%",
+            "location": "abstract",
+            "quote": "increases the accuracy of generated models from 82.3% to 96.8% and from 30.9% to 49.1%"
+          },
+          {
+            "claim": "框架在两个数据集上均优于四种现有基于反馈的精化方法",
+            "location": "abstract",
+            "quote": "the framework also outperforms four existing feedback-based refinement methods on both datasets"
+          }
+        ],
+        "experiments": [
+          "在两个基准数据集上评估框架，报告其能识别语义建模错误",
+          "模型生成准确率分别从 82.3% 提升到 96.8%，以及从 30.9% 提升到 49.1%",
+          "在两个数据集上均优于四种现有的基于反馈的精化方法",
+          "摘要未说明数据集规模、运行时间、训练开销、计算预算、消融实验和泛化性细节"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "该工作的有效之处在于把‘模型是否满足问题语义’这一难以直接判定的性质，转化为可由人类轻易核查的文本规则，再编码为符号规则并用可满足性求解器对数学模型的语义一致性做形式化检查；违规时求解器给出的反例不只是二值反馈，而是定位语义不一致的具体证据，从而为 LLM 的迭代修正提供可操作信号，绕开了对 ground-truth 模型和最优值的依赖。",
+        "limitations": [
+          "材料未说明"
+        ],
+        "method": [
+          "从问题描述中抽取问题特定需求，形成人类容易核验的简单文本规则",
+          "将文本规则转化为符号规则",
+          "对每条符号规则，使用可满足性求解器检查其与 LLM 生成数学模型之间的一致性",
+          "当规则违反时，由求解器识别语义不一致并返回反例",
+          "将反例作为反馈，引导 LLM 迭代精化数学模型",
+          "整体构成神经符号的验证与精化框架，其中 LLM 负责生成与修正模型，符号求解器负责验证"
+        ],
+        "motivation": "将现实问题转化为数学模型高度依赖专家经验，LLM 提供了自动建模机会，但模型正确性验证困难：人工核验整份模型需要大量优化专业知识，而自动验证通常依赖真实模型或最优目标值，这些在真实问题中往往不可得。",
+        "primary_topic": "大语言模型自动优化建模的验证与迭代精化",
+        "relation_to_research": "该论文直接服务于 AI4OR 中的自动建模环节，关注 LLM 生成数学模型的正确性验证与迭代精化，与学习辅助搜索和自动建模的研究路线相邻。其‘文本规则—符号规则—可满足性检查—反例反馈’机制原则上可迁移到生产调度问题的约束与需求核验，例如将工序先后、机器能力、时间窗和多目标要求写成可检查规则，再验证 LLM 生成的调度或优化模型；但迁移属于推测，需要解决调度领域中时间索引、析取约束和多目标偏好如何符号化，以及反例如何映射为模型局部修正等问题，论文未验证这些场景。",
+        "relevance_score": 7,
+        "setting": "研究问题是将现实世界优化问题自动翻译为数学模型后，如何在没有真实参考模型和最优目标值时验证模型正确性；决策对象是 LLM 生成的数学模型，目标是在仅有问题描述与人工可核查的需求规则条件下发现语义建模错误并迭代修正模型；关键约束是避免依赖 ground-truth 模型或已知最优值；信息假设是问题特定需求可抽取为简单文本规则并由人类核查；静态或动态环境材料未说明。",
+        "tags": [
+          "大语言模型",
+          "自动建模",
+          "神经符号方法",
+          "可满足性求解",
+          "约束验证",
+          "AI4OR"
+        ],
+        "title_zh": "面向基于大语言模型的优化建模的神经符号验证与精化",
+        "uncertainty": "仅有标题与摘要，未提供全文，因此无法核实规则抽取与符号化的具体实现、可满足性求解器的调用方式、基准数据集与问题类型、实验规模、计算预算和作者明确陈述的局限；相关性评分基于其与自动建模和约束验证的明确关联，而非已确认可直接用于生产调度求解。",
+        "why_recommended": "对研究 AI4OR 和 LLM 自动建模的研究者而言，该工作提供了不依赖 ground-truth 模型或最优值的验证思路，且反例驱动的精化机制与约束可行性检查、学习辅助搜索中的反馈设计有直接借鉴价值；摘要给出的准确率提升和相对四种反馈式方法的比较，也提示了该方向的实验评估维度。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-04T06:40:35.315051+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2612.02965v1",
+        "status": "not_found"
+      },
+      "final_score": 0.5385135174531759,
+      "provenance": {
+        "analyzed_at": "2026-12-03T22:43:26.567181Z",
+        "input_hash": "34000e21e268c7c54f979fd97625db4bb17e60006036fde7653b7c587c6f7e33",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Optimisation supports decision-making across diverse domains, yet translating real-world problems into mathematical models remains expertise-intensive. Large language models (LLMs) offer opportunities to automate this process, but verifying model correctness remains challenging. Manually verifying an entire mathematical model requires significant optimisation expertise, while automated verification often relies on ground-truth models or optimal objective values, which are typically unavailable for real-world problems. Here we propose a neuro-symbolic framework for verifying and refining LLM-generated mathematical models. Problem-specific requirements are extracted as simple textual rules that a human can easily verify, and then transformed into symbolic rules. Each symbolic rule is then checked against the mathematical model using a satisfiability solver. When a rule is violated, the solver identifies the semantic inconsistency and returns a counterexample, which guides the LLM in refining the model iteratively. Experiments on two benchmark datasets show that the framework identifies semantic modelling errors and increases the accuracy of generated models from 82.3% to 96.8% and from 30.9% to 49.1%. Furthermore, the framework also outperforms four existing feedback-based refinement methods on both datasets.",
+          "authors": [
+            "Pivithuru Thejan Amarasinghe",
+            "Su Nguyen",
+            "Yuan Sun",
+            "Damminda Alahakoon"
+          ],
+          "canonical_id": "2612.02965",
+          "categories": [
+            "cs.AI"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2612.02965",
+          "published_at": "2026-12-02T01:25:26Z",
+          "source": "arxiv",
+          "title": "Neuro-Symbolic Verification and Refinement for LLM-Based Optimisation Modelling",
+          "updated_at": "2026-12-02T01:25:26Z",
+          "url": "https://arxiv.org/abs/2612.02965",
+          "version": 1
+        },
+        "rank": 32,
+        "score": {
+          "base_score": 0.4063882135512287,
+          "exploration": 0.3691323505921988,
+          "matched_terms": [
+            "optimisation modelling"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.6241396610070798,
+          "topic": 0.35481804655213695
+        }
+      },
+      "tier": "browse"
+    },
+    {
+      "analysis": {
+        "analysis": "作者将问题建模为两阶段随机混合整数规划：第一阶段决定供应商区域、运输通道、新发射场选址和月度容量预留；第二阶段在需求路径实现后决定运输、任务分配和完成。为构建情境，作者结合上下文预测与经验残差样本平均近似（ER-SAA），并比较样本内拟合残差与早期样本外预测的滚动原点误差，以保留预测偏差信息。材料未说明是否使用分解、下界或其他求解算法细节。",
+        "challenges": [
+          "历史发射记录短且非平稳，难以直接估计需求分布",
+          "网络与容量承诺需在需求实现前做出，而运营决策可事后调整，构成两阶段随机规划结构",
+          "需求变化（而非仅均值）影响容量承诺，传统确定性或点预测方法可能低估风险",
+          "供应商、通道和发射场之间的联合决策具有组合复杂性"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文研究不确定任务需求下航天港支持网络的联合规划问题",
+            "location": "abstract",
+            "quote": "We study how a centralized planner should jointly select supplier regions, enable transportation lanes, locate new launch sites, and reserve monthly launch capacity under uncertain mission demand."
+          },
+          {
+            "claim": "论文建立两阶段随机混合整数规划模型",
+            "location": "abstract",
+            "quote": "We formulate a two-stage stochastic mixed-integer program in which network and capacity commitments precede demand, and shipments, mission assignments, and completions adapt to the realized annual demand path."
+          },
+          {
+            "claim": "论文结合上下文预测与经验残差样本平均近似构建情境",
+            "location": "abstract",
+            "quote": "we combine a contextual forecast with empirical-residual sample average approximation (ER-SAA) and compare in-sample fitted residuals with rolling-origin errors from earlier out-of-sample forecasts."
+          },
+          {
+            "claim": "实验表明ER-SAA策略优于上下文点预测和传统SAA",
+            "location": "abstract",
+            "quote": "On U.S. launch records for 2022--2025, both ER-SAA policies complete more missions at lower net cost than a contextual point forecast and traditional SAA."
+          },
+          {
+            "claim": "滚动原点策略表现最佳且优于同均值确定性计划",
+            "location": "abstract",
+            "quote": "The rolling-origin policy performs best because its errors retain the past underprediction of growth, and it also outperforms a deterministic plan with the same mean demand"
+          },
+          {
+            "claim": "规划不足通常比规划过度成本更高但差距随容量受限缩小",
+            "location": "abstract",
+            "quote": "Under-planning usually costs more than over-planning, although the gap narrows once network capacity binds."
+          }
+        ],
+        "experiments": [
+          "在2022—2025年美国发射记录上，两种ER-SAA策略均比上下文点预测和传统SAA完成更多任务且净成本更低",
+          "滚动原点策略表现最佳，因为其误差保留了过去对增长的低估",
+          "滚动原点策略也优于使用相同平均需求的确定性计划，表明需求变化而非仅需求水平影响容量承诺",
+          "随着需求增长，计划先扩展已建发射场再开放候选发射场，开放发射场集合单调增长，供应商几乎总是保留，而运输通道被重新调整",
+          "规划不足通常比规划过度成本更高，但一旦网络容量受限，两者差距缩小"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "作者的核心洞察是：利用包含上下文预测和滚动原点误差的情境生成方式，可以保留历史预测对增长的低估偏差，从而生成更贴合实际需求路径的情境；相比仅用点预测或传统SAA，这种情境能更好反映需求变化而非仅需求水平对容量承诺的影响，进而改善任务完成率和净成本。",
+        "limitations": [
+          "材料未说明"
+        ],
+        "method": [
+          "建立两阶段随机混合整数规划模型，第一阶段为网络与容量承诺，第二阶段为需求实现后的运输、任务分配和完成决策",
+          "使用上下文预测生成需求预测，并基于经验残差构造情境",
+          "采用经验残差样本平均近似（ER-SAA）从短且非平稳的历史记录中生成情境",
+          "比较样本内拟合残差与滚动原点样本外预测误差两种残差来源以构建情境",
+          "在2022—2025年美国发射记录上比较ER-SAA策略、上下文点预测和传统SAA策略"
+        ],
+        "motivation": "美国航天发射活动增长迅速且难以预测，但运营方和供应商必须提前数月锁定发射场容量与地面保障物流，因此需要在需求实现前做出网络和容量承诺，并利用有限且非平稳的历史发射记录构建可靠情境以避免过度或不足规划。",
+        "primary_topic": "不确定需求下的两阶段随机混合整数规划及其在航天港网络规划中的应用",
+        "relation_to_research": "该论文直接研究不确定需求下的两阶段随机混合整数规划与情境生成，属于智能优化和AI4OR中学习辅助随机优化的范畴，但其应用场景是航天港网络规划而非生产调度。其情境生成方法（结合上下文预测与经验残差、滚动原点误差）在方法论上可迁移到生产调度中的不确定需求或处理时间建模；迁移需要将两阶段决策结构对应到生产调度中的提前承诺与事后调整，并验证历史数据非平稳性是否类似。论文未涉及神经网络、强化学习或多智能体方法，因此与神经网络辅助求解或强化学习的直接关联有限。",
+        "relevance_score": 6,
+        "setting": "研究一个集中规划者在任务需求不确定且非平稳增长的环境下，提前数月联合决策供应商区域选择、运输通道启用、新发射场选址和月度发射容量预留；目标是在满足任务完成需求的同时最小化净成本。关键约束包括网络与容量承诺先于需求实现，而运输、任务分配和完成可在年度需求路径实现后调整；信息假设是需求通过情境集描述，材料未说明其他资源约束细节。",
+        "tags": [
+          "随机优化",
+          "混合整数规划",
+          "情境随机优化",
+          "样本平均近似",
+          "容量规划",
+          "网络设计",
+          "航天港规划"
+        ],
+        "title_zh": "不确定任务需求下的航天港支持网络联合规划：一种情境随机优化方法",
+        "uncertainty": "仅基于标题和摘要分析，未提供全文，因此无法确认模型的具体约束、求解算法、实验规模、计算预算和消融细节；相关性评分基于方法论邻近性而非直接生产调度应用。",
+        "why_recommended": "对于关注不确定性下容量与网络联合规划、情境生成和两阶段随机优化的研究者，该论文提供了将预测误差结构嵌入SAA情境的清晰案例，并讨论了规划不足与过度规划的成本不对称性；其情境构建思路可启发生产调度中不确定需求情境的生成与评估，但需注意应用领域差异。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-04T06:40:35.315051+08:00",
+        "figures": [
+          {
+            "caption": "Launch-support network and planning decisions. The lower band shows the decision timing of the stochastic extension in Section 3 .",
+            "label": "Figure 1",
+            "number": 1,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2612.01050/v1/fig1-panel1.png",
+                "original_url": "https://arxiv.org/html/2612.01050v1/launch_support_network.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2612.01050v1#S2.F1"
+          },
+          {
+            "caption": "Variable–constraint structure of the joint planning model. Columns represent activation ( w , u , z w,u,z ), reservations ( s s ), shipments ( x x ), readiness inventory ( g g ), completions ( q q ), assignments ( a a ), backlog ( h h ), and unassigned demand ( b b ). Dots indicate which variables appear in each row. Domain and initial-condition constraints are omitted.",
+            "label": "Figure 2",
+            "number": 2,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2612.01050/v1/fig2-panel1.png",
+                "original_url": "https://arxiv.org/html/2612.01050v1/model_structure.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2612.01050v1#S2.F2"
+          }
+        ],
+        "html_url": "https://arxiv.org/html/2612.01050v1",
+        "status": "available"
+      },
+      "final_score": 0.5362309398218551,
+      "provenance": {
+        "analyzed_at": "2026-12-03T22:43:14.374991Z",
+        "input_hash": "192f3b878bbd9fd11110216d540eeeb537650caa5ccb05af7056a45e40942a76",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Space launch activity in the United States (U.S.) is growing quickly but unpredictably, and spaceport operators, launch providers, and their suppliers must commit launch-site capacity and ground-support logistics months before missions materialize. We study how a centralized planner should jointly select supplier regions, enable transportation lanes, locate new launch sites, and reserve monthly launch capacity under uncertain mission demand. We formulate a two-stage stochastic mixed-integer program in which network and capacity commitments precede demand, and shipments, mission assignments, and completions adapt to the realized annual demand path. To build scenarios from a short and nonstationary launch history, we combine a contextual forecast with empirical-residual sample average approximation (ER-SAA) and compare in-sample fitted residuals with rolling-origin errors from earlier out-of-sample forecasts. On U.S. launch records for 2022--2025, both ER-SAA policies complete more missions at lower net cost than a contextual point forecast and traditional SAA. The rolling-origin policy performs best because its errors retain the past underprediction of growth, and it also outperforms a deterministic plan with the same mean demand, which shows that demand variation, not only its level, shapes capacity commitments. As demand grows, plans first expand established launch sites and then open candidate sites, the set of open sites only grows, and suppliers are almost always retained, whereas lanes are reshuffled. Under-planning usually costs more than over-planning, although the gap narrows once network capacity binds. Planners should therefore open launch sites incrementally, treat supplier and lane arrangements as revisable, and lean toward additional capacity reservations while the network still has room to grow.",
+          "authors": [
+            "Yiran Chen",
+            "Max Li",
+            "Siqian Shen"
+          ],
+          "canonical_id": "2612.01050",
+          "categories": [
+            "math.OC",
+            "cs.SY",
+            "eess.SY"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2612.01050",
+          "published_at": "2026-12-01T05:59:46Z",
+          "source": "arxiv",
+          "title": "Joint Spaceport Support Network Planning under Uncertain Mission Demand: A Contextual Stochastic Optimization Approach",
+          "updated_at": "2026-12-01T05:59:46Z",
+          "url": "https://arxiv.org/abs/2612.01050",
+          "version": 1
+        },
+        "rank": 20,
+        "score": {
+          "base_score": 0.4840562542215547,
+          "exploration": 0.22562873978158088,
+          "matched_terms": [
+            "mixed integer",
+            "mixed-integer",
+            "stochastic optimization"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.5097913242544466,
+          "topic": 0.5505398097664351
+        }
+      },
+      "tier": "browse"
+    },
+    {
+      "analysis": {
+        "analysis": "作者采用统计诊断与受控实验相结合的方式：先用 K\\u{d}ela 的 shift-ratio 检验和 BIAS 工具箱对 330 个已发表 LLM 生成算法做筛查，统计被标记为中心偏置的比例；再用 LLaMEA 做只改变训练基准的受控实验，比较最优解位于原点附近与随机平移两类训练函数下最终算法的偏置标记率；最后在独立测试实例上比较中心训练算法的性能损失，并逐条审查被标记算法的代码以定位机制。",
+        "challenges": [
+          "需要区分算法真实的中心偏置与基准本身的最优位置分布造成的表象",
+          "LLM 生成的优化器代码可能含有未公开、未被作者报告的内部机制，如速度截断或原点陷阱缺陷",
+          "在有限样本下统计检验的效力有限，探索性实验的显著性处于边缘",
+          "需要验证去除偏置后不会损害算法在正常（平移）实例上的性能"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "作者用 K\\u{d}ela shift-ratio 检验与 BIAS 工具箱筛选 330 个已发表 LLM 生成算法，发现少量算法被标记为中心偏置",
+            "location": "abstract",
+            "quote": "Using K\\r{u}dela's shift-ratio test and the BIAS toolbox, we screen 330 published LLM-generated algorithms from six sources, flagging 1.9% (6/312) at $D=5$ and 1.8% (5/276) at $D=10$."
+          },
+          {
+            "claim": "受控 LLaMEA 实验只改变训练基准，未平移函数下 5/20 被标记，随机平移下 0/20，且为探索性结果",
+            "location": "abstract",
+            "quote": "with unshifted functions (optima near the origin), 5/20 final algorithms are flagged at $D=10$ vs. 0/20 with randomly shifted functions (exploratory; Holm-corrected $p=0.094$)."
+          },
+          {
+            "claim": "在独立测试实例上，中心训练算法在最优解移动时性能损失更大",
+            "location": "abstract",
+            "quote": "centre-trained algorithms lose more performance when the optimum moves (AOCC gap: median 0.024 vs. 0.005, mean 0.092 vs. 0.005; Mann-Whitney $p=0.003$, $r=0.52$)"
+          },
+          {
+            "claim": "单点代码修改可去除所有被审查偏置算法的标记，并揭示未报告机制",
+            "location": "abstract",
+            "quote": "A single code edit removes the flag for all ten examined biased algorithms, uncovering unreported LLM-optimiser mechanisms including a velocity clamp equal to box half-width (landing particles on the centre) and origin-trapping bugs."
+          },
+          {
+            "claim": "随机平移训练函数是一种简单防护手段",
+            "location": "abstract",
+            "quote": "Randomly shifting training functions offers a simple safeguard."
+          }
+        ],
+        "experiments": [
+          "330 个已发表算法中被标记比例为 1.9%（6/312，D=5）与 1.8%（5/276，D=10）",
+          "LLaMEA 受控实验中，未平移函数训练下 5/20 最终算法在 D=10 被标记，随机平移下 0/20，作者标注为探索性，Holm 校正后 p=0.094",
+          "独立测试实例上中心训练算法在最优解移动时性能损失更大：AOCC 间隙中位数 0.024 vs. 0.005，均值 0.092 vs. 0.005，Mann-Whitney p=0.003，r=0.52，主要由四个损失 0.30-0.36 的算法驱动",
+          "497 个 best-so-far 算法中，偏置代码在两种机制下都能进入前列（6/20 vs. 3/20 次运行），但在未平移训练下更常持续到结束（5/6 vs. 0/3）",
+          "对 10 个被审查的偏置算法做单点代码修改即可去除标记；5 个中心训练算法中有 4 个在平移实例上未检测到性能损失，与以搜索框中心初始化的 CMA-ES 表现不同"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "贡献的关键不在某个网络模块，而在于指出基准分布本身就是一种隐含的归纳偏置来源：若训练函数的最优解固定在原点附近，被分数选出的算法会同时习得对搜索空间中心的依赖，这种依赖可以通过对训练函数做随机平移来切断，并且在不改变算法主体结构的前提下几乎无损。",
+        "limitations": [
+          "材料未说明作者明确陈述的局限"
+        ],
+        "method": [
+          "使用 K\\u{d}ela shift-ratio 检验与 BIAS 工具箱作为中心偏置的检测器，对算法做标记",
+          "筛选六个来源共 330 个已发表的 LLM 生成优化算法，在 D=5 与 D=10 两个维度上统计被标记比例",
+          "以 LLaMEA 为框架做受控实验，仅改变训练基准（未平移函数 vs 随机平移函数），每组 20 个最终算法",
+          "在独立测试实例上评估中心训练算法在最优解移动时的 AOCC 间隙，并做 Mann-Whitney 检验",
+          "遍历全部 497 个 best-so-far 算法，比较两种训练机制下偏置代码进入前列与持续到结束的频率",
+          "对 10 个被标记的偏置算法做单点代码修改并复测标记与性能，定位如速度截断等于搜索框半宽、原点陷阱等未报告机制"
+        ],
+        "motivation": "LLM-AAD 方法通常以训练基准上的得分筛选生成的算法，而许多基准的最优解位于或邻近搜索框中心，作者因而怀疑这种筛选会系统性诱导出对原点或中心的偏好，使算法在真实问题中最优解偏移时性能下降，并提出用简单基准改造作为防护手段。",
+        "primary_topic": "LLM 驱动自动化黑盒优化算法设计中的基准诱导偏置诊断",
+        "relation_to_research": "该文直接研究 LLM 自动设计黑盒优化算法这一 AI4OR 相邻方向，其核心结论——训练基准的平移分布会诱导算法中心偏置、随机平移是一种低成本防护——可迁移到生产调度与智能优化中的实例生成与算法评测设计。推测而言，若把调度问题的最优解人为固定在某一结构位置（如某类工件总是排在序列首部或某台机器总是空闲可用），学习型调度算法或自动生成的调度规则也可能习得类似的分布偏置，届时需在训练实例中随机化最优解位置并保持独立测试集，才能验证迁移是否成立。",
+        "relevance_score": 7,
+        "setting": "研究问题是：由大语言模型自动设计的黑盒优化算法（LLM-AAD）是否会因为训练基准把最优解放在搜索框中心附近而习得中心或原点偏置。决策对象是 LLM 生成的优化器代码及其在基准函数上的选择与训练过程，目标是识别并缓解这种偏置、提升算法在最优位置移动时的稳健性；关键约束包括只能依赖已有训练基准与独立测试实例，信息假设为可访问算法源代码与基准评测分数，环境为静态的基准函数集合，材料未说明更细的计算预算设定。",
+        "tags": [
+          "LLM-AAD",
+          "自动化算法设计",
+          "中心偏置",
+          "基准设计",
+          "黑盒优化",
+          "LLaMEA",
+          "算法审计"
+        ],
+        "title_zh": "大模型提出、基准检验：LLM 驱动自动化算法设计中的中心偏置",
+        "uncertainty": "仅依据标题与摘要，未能核实实验的具体实现细节、基准函数集合、AOCC 的定义与计算预算，也未确认真实应用中偏置比例的泛化性；探索性实验的 p=0.094 本身统计效力有限，因此对偏置强度与影响的判断存在不确定性。",
+        "why_recommended": "对关注学习辅助搜索与 LLM 自动算法设计的研究者，该文给出了一个具体的评测陷阱：基准分布本身会作为隐式先验被学习，并提供了可复用的统计筛查流程与简单干预手段；其对偏置代码的逐条审查也提醒在对比学习型算法与经典算法（如 CMA-ES）时要控制初始化与基准平移，对约束可行性与公平评测的设计有直接参考价值。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-04T06:40:35.315051+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2611.35819v2",
+        "status": "not_found"
+      },
+      "final_score": 0.5200893178640096,
+      "provenance": {
+        "analyzed_at": "2026-12-02T19:01:10.811791Z",
+        "input_hash": "922b25a46bb68a959ecb4d775cb0a2a9afd309d959b2a39c83f43356154aa1d6",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Large language models (LLMs) are increasingly used to design black-box optimisation algorithms automatically (LLM-driven automated algorithm design, LLM-AAD). Selected by scores on training benchmarks, many of which place optima at or near the search-box centre, do LLM-AAD optimisers develop a centre or origin bias? Using K\\r{u}dela's shift-ratio test and the BIAS toolbox, we screen 330 published LLM-generated algorithms from six sources, flagging 1.9% (6/312) at $D=5$ and 1.8% (5/276) at $D=10$. A controlled LLaMEA experiment then varies only the training benchmark: with unshifted functions (optima near the origin), 5/20 final algorithms are flagged at $D=10$ vs. 0/20 with randomly shifted functions (exploratory; Holm-corrected $p=0.094$). On independent test instances, centre-trained algorithms lose more performance when the optimum moves (AOCC gap: median 0.024 vs. 0.005, mean 0.092 vs. 0.005; Mann-Whitney $p=0.003$, $r=0.52$), driven by four losing 0.30-0.36. Across all 497 best-so-far algorithms, biased code reaches the top under both regimes (6/20 vs. 3/20 runs) but persists to the end more often under unshifted training (5/6 vs. 0/3). A single code edit removes the flag for all ten examined biased algorithms, uncovering unreported LLM-optimiser mechanisms including a velocity clamp equal to box half-width (landing particles on the centre) and origin-trapping bugs. For four of five centre-trained algorithms this edit causes no detectable loss on shifted instances, unlike CMA-ES initialised at the box centre. Randomly shifting training functions offers a simple safeguard.",
+          "authors": [
+            "Yuefeng Xu",
+            "Rui Zhong",
+            "Jun Yu"
+          ],
+          "canonical_id": "2611.35819",
+          "categories": [
+            "cs.NE",
+            "cs.AI"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2611.35819",
+          "published_at": "2026-11-26T09:38:25Z",
+          "source": "arxiv",
+          "title": "The LLM Proposes, the Benchmark Disposes: Centre Bias in LLM-Driven Automated Algorithm Design",
+          "updated_at": "2026-12-01T11:52:55Z",
+          "url": "https://arxiv.org/abs/2611.35819",
+          "version": 2
+        },
+        "rank": 36,
+        "score": {
+          "base_score": 0.37288966884365365,
+          "exploration": 0.5463824457724661,
+          "matched_terms": [
+            "automated algorithm design"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.542025060657723,
+          "topic": 0.2749959063456874
+        }
+      },
+      "tier": "browse"
+    },
+    {
+      "analysis": {
+        "analysis": "作者通过构建端到端基准来分析问题：收集来自付费运筹委托的 31 个实例，覆盖 10 个工业场景，保留原始需求、输入数据、交付格式和去标识化后的信息边界；引入受控客户模拟器 ORSim 来研究信息获取过程；采用隐藏式评估检查可行性，并将目标质量与基准构建前客户已接受的原始专家解比较；提出 Deployment-Adjusted Quality（DAQ），对不可行交付记零后按实例平均专家相对质量；随后用编码智能体框架运行 11 个前沿 LLM，并做轨迹分析以识别失败类型。材料未说明作者是否使用问题结构分解、下界或图表示等传统优化分析手段。",
+        "challenges": [
+          "原始商业材料不包含运筹学重构，智能体需要自行完成从业务事实到优化模型的翻译。",
+          "信息边界受限且只能通过客户模拟器逐步获取事实，信息获取与建模、实现相互交织。",
+          "评估同时要求严格可行性与目标质量，不可行交付直接计零，容错空间小。",
+          "长程任务中存在建模表述与实现层面的失败模式，任务等化后的研究链完成率不高。",
+          "真实委托场景多样（10 个工业场景、31 个实例），对泛化能力提出要求。"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文提出一个端到端运筹学基准，覆盖 31 个实例和 10 个工业场景，来自付费运筹委托。",
+            "location": "abstract",
+            "quote": "We introduce OR-License, an end-to-end benchmark of 31 instances across 10 industrial scenarios from paid OR engagements totaling USD 3.68 million."
+          },
+          {
+            "claim": "评估同时检查可行性并与客户已接受的原始专家解比较目标质量。",
+            "location": "abstract",
+            "quote": "Hidden evaluation checks feasibility and compares objective quality against original expert solutions accepted by clients before benchmark construction."
+          },
+          {
+            "claim": "DAQ 对不可行交付记零，最强主要配置为 0.87，专家参照为 1。",
+            "location": "abstract",
+            "quote": "Deployment-Adjusted Quality (DAQ) averages expert-relative quality across instances, assigning zero to infeasible deliveries."
+          },
+          {
+            "claim": "最强主要 Claude Code 配置达到 88.39% 严格可行性和 0.87 的 DAQ。",
+            "location": "abstract",
+            "quote": "the strongest primary Claude Code configuration achieves 88.39% strict feasibility and a DAQ of 0.87 against the expert reference of 1"
+          },
+          {
+            "claim": "在可评估任务上，任务等化的研究链完成率在模型间为 24% 到 45%。",
+            "location": "abstract",
+            "quote": "task-equalized research-chain completion rates range from 24% to 45% across models on evaluable tasks"
+          }
+        ],
+        "experiments": [
+          "实验覆盖 11 个前沿 LLM，均使用编码智能体框架；最强的主要 Claude Code 配置达到 88.39% 的严格可行性和 0.87 的 DAQ，专家参照的 DAQ 为 1。",
+          "若干模型在条件目标质量上超过专家参照，但没有任何模型在 DAQ 上追平专家参照。",
+          "客户信息获取并不止于澄清，还延伸到方案开发与验证，部分后期阶段显示出更高的已确认问题解决比例。",
+          "轨迹分析识别出建模表述与实现层面的失败；在可评估任务上，任务等化的研究链完成率在不同模型间为 24% 到 45%。",
+          "材料未说明各基线的训练开销、运行时间与公平计算预算的细节。"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "论文的贡献不在于提出新的求解算法，而在于把真实运筹委托中“理解材料、补全信息、建立模型、实现与验证”的整条链路作为评估对象，并用客户已接受的专家解作为目标质量的参照，同时把不可行的交付计为零分。这样一来，条件目标质量高但可行性不足的配置无法靠单点指标取巧，评估更贴近真实交付的价值。此外，受控客户模拟器把信息获取从“一次性澄清”扩展为贯穿求解开发与验证的过程，使长程智能体的信息缺口解决能力可以被观察。",
+        "limitations": [
+          "材料未说明"
+        ],
+        "method": [
+          "构建 OR-License 端到端基准：31 个实例、10 个工业场景，来自总额 368 万美元的付费运筹委托，保留原始需求、输入数据、交付格式与去标识化后的信息边界。",
+          "引入 ORSim 受控客户模拟器：只披露业务事实，不提供运筹学专业知识，用于研究智能体的信息获取行为。",
+          "采用隐藏式评估：检查交付方案可行性，并与基准构建前客户已接受的原始专家解比较目标质量。",
+          "提出 Deployment-Adjusted Quality（DAQ）：对不可行交付赋零，再按实例平均专家相对质量。",
+          "在 11 个前沿 LLM 上使用编码智能体框架进行评测，并分析智能体轨迹以归类建模与实现失败，统计任务等化的研究链完成率。"
+        ],
+        "motivation": "现有运筹学基准通常从自包含的问题描述或预定义的优化任务出发，缺少从原始商业材料到经专业验证方案这一翻译过程的考察，因此难以反映真实运筹实践中的信息获取与问题建模能力。论文希望用来自付费运筹项目的真实委托材料构建端到端基准，检验 LLM 智能体能否承担真实运筹实践者的工作。",
+        "primary_topic": "LLM 智能体在真实运筹学问题端到端求解中的基准评估",
+        "relation_to_research": "论文事实层面：该工作直接研究 LLM 智能体在真实运筹学端到端求解中的表现，涉及信息获取、问题建模、实现与可行性验证，与研究画像中“大模型智能体”“自动建模”方向高度相邻；其可行性优先、不可行记零的评估思路与约束可行性、求解质量的关注一致。迁移设想（推测）：若要把 OR-License 的评估范式迁移到柔性作业车间、流水车间、分布式制造或生产运输协同调度，需要具备客户已接受且可复现的专家解作为参照、能保留原始数据与信息边界的任务封装，以及支持动态扰动与多目标约束的可行性检查器；该基准本身是否覆盖生产调度类场景，摘要未说明，需进一步核实。",
+        "relevance_score": 6,
+        "setting": "论文研究的问题是：大语言模型智能体能否在没有专家预先重构的前提下，直接从客户的原始业务材料出发，给出专家级的运筹学解。决策对象是把原始业务需求与数据翻译为可验证的优化模型并交付方案；目标是检验交付解的可行性以及相对原始专家解的目标质量；关键约束包括保留原始需求、输入数据、交付格式与去标识化后的信息边界，以及隐藏式评估。信息假设是智能体只能通过受控客户模拟器 ORSim 获取业务事实，而模拟器不提供运筹学专门知识；材料未说明环境是静态还是动态。",
+        "tags": [
+          "LLM 智能体",
+          "运筹学基准",
+          "端到端优化",
+          "信息获取",
+          "可行性评估",
+          "长程智能体"
+        ],
+        "title_zh": "OR-License：评估大语言模型智能体作为真实世界运筹学实践者",
+        "uncertainty": "仅有标题与摘要，无法确认基准中是否包含生产调度类实例、各模型的解码与工具配置细节、计算预算是否公平、ORSim 的具体交互机制，以及作者是否在正文中讨论了除摘要所述之外的局限；相关性评分基于摘要中“运筹学端到端求解与 LLM 智能体”的判断，若需精确判断与生产调度和智能优化算法的直接关联，需要全文验证。",
+        "why_recommended": "对研究 AI4OR 与大模型智能体的读者而言，这篇论文提供了从原始商业材料到可验证运筹方案的端到端评估视角，强调严格可行性与专家相对质量，并揭示条件目标质量与部署可用性之间的差距。其失败模式分析（建模表述与实现失败）和长程信息获取观察，可用于反思自动建模与学习辅助求解系统中“问题翻译”环节的设计，以及如何在约束可行性优先的前提下评价智能体优化能力。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-04T06:40:35.315051+08:00",
+        "figures": [
+          {
+            "caption": "Three gaps and corresponding improvements in OR-License . Each column links an evaluation gap (top) to its improvement (bottom). The client dialogue is illustrative.",
+            "label": "Figure 1",
+            "number": 1,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2610.24087/v2/fig1-panel1.png",
+                "original_url": "https://arxiv.org/html/2610.24087v2/or_license_motivation.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2610.24087v2#S1.F1"
+          },
+          {
+            "caption": "The OR-License evaluation framework. Experts curate tasks and reference solutions from real-world OR projects. Agents may query ORSim throughout problem solving. Final submissions undergo hidden evaluation of feasibility and expert-relative solution quality.",
+            "label": "Figure 2",
+            "number": 2,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2610.24087/v2/fig2-panel1.png",
+                "original_url": "https://arxiv.org/html/2610.24087v2/or_license_framework.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2610.24087v2#S3.F2"
+          }
+        ],
+        "html_url": "https://arxiv.org/html/2610.24087v2",
+        "status": "available"
+      },
+      "final_score": 0.4637404658609996,
+      "provenance": {
+        "analyzed_at": "2026-12-02T19:01:16.190009Z",
+        "input_hash": "35e707701c897186d79ef7bf763e53f7973158845b8f821b349b1b36d2673c0c",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Can large language model (LLM) agents deliver expert-level operations research (OR) solutions directly from original client materials, without prior expert reformulation? Existing OR benchmarks typically begin with self-contained descriptions or predefined optimization tasks, underrepresenting the translation of original business materials into professionally validated solutions. We introduce OR-License, an end-to-end benchmark of 31 instances across 10 industrial scenarios from paid OR engagements totaling USD 3.68 million. It preserves original requirements, input data, deliverable formats, and information boundaries after de-identification. To study information acquisition, we introduce ORSim, a controlled client simulator that discloses business facts without supplying OR expertise. Hidden evaluation checks feasibility and compares objective quality against original expert solutions accepted by clients before benchmark construction. Deployment-Adjusted Quality (DAQ) averages expert-relative quality across instances, assigning zero to infeasible deliveries. Across 11 frontier LLMs using coding-agent harnesses, several exceed the expert reference in conditional objective quality, but none matches its DAQ; the strongest primary Claude Code configuration achieves 88.39% strict feasibility and a DAQ of 0.87 against the expert reference of 1. Client information acquisition extends beyond clarification into solution development and validation, with some later stages showing higher confirmed issue-resolution proportions. Trajectory analysis identifies formulation and implementation failures, while task-equalized research-chain completion rates range from 24% to 45% across models on evaluable tasks. These findings motivate sustained information-gap resolution, faithful problem formulation, and evidence-linked self-improvement for reliable long-horizon agents.",
+          "authors": [
+            "Peisong Wang",
+            "Feixue Liu",
+            "Yize Meng",
+            "Bowen Liu",
+            "Ruoyu Chen",
+            "Gaoyang Dai",
+            "Xing He",
+            "Aiqian Li",
+            "Fengchi Yuan",
+            "Aochuan Chen",
+            "Chenyi Zi",
+            "Yuhan Li",
+            "Hongchuan Zeng",
+            "Yimo Yan",
+            "Nuo Chen",
+            "Jie Fu",
+            "Zuo-Jun Max Shen",
+            "Yong-Hong Kuo",
+            "Jia Li"
+          ],
+          "canonical_id": "2610.24087",
+          "categories": [
+            "cs.CL",
+            "cs.AI"
+          ],
+          "comment": "Code and Data: https://github.com/NineAbyss/OR-License",
+          "pdf_url": "https://arxiv.org/pdf/2610.24087",
+          "published_at": "2026-10-16T18:13:25Z",
+          "source": "arxiv",
+          "title": "OR-License: Evaluating LLM Agents as Real-World Operations Research Practitioners",
+          "updated_at": "2026-12-01T07:42:23Z",
+          "url": "https://arxiv.org/abs/2610.24087",
+          "version": 2
+        },
+        "rank": 33,
+        "score": {
+          "base_score": 0.3522553924745446,
+          "exploration": 0.061697557567270814,
+          "matched_terms": [
+            "operations research",
+            "large language model"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.5189548407699809,
+          "topic": 0.3876435029350696
+        }
+      },
+      "tier": "browse"
+    },
+    {
+      "analysis": {
+        "analysis": "材料未说明作者如何分析问题；摘要仅表明作者从解码策略与模型属性两个角度重新审视神经VRP求解器，并通过多任务基准实验比较AR-GCN与既有范式。",
+        "challenges": [
+          "打破GCN与NAR解码及后搜索的惯常配对，需要验证AR解码下GCN的表征能力",
+          "同时覆盖对称VRP与非对称VRP（SVRP与AVRP）的统一架构设计",
+          "在极少可学习参数（0.628M）和仅3轮训练下保持先进泛化性能",
+          "在ATSP-1K、ACVRP-1K等多任务基准上取得有竞争力的最优性间隙"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "作者挑战NAR解码与GCN的惯常配对，提出自回归的AR-GCN架构",
+            "location": "abstract",
+            "quote": "we revisit the role of decoding strategies and model properties in neural VRP solvers, and challenge the conventional pairing of NAR decoding with GCNs"
+          },
+          {
+            "claim": "AR-GCN同时面向对称与非对称VRP",
+            "location": "abstract",
+            "quote": "We propose AR-GCN, an efficient and generalizable architecture for both Symmetric and Asymmetric VRPs (SVRPs and AVRPs)."
+          },
+          {
+            "claim": "在ATSP-1K与ACVRP-1K上报告了最优性间隙",
+            "location": "abstract",
+            "quote": "achieving an optimality gap of 1.64% on ATSP-1K and -5.29% on ACVRP-1K"
+          },
+          {
+            "claim": "模型参数少、训练轮数短",
+            "location": "abstract",
+            "quote": "AR-GCN requires only 0.628M learnable parameters and 3-epoch training"
+          },
+          {
+            "claim": "代码与数据公开",
+            "location": "abstract",
+            "quote": "Our code and data are publicly available at https://github.com/HamJewel/AR-GCN-VRP."
+          }
+        ],
+        "experiments": [
+          "在多个任务的广泛基准上评估，AR-GCN取得先进的泛化性能，尤其在非对称VRP上",
+          "在ATSP-1K上达到1.64%的最优性间隙，在ACVRP-1K上达到-5.29%的最优性间隙",
+          "模型仅含0.628M可学习参数，训练仅需3轮",
+          "基线、实例规模细节、运行时间、训练开销与消融在摘要中材料未说明"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "贡献的有效性在于指出GCN并非必须绑定NAR解码与后搜索：将GCN与自回归解码结合，可以在保持构造式求解范式的同时获得强泛化能力，尤其在非对称VRP上；同时该架构参数极少、训练轮数很短，说明泛化能力更多来自解码策略与模型结构的匹配，而非大参数量或长时间训练。",
+        "limitations": [
+          "材料未说明"
+        ],
+        "method": [
+          "提出AR-GCN：将图卷积网络与自回归解码结合的统一架构",
+          "同一架构同时面向对称VRP（SVRP）与非对称VRP（AVRP）",
+          "以自回归方式构造解，而非NAR解码加后搜索的常规组合",
+          "模型仅需0.628M可学习参数、3轮训练"
+        ],
+        "motivation": "当前自回归（AR）注意力模型已成为神经VRP求解器的主导范式，而GCN几乎只与非自回归（NAR）解码及后搜索算法配对；作者希望重新审视解码策略与模型属性在神经VRP求解器中的作用，并挑战NAR解码与GCN的惯常配对。",
+        "primary_topic": "神经组合优化求解器架构设计（VRP）",
+        "relation_to_research": "论文直接研究神经求解器架构与解码策略，属于AI4OR中学习辅助搜索/构造式求解的核心议题：它表明自回归解码可与GCN结合并在非对称VRP上泛化，这对生产调度等约束优化问题具有方法迁移价值——推测可将AR-GCN的“轻量GCN编码+自回归构造”思路迁移到柔性作业车间或流水车间的序列决策建模，但需要针对调度约束设计可行的动作掩码与解码顺序，并验证约束可行性与解质量；上述迁移为推测，并非作者结论。",
+        "relevance_score": 8,
+        "setting": "研究问题为车辆路径问题（VRP）的神经求解器设计，决策对象是VRP解中的路径构造过程，目标是在对称与非对称VRP（SVRP与AVRP）上获得良好解质量与泛化能力；关键约束涉及对称与非对称两类问题结构与多任务基准，信息假设为端到端神经求解器的构造式解码，静态环境（单次实例求解），训练与推理开销是关注点；动态扰动、时间窗等具体约束在摘要中材料未说明。",
+        "tags": [
+          "自回归解码",
+          "图卷积网络",
+          "车辆路径问题",
+          "非对称VRP",
+          "泛化性能",
+          "轻量模型"
+        ],
+        "title_zh": "重新审视用于车辆路径问题的自回归GCN",
+        "uncertainty": "仅依据标题与摘要，未提供全文，因此方法细节（网络输入输出、训练目标、基线设置、约束处理）、实验规模与消融均无法核实；1.64%与-5.29%间隙的具体含义（相对何种基线、负值解释）在摘要中未展开，相关判断存在不确定性。",
+        "why_recommended": "对关注神经网络与优化结合的研究者而言，该文挑战了GCN只配NAR解码的成见，给出参数极少、训练轮数极短却泛化良好的构造式求解器证据，并公开代码；其中解码策略与模型属性匹配的分析视角，可直接启发生产调度中学习辅助搜索的架构选择与公平计算预算下的比较实验设计。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-04T06:40:35.315051+08:00",
+        "figures": [
+          {
+            "caption": "Overview of the encoder architecture in AR-GCN.",
+            "label": "Figure 2",
+            "number": 2,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2612.02972/v1/fig2-panel1.png",
+                "original_url": "https://arxiv.org/html/2612.02972v1/encoder.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2612.02972v1#S4.F2.fig1"
+          }
+        ],
+        "html_url": "https://arxiv.org/html/2612.02972v1",
+        "status": "available"
+      },
+      "final_score": 0.6268522422937188,
+      "provenance": {
+        "analyzed_at": "2026-12-03T22:43:17.086459Z",
+        "input_hash": "7d44527bede4aedacb82c10333e95903cd67447f31cce91c5817a1b47817ee63",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Autoregressive (AR) Attention Models have become the dominant paradigm in neural solvers for vehicle routing problems (VRPs), while GCNs are almost exclusively paired with non-autoregressive (NAR) decoding and post-search algorithms. In this work, we revisit the role of decoding strategies and model properties in neural VRP solvers, and challenge the conventional pairing of NAR decoding with GCNs. We propose AR-GCN, an efficient and generalizable architecture for both Symmetric and Asymmetric VRPs (SVRPs and AVRPs). Extensive benchmarks across multiple tasks show that AR-GCN achieves advanced generalization performance, particularly on AVRPs (e.g., achieving an optimality gap of 1.64% on ATSP-1K and -5.29% on ACVRP-1K). In particular, AR-GCN requires only 0.628M learnable parameters and 3-epoch training, providing new insights into the design of AR solvers for general VRPs. Our code and data are publicly available at https://github.com/HamJewel/AR-GCN-VRP.",
+          "authors": [
+            "Zhipeng Zhong",
+            "Junquan Huang",
+            "Yu Huang",
+            "Boyuan Zheng",
+            "Jungang Li",
+            "Zihao Dongfang",
+            "Song Dai",
+            "Xuming Hu",
+            "Zong-Gan Chen"
+          ],
+          "canonical_id": "2612.02972",
+          "categories": [
+            "cs.NE",
+            "cs.AI"
+          ],
+          "comment": "23 pages, 4 figures. Accepted at NeurIPS 2026",
+          "pdf_url": "https://arxiv.org/pdf/2612.02972",
+          "published_at": "2026-12-02T01:30:37Z",
+          "source": "arxiv",
+          "title": "Revisiting Autoregressive GCNs for Vehicle Routing Problems",
+          "updated_at": "2026-12-02T01:30:37Z",
+          "url": "https://arxiv.org/abs/2612.02972",
+          "version": 1
+        },
+        "rank": 19,
+        "score": {
+          "base_score": 0.48518589507948856,
+          "exploration": 0.9316201993131347,
+          "matched_terms": [
+            "vehicle routing"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.6247015672509727,
+          "topic": 0.3177716161065941
+        }
+      },
+      "tier": "explore"
+    },
+    {
+      "analysis": {
+        "analysis": "材料未说明作者如何分析问题结构或设计理论下界；摘要仅表明作者通过在线回放归档组合与参考规则于观察前缀，并用固定检查点限制回放放置数量来构建运行时验证机制。",
+        "challenges": [
+          "分布偏移下训练优胜者与归档中更优程序的不一致",
+          "在线部署时只能观察前缀且需控制回放计算开销",
+          "归档程序选择需要兼顾组合多样性与参考规则对比",
+          "在装箱和背包等不同在线问题中保持交付可靠性"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文提出运行时自验证以应对分布偏移下训练优胜者失败的问题。",
+            "location": "abstract",
+            "quote": "Under distribution shift this winner often fails despite better archived programs. Most remedies alter training; we propose runtime self-validation."
+          },
+          {
+            "claim": "自验证通过在观察前缀上回放贪心选择的归档组合与参考规则，并用固定检查点限制回放放置数量。",
+            "location": "abstract",
+            "quote": "At deployment, it replays a greedily chosen archive portfolio plus a reference rule on the observed prefix and continues with the winner, using fixed checkpoints to bound replayed placements in bin packing."
+          },
+          {
+            "claim": "在主在线装箱组上，自验证将浪费从2.31%降至1.85%。",
+            "location": "abstract",
+            "quote": "On the main online bin-packing group, self-validation lowers waste from 2.31 to 1.85 percent"
+          },
+          {
+            "claim": "在留出生成器上，自验证消除了池交付的崩溃。",
+            "location": "abstract",
+            "quote": "On the held-out generators it removes the collapse of pool delivery (8.56 to 4.89 percent)"
+          },
+          {
+            "claim": "在在线背包问题上，自验证将差距从10.1%降至3.2%。",
+            "location": "abstract",
+            "quote": "On an online knapsack it cuts the gap from 10.1 to 3.2 percent"
+          },
+          {
+            "claim": "匹配搜索中最佳保留程序差异很小，但交付程序差异可达3.7个百分点。",
+            "location": "abstract",
+            "quote": "Across four matched searches, the best retained programs differ by at most 0.14 points; the delivered programs, by up to 3.7."
+          }
+        ],
+        "experiments": [
+          "主在线装箱组：自验证将浪费从2.31%降至1.85%，并使全部61个归档在测试集上低于BestFit",
+          "通过540个新种子实例和来自三个留出生成器的180个实例上的预设检验",
+          "在测试族新实例上，归档程序比两个经典规则间切换额外降低约0.17个百分点浪费",
+          "在留出生成器上，消除池交付的崩溃（8.56%至4.89%），并与该切换持平（4.85%）",
+          "在线背包：将差距从10.1%降至3.2%（使用两个成员时为3.1%）",
+          "四次匹配搜索中，最佳保留程序差异至多0.14个百分点，而交付程序差异可达3.7个百分点"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "贡献的有效性来自将选择压力从训练阶段后移到部署阶段的在线前缀验证：通过在已观察前缀上回放贪心选择的归档组合与参考规则，并利用固定检查点约束回放成本，系统能在不改变训练的前提下动态识别更适合当前分布的程序，从而避免单一训练优胜者在偏移下崩溃。",
+        "limitations": [
+          "材料未说明"
+        ],
+        "method": [
+          "在部署时贪心选择归档组合并连同参考规则在已观察前缀上回放",
+          "使用固定检查点限制回放放置数量以控制在线开销",
+          "根据回放结果选择继续执行的优胜程序",
+          "在装箱问题中应用自验证交付；在在线背包问题中同样应用并报告差距缩减",
+          "与两个经典规则间切换的基线进行对比"
+        ],
+        "motivation": "现有语言模型驱动的启发式搜索在少量训练实例上进化程序并直接交付训练优胜者，但在分布偏移下该优胜者常常失败，即使归档中存在更好的程序。多数补救方法改变训练过程，本文转而提出运行时自验证以提升交付可靠性。",
+        "primary_topic": "语言模型驱动的在线启发式设计及其在分布偏移下的运行时自验证交付机制",
+        "relation_to_research": "论文直接研究语言模型驱动的在线启发式设计中的交付可靠性问题，属于学习辅助搜索与智能优化交叉方向；其运行时自验证机制与生产调度中的算法选择、在线调度规则切换和分布偏移下的鲁棒决策有明确迁移路径。推测：将该机制迁移到柔性作业车间或流水车间调度，需要定义可回放的调度归档程序、在线前缀的可观察状态（如已到达工件与机器状态）、固定检查点对应的调度事件，并验证在动态扰动下的约束可行性与计算预算；论文本身未涉及生产调度实验。",
+        "relevance_score": 7,
+        "setting": "研究问题为语言模型驱动的启发式搜索在少量训练实例上进化程序后，将训练优胜程序交付到部署阶段；决策对象是面对分布偏移时选择并交付哪个归档程序或规则组合；目标是在线最小化装箱问题的浪费率和背包问题的相对差距；关键约束包括仅能观察已到达前缀、使用固定检查点限制回放放置数量、归档程序数量有限；信息假设是部署时可回放归档组合与参考规则于已观察前缀；环境为在线到达的序列决策场景，分布偏移体现在新种子实例和留出生成器上。",
+        "tags": [
+          "在线启发式设计",
+          "语言模型",
+          "分布偏移",
+          "自验证",
+          "装箱问题",
+          "背包问题",
+          "学习辅助搜索"
+        ],
+        "title_zh": "自验证启发式：语言模型驱动的在线启发式设计中分布偏移下的可靠交付",
+        "uncertainty": "仅依据标题与摘要，未提供全文，因此无法确认方法细节、实验基线设置、统计检验方式、计算开销的具体度量以及作者对局限的讨论；相关性评分基于摘要中明确的学习辅助搜索与在线决策机制，迁移到生产调度属于推测。",
+        "why_recommended": "对关注学习辅助搜索、算法选择与在线交付可靠性的研究者，该文提供了不改变训练而通过运行时验证提升分布偏移下交付质量的清晰机制，并在装箱与背包上给出可量化的对比；其固定检查点控制回放开销的思路对生产调度中的在线规则选择与公平计算预算约束有参考价值。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-04T06:40:35.315051+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2612.01959v1",
+        "status": "not_found"
+      },
+      "final_score": 0.5646584338446294,
+      "provenance": {
+        "analyzed_at": "2026-12-02T19:01:25.284595Z",
+        "input_hash": "24797580323628ade92b69898cbd70693a6e59b08fb4fd704a42abddeba23072",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Language-model-driven heuristic search evolves programs on few training instances and delivers the training winner. Under distribution shift this winner often fails despite better archived programs. Most remedies alter training; we propose runtime self-validation. At deployment, it replays a greedily chosen archive portfolio plus a reference rule on the observed prefix and continues with the winner, using fixed checkpoints to bound replayed placements in bin packing. On the main online bin-packing group, self-validation lowers waste from 2.31 to 1.85 percent and brings all 61 archives below BestFit on the test set. It passes pre-specified tests on 540 new-seed instances and 180 from three held-out generators. On new instances of the test families, its archived programs lower waste by about 0.17 points beyond a switch between two classical rules. On the held-out generators it removes the collapse of pool delivery (8.56 to 4.89 percent) and is level with that switch (4.85). On an online knapsack it cuts the gap from 10.1 to 3.2 percent (3.1 with two members). Across four matched searches, the best retained programs differ by at most 0.14 points; the delivered programs, by up to 3.7.",
+          "authors": [
+            "Tianyu Wang",
+            "Xi Vincent Wang",
+            "Lihui Wang",
+            "Mian Li"
+          ],
+          "canonical_id": "2612.01959",
+          "categories": [
+            "cs.AI",
+            "cs.NE"
+          ],
+          "comment": "47 pages (15 pages main text, 5 figures; 32 pages supplementary material, 7 figures). This work has been submitted to the IEEE for possible publication",
+          "pdf_url": "https://arxiv.org/pdf/2612.01959",
+          "published_at": "2026-12-01T14:49:35Z",
+          "source": "arxiv",
+          "title": "Self-Validating Heuristics: Reliable Delivery under Distribution Shift in Language-Model-Driven Online Heuristic Design",
+          "updated_at": "2026-12-01T14:49:35Z",
+          "url": "https://arxiv.org/abs/2612.01959",
+          "version": 1
+        },
+        "rank": 28,
+        "score": {
+          "base_score": 0.45392442517205356,
+          "exploration": 0.8834637609900571,
+          "matched_terms": [
+            "heuristic search"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.5589072477321085,
+          "topic": 0.3012038084926082
+        }
+      },
+      "tier": "explore"
+    },
+    {
+      "analysis": {
+        "analysis": "作者通过构造性归约分析问题结构：把永久式的计算转化为具有特定几何结构的锚定盒子并集体积计算，并说明该构造的多项式规模算术电路将导出永久式的同类电路。作者还将构造与已有的计数结果和代数结果相联系，给出有理输入在位模型下的反向归约，并推导其与普通 ℓ1 量级之间的精确联系。材料未说明作者是否使用分解、下界或图表示等其它分析工具。",
+        "challenges": [
+          "在盒子数量与维度同时增长时刻画精确 HVC 的算术复杂性",
+          "构造从永久式到 HVC 的多项式开销算术归约",
+          "区分算术电路模型与经典位模型下的复杂性结论",
+          "下界结论依赖 VP_R ≠ VNP_R 这一条件，而相关预印本尚未正式发表",
+          "固定维度下的复杂性未被结果覆盖，而实际多目标应用常固定目标数"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "超体积指标用于多目标优化中的解集评价并指导进化算法选择",
+            "location": "abstract",
+            "quote": "The hypervolume indicator is used in multiobjective optimization to assess solution sets and guide selection in evolutionary algorithms."
+          },
+          {
+            "claim": "论文通过无条件算术归约把永久式计算化为精确 HVC，归约开销为多项式级",
+            "location": "abstract",
+            "quote": "We reduce the computation of the permanent to exact HVC by an unconditional arithmetic reduction with polynomial overhead."
+          },
+          {
+            "claim": "在 VP_R ≠ VNP_R 条件下不存在这样的多项式规模算术电路族",
+            "location": "abstract",
+            "quote": "If $\\mathrm{VP}_{\\mathbb{R}}\\ne\\mathrm{VNP}_{\\mathbb{R}}$, no such circuit family exists."
+          },
+          {
+            "claim": "同一障碍适用于 KMP，因为锚定实例也是 KMP 实例",
+            "location": "abstract",
+            "quote": "The same obstruction applies to KMP because every anchored instance is also a KMP instance."
+          },
+          {
+            "claim": "该结果不给出固定维度下的下界结论",
+            "location": "abstract",
+            "quote": "Our result gives no lower-bound conclusion for fixed dimension."
+          },
+          {
+            "claim": "算术电路结论不在经典位模型下为 0-1 矩阵永久式建立下界",
+            "location": "abstract",
+            "quote": "the arithmetic-circuit statement concerns the permanent as a formal polynomial over $\\mathbb{R}$, but establishes no lower bound for computing the permanent of $0$-$1$ matrices in the classical bit model."
+          }
+        ],
+        "experiments": [
+          "本文为复杂性理论研究，摘要未报告数值实验、基线、实例规模、运行时间或消融结果",
+          "材料未说明任何经验评估"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "论文的核心洞察是：可以把永久式这一被认为算术上难以计算的多项式，在多项式开销内归约为精确 HVC 的实例族。因此，若存在多项式规模的算术电路能精确求解这些 HVC 实例，就能得到永久式的多项式规模电路；在 VP_R ≠ VNP_R 的条件下，这样的电路族不存在。由于每个锚定盒子实例同时也是 KMP 实例，这一障碍同样适用于 KMP。该洞察的有效性来自归约保持了永久式的代数结构，而不是来自某个算法模块的工程技巧。",
+        "limitations": [
+          "维度增长对应多目标优化中目标数增长，但实际应用常固定目标数；论文对固定维度不给出下界结论",
+          "算术电路结论针对实数域上的形式多项式永久式，未在经典位模型下为 0-1 矩阵永久式建立下界，因此不解决 P 与 NP 问题",
+          "下界结论以 VP_R ≠ VNP_R 为前提，而所引用的 Claude AI（Anthropic）预印本结论仍处于预印本状态；归约与恒等关系本身无条件成立"
+        ],
+        "method": [
+          "将永久式计算通过无条件算术归约转化为精确 HVC 实例，归约开销为多项式级",
+          "论证若构造出的 HVC 实例存在多项式规模算术电路，则永久式也存在多项式规模算术电路",
+          "利用锚定实例是 KMP 实例的子类，把同一障碍推广到 KMP",
+          "给出有理输入在位模型下的反向归约",
+          "推导与普通 ℓ1 量级的精确恒等关系"
+        ],
+        "motivation": "超体积指标被用于评价多目标优化的解集质量，并指导进化算法中的选择，因此理解其精确计算的内在难度，有助于判断何时需要近似算法、何时可以期待精确算法，并为算法设计提供理论边界。",
+        "primary_topic": "超体积指标精确计算的算术复杂性下界",
+        "relation_to_research": "论文事实：该工作直接分析进化多目标优化中用于解集评价与选择的超体积指标的精确计算复杂性，属于智能优化算法理论基础。迁移设想（推测）：对生产调度中的多目标评价，若目标数固定且规模有限，该下界并不直接适用；若要迁移，需要针对固定维度或特定盒子结构设计近似或参数化算法，并明确计算模型与公平预算。论文不涉及神经网络、强化学习、智能体或调度求解。",
+        "relevance_score": 6,
+        "setting": "论文研究多目标优化中超体积指标计算（HVC）的精确计算复杂性：给定一组共享同一参考角的轴对齐盒子，求其并集体积；Klee 测度问题（KMP）则允许任意轴对齐盒子。论文同时让盒子数量与维度增长，考察是否存在多项式规模的算术电路能精确计算这一问题，并将结果与永久式的算术复杂性相联系。目标函数、调度约束、动态环境等信息材料未说明；这里的环境是复杂性理论意义上的问题族，不包含具体实例数据或在线决策过程。",
+        "tags": [
+          "超体积指标",
+          "多目标优化",
+          "计算复杂性",
+          "Klee测度问题",
+          "永久式",
+          "算术电路",
+          "进化算法选择"
+        ],
+        "title_zh": "超体积指标计算与 Klee 测度问题的算术复杂性：基于永久式归约的下界",
+        "uncertainty": "仅能依据标题与摘要判断，未获得全文，无法核实归约细节、定理陈述的精确条件及与已有结果的比较；通讯作者与单位信息缺失；相关性评分反映其属于多目标优化评价指标的理论基础，而非直接求解调度问题。",
+        "why_recommended": "对关注多目标进化算法与 AI4OR 的研究者，本文提供超体积指标精确计算的理论难度边界，有助于理解何时应选择近似超体积计算、何时可依赖精确算法，并提醒在实际多目标调度中目标数固定这一结构性差异。它也能帮助博士生区分算术电路下界与位模型复杂性，避免过度解读理论结论。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-04T06:40:35.315051+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2612.01636v1",
+        "status": "not_found"
+      },
+      "final_score": 0.5278243623293325,
+      "provenance": {
+        "analyzed_at": "2026-12-02T19:00:59.900298Z",
+        "input_hash": "f7b0a628e8ba0bdc922418b3e4106a484ffbde762b67e889bf17afe000c5f54a",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "The hypervolume indicator is used in multiobjective optimization to assess solution sets and guide selection in evolutionary algorithms. Hypervolume Indicator Computation (HVC) asks for the union volume of axis-aligned boxes sharing a reference corner. The Klee Measure Problem (KMP) allows arbitrary axis-aligned boxes. We study exact computation when both the number of boxes and the dimension grow. We reduce the computation of the permanent to exact HVC by an unconditional arithmetic reduction with polynomial overhead. Polynomial-size arithmetic circuits for the constructed HVC instances would yield polynomial-size circuits for the permanent. If $\\mathrm{VP}_{\\mathbb{R}}\\ne\\mathrm{VNP}_{\\mathbb{R}}$, no such circuit family exists. The same obstruction applies to KMP because every anchored instance is also a KMP instance. We relate the construction to earlier counting and algebraic results, give the reverse reduction for rational inputs in the bit model, and derive exact connections with ordinary $\\ell_1$ magnitude. The result announced by Claude AI (Anthropic) on $\\mathrm{VP}\\ne\\mathrm{VNP}$ remains in preprint status, and therefore our lower-bound conclusions remain conditional on its correctness. The reduction and exact identities are unconditional regardless of the status of that preprint. Two limitations are important. Firstly, growing dimension means a growing number of objectives in multiobjective optimization, but practical applications often fix that number. Our result gives no lower-bound conclusion for fixed dimension. Secondly, the arithmetic-circuit statement concerns the permanent as a formal polynomial over $\\mathbb{R}$, but establishes no lower bound for computing the permanent of $0$-$1$ matrices in the classical bit model. It therefore does not resolve the $\\mathrm P$ versus $\\mathrm{NP}$ problem.",
+          "authors": [
+            "Michael T.M. Emmerich"
+          ],
+          "canonical_id": "2612.01636",
+          "categories": [
+            "cs.CG",
+            "cs.CC",
+            "cs.NE",
+            "math.MG",
+            "math.OC"
+          ],
+          "comment": "25 pages, 2 figures. Earlier version on Zenodo: https://doi.org/10.5281/zenodo.24559534",
+          "pdf_url": "https://arxiv.org/pdf/2612.01636",
+          "published_at": "2026-12-01T12:02:40Z",
+          "source": "arxiv",
+          "title": "On the Arithmetic Complexity of Hypervolume Indicator Computation and Klee's Measure Problem: Lower Bounds via Reduction from the Permanent",
+          "updated_at": "2026-12-01T12:02:40Z",
+          "url": "https://arxiv.org/abs/2612.01636",
+          "version": 1
+        },
+        "rank": 30,
+        "score": {
+          "base_score": 0.46877156787151353,
+          "exploration": 0.9962294317608186,
+          "matched_terms": [
+            "multiobjective optimization"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.5429433279548707,
+          "topic": 0.29687738959361
+        }
+      },
+      "tier": "explore"
+    }
+  ],
+  "schema_version": 1,
+  "stats": {
+    "cache_hits": 16,
+    "deduplicated": 2018,
+    "failed": 3,
+    "fetched": 2018,
+    "figure_available": 6,
+    "figure_cache_hits": 2,
+    "figure_failed": 0,
+    "figure_panel_failed": 0,
+    "figure_requests": 24,
+    "full_text_reads": 9,
+    "input_tokens": 95704,
+    "model_calls": 26,
+    "output_tokens": 60073,
+    "preselected": 42,
+    "published": 17,
+    "source_lookback_days": 3
+  }
+}
