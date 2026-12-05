@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>有限公开数据下的鲁棒公交线路规划：内罗毕马塔图案例研究</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --ink:#16211b; --muted:#5d6a62; --paper:#f3efe6; --card:#fffdfa;
+      --green:#1f5c42; --green-soft:#e8f0e9; --line:#d8d2c5; --accent:#b44d2f;
+      --shadow:0 16px 42px rgba(34,42,36,.07);
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.7 system-ui,-apple-system,"Noto Sans SC",sans-serif; }
+    button,input,select { font:inherit; }
+    button { color:inherit; }
+    a { color:var(--green); }
+    [hidden] { display:none !important; }
+    main { width:min(1440px,94vw); margin:0 auto; padding:34px 0 96px; }
+
+    .page-header { border-bottom:1px solid var(--line); padding-bottom:30px; }
+    .masthead { display:flex; justify-content:space-between; gap:20px; align-items:center; color:var(--muted); font-size:.83rem; letter-spacing:.03em; }
+    .masthead nav { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px 16px; }
+    .masthead nav a { color:var(--muted); text-decoration:none; }
+    .masthead nav a:hover { color:var(--green); text-decoration:underline; }
+    h1 { max-width:1100px; margin:42px 0 20px; font:700 clamp(2.35rem,6vw,5.3rem)/1.04 Georgia,"Noto Serif SC",serif; overflow-wrap:anywhere; }
+    .lede { max-width:920px; color:var(--muted); font-size:1.08rem; }
+    .stats { display:grid; grid-template-columns:repeat(5,minmax(120px,1fr)); gap:12px; margin-top:30px; }
+    .stat { padding:14px 16px; border:1px solid var(--line); background:rgba(255,255,255,.45); }
+    .stat strong { display:block; color:var(--green); font-size:1.6rem; line-height:1.2; }
+
+    .gallery-intro { display:flex; justify-content:space-between; gap:30px; align-items:end; margin:50px 0 20px; }
+    .eyebrow { margin:0 0 5px; color:var(--accent); font-size:.78rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    .gallery-intro h2 { margin:0; font:700 clamp(1.8rem,3vw,2.8rem)/1.15 Georgia,"Noto Serif SC",serif; }
+    .gallery-intro > p { max-width:620px; margin:0; color:var(--muted); }
+
+    .portal-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:14px; }
+    .portal-card { min-height:178px; display:flex; flex-direction:column; padding:20px; color:var(--ink); border:1px solid var(--line); background:var(--card); text-decoration:none; box-shadow:var(--shadow); transition:.18s ease; }
+    .portal-card:hover { transform:translateY(-3px); border-color:var(--green); }
+    .portal-card strong { font:700 1.28rem/1.35 Georgia,"Noto Serif SC",serif; }
+    .portal-card p { margin:10px 0 18px; color:var(--muted); font-size:.9rem; }
+    .portal-card span { margin-top:auto; color:var(--green); font-weight:800; font-size:.84rem; }
+    .portal-section { margin-top:58px; padding-top:34px; border-top:1px solid var(--line); }
+    .portal-section h2 { margin:0 0 8px; font:700 2rem/1.2 Georgia,"Noto Serif SC",serif; }
+    .portal-section > p { margin:0 0 20px; color:var(--muted); }
+    .portal-subtitle { margin:28px 0 12px; font-size:1rem; }
+
+    .topic-shelves { display:grid; grid-template-columns:repeat(auto-fit,minmax(185px,1fr)); gap:10px; margin-bottom:18px; }
+    .topic-filter { min-height:96px; padding:14px 16px; text-align:left; border:1px solid var(--line); background:rgba(255,253,250,.7); cursor:pointer; transition:.18s ease; }
+    .topic-filter:hover { transform:translateY(-2px); border-color:var(--green); }
+    .topic-filter[aria-pressed="true"] { color:#fff; border-color:var(--green); background:var(--green); box-shadow:0 8px 18px rgba(31,92,66,.18); }
+    .topic-filter strong { display:block; line-height:1.35; }
+    .topic-filter span { display:block; margin-top:6px; color:var(--muted); font-size:.82rem; }
+    .topic-filter[aria-pressed="true"] span { color:rgba(255,255,255,.78); }
+
+    .explorer-controls { position:sticky; top:0; z-index:20; display:grid; grid-template-columns:minmax(220px,2fr) repeat(4,minmax(125px,1fr)) auto; gap:10px; padding:14px; border:1px solid var(--line); background:rgba(243,239,230,.95); box-shadow:0 10px 25px rgba(34,42,36,.06); backdrop-filter:blur(12px); }
+    .control { display:grid; gap:4px; color:var(--muted); font-size:.76rem; font-weight:700; }
+    .control input,.control select { width:100%; min-height:42px; padding:8px 10px; color:var(--ink); border:1px solid var(--line); border-radius:0; background:var(--card); }
+    .explorer-actions { display:flex; gap:6px; align-items:end; }
+    .explorer-actions button { min-height:42px; padding:8px 12px; border:1px solid var(--line); background:var(--card); cursor:pointer; white-space:nowrap; }
+    .explorer-actions button:hover { border-color:var(--green); color:var(--green); }
+    .explorer-status { display:flex; justify-content:space-between; gap:20px; align-items:center; margin:18px 0 10px; color:var(--muted); }
+    .explorer-status strong { color:var(--green); font-size:1.2rem; }
+    .active-tag { color:var(--green); font-weight:800; }
+    .noscript-notice,.empty-state { padding:20px; border:1px solid var(--line); background:var(--card); }
+
+    .tier-section { margin-top:36px; }
+    .tier-heading { display:flex; justify-content:space-between; align-items:end; gap:20px; margin-bottom:14px; border-bottom:1px solid var(--line); }
+    .tier-heading h2 { margin:0 0 8px; font-size:1.45rem; }
+    .tier-heading p { margin:0 0 8px; color:var(--muted); }
+    .paper-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); gap:18px; align-items:start; }
+
+    .paper-card { min-width:0; overflow:hidden; border:1px solid var(--line); background:var(--card); box-shadow:var(--shadow); }
+    .paper-card__cover { position:relative; height:230px; display:grid; place-items:center; overflow:hidden; border-bottom:1px solid var(--line); background:#f7f7f2; }
+    .paper-card__cover > img { width:100%; height:100%; display:block; object-fit:contain; background:#fff; }
+    .paper-card__cover-caption { position:absolute; left:0; right:0; bottom:0; max-height:58px; overflow:hidden; margin:0; padding:9px 12px; color:#fff; background:linear-gradient(transparent,rgba(12,20,16,.88)); font-size:.76rem; line-height:1.35; }
+    .paper-card__placeholder { width:100%; height:100%; display:flex; flex-direction:column; justify-content:space-between; padding:22px; color:var(--green); background:linear-gradient(145deg,#edf3ed,#faf7ef 62%,#e8eee8); }
+    .paper-card__placeholder span { font-weight:800; }
+    .paper-card__placeholder strong { font:700 1.45rem/1.2 Georgia,serif; overflow-wrap:anywhere; }
+    .paper-card__placeholder small { color:var(--muted); }
+    .paper-card__body { display:flex; flex-direction:column; min-height:520px; padding:22px; }
+    .paper-card--compact .paper-card__body { min-height:285px; }
+    .paper-card__rubric { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:12px; color:var(--muted); font-size:.74rem; }
+    .paper-card__rubric span { padding:2px 7px; border:1px solid var(--line); }
+    .paper-card__rubric .topic-badge { color:var(--green); border-color:var(--green); font-weight:800; }
+    .paper-card h3 { margin:0 0 8px; font-size:1.3rem; line-height:1.38; }
+    .paper-card h3 a { color:var(--ink); text-decoration:none; }
+    .paper-card h3 a:hover { color:var(--green); text-decoration:underline; }
+    .original-title { display:-webkit-box; overflow:hidden; margin:0 0 8px; color:var(--muted); font:italic .88rem/1.45 Georgia,serif; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+    .authors { overflow:hidden; margin:0 0 18px; color:var(--muted); font-size:.82rem; text-overflow:ellipsis; white-space:nowrap; }
+    .paper-card__takeaway { padding:14px; border-left:3px solid var(--green); background:var(--green-soft); }
+    .paper-card__takeaway p { margin:0; }
+    .paper-card__takeaway p:last-child { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:4; }
+    .field-label { margin-bottom:4px !important; color:var(--green); font-size:.75rem; font-weight:800; letter-spacing:.08em; }
+    .paper-card__recommendation { display:-webkit-box; overflow:hidden; margin:14px 0; color:var(--muted); font-size:.9rem; -webkit-box-orient:vertical; -webkit-line-clamp:3; }
+    .paper-card__recommendation strong { color:var(--ink); }
+    .paper-tags { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 16px; padding:0; list-style:none; }
+    .paper-tags a { display:block; padding:3px 8px; color:var(--green); background:#edf3ed; font-size:.75rem; text-decoration:none; }
+    .paper-tags a:hover { text-decoration:underline; }
+
+    .paper-details { margin-top:auto; border-top:1px solid var(--line); }
+    .paper-details summary { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:14px 0 0; color:var(--green); font-weight:800; cursor:pointer; list-style:none; }
+    .paper-details summary::-webkit-details-marker { display:none; }
+    .summary-close { display:none; }
+    .paper-details[open] .summary-open { display:none; }
+    .paper-details[open] .summary-close { display:inline; }
+    .paper-details[open] .summary-arrow { transform:rotate(180deg); }
+    .summary-arrow { transition:transform .2s ease; }
+    .paper-details__meta { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 18px; margin:22px 0; padding:16px; background:#f6f3ec; font-size:.9rem; }
+    .paper-details__meta p { margin:0; }
+    .paper-links { display:flex; flex-wrap:wrap; gap:14px; }
+    .research-note { display:grid; grid-template-columns:minmax(150px,210px) minmax(0,1fr); gap:10px 20px; margin:22px 0 0; }
+    .research-note dt { color:var(--muted); font-weight:800; }
+    .research-note dd { min-width:0; margin:0; }
+    .research-note ul { margin:0; padding-left:1.25rem; }
+    blockquote { margin:10px 0; padding:10px 14px; border-left:3px solid var(--green); background:#f2f5ef; }
+    .paper-figures { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:14px; margin:22px 0 8px; }
+    .paper-figure { margin:0; border:1px solid var(--line); background:#f7f7f2; }
+    .paper-figure__media { min-height:180px; display:grid; place-items:center; background:#fff; overflow:hidden; }
+    .paper-figure img { display:block; width:100%; max-height:480px; object-fit:contain; }
+    .paper-figure figcaption { padding:11px 13px; color:var(--muted); font-size:.84rem; line-height:1.5; }
+    .figure-source { display:block; margin-top:5px; font-size:.8rem; }
+    .figure-error { padding:26px; color:var(--muted); text-align:center; }
+    .copyright,.analysis-scope { color:var(--muted); font-size:.78rem; }
+    .analysis-scope { margin-top:22px; padding-top:12px; border-top:1px solid var(--line); }
+    .detail-layout { margin-top:42px; }
+    .detail-layout .paper-card { width:min(1120px,100%); margin:0 auto; }
+    .detail-layout .paper-card__cover { height:min(520px,55vw); }
+    .detail-layout .paper-card__body { min-height:0; padding:clamp(24px,4vw,44px); }
+
+    .paper-card:has(.paper-details[open]) { grid-column:1/-1; }
+    .paper-card:has(.paper-details[open]) .paper-card__cover { display:none; }
+    .paper-card:has(.paper-details[open]) .paper-card__body { width:min(1120px,100%); min-height:0; margin:0 auto; padding:clamp(24px,4vw,44px); }
+    .paper-card:has(.paper-details[open]) .paper-card__takeaway p:last-child,
+    .paper-card:has(.paper-details[open]) .paper-card__recommendation { display:block; overflow:visible; }
+
+    @media (max-width:1100px) {
+      .stats { grid-template-columns:repeat(3,1fr); }
+      .explorer-controls { grid-template-columns:repeat(3,1fr); }
+      .control--query { grid-column:span 2; }
+    }
+    @media (max-width:760px) {
+      main { width:min(94vw,680px); padding-top:24px; }
+      .masthead,.gallery-intro,.explorer-status { align-items:flex-start; flex-direction:column; }
+      .masthead nav { justify-content:flex-start; }
+      h1 { margin-top:28px; font-size:clamp(1.85rem,9vw,2.5rem); }
+      .stats { grid-template-columns:repeat(2,1fr); }
+      .topic-shelves { display:flex; overflow-x:auto; padding-bottom:6px; scroll-snap-type:x proximity; }
+      .topic-filter { min-width:190px; scroll-snap-align:start; }
+      .explorer-controls { position:static; grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .control--query,.explorer-actions { grid-column:1/-1; }
+      .explorer-actions { flex-wrap:wrap; }
+      .paper-details__meta,.research-note { grid-template-columns:1fr; }
+      .research-note dt { margin-top:10px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="page-header">
+    <div class="masthead">
+      <span>PAPERDAILY · 智能优化与生产调度 · 2026-12-05 13:00</span>
+      <nav aria-label="站点导航">
+        <a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/">今日</a><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/daily/">每日日报</a>
+        <a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/library/">长期论文库</a><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/topics/">主题</a>
+        <a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/tags/">标签</a><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/archive/">发表归档</a>
+        <a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/search/">搜索</a><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/feed.xml">订阅</a>
+      </nav>
+    </div>
+    <h1>有限公开数据下的鲁棒公交线路规划：内罗毕马塔图案例研究</h1>
+<p class="lede">本次检索最近 3 天的论文版本，首次发表日期见各篇详情。</p><p class="lede">Robust Transit Line Planning with Limited Public Data: A Nairobi Matatu Case Study</p>  </header>
+
+  <section class="detail-layout" aria-label="论文完整解读"><article
+  class="paper-card"
+  data-paper-card
+  data-paper-id="arxiv:2611.37662:v2"
+  data-topic="mathematical-programming"
+>
+<div class="paper-card__cover">
+      <img
+        src="https://JiaqiTan111.github.io/Daily_Opt_Paper/figures/arxiv/2611.37662/v2/fig1-panel1.png"
+        alt="Figure 1：Nairobi matatu network: documented GTFS route alignments (grey), consolidated physical stages (blue), and strategic hubs (orange). Source: Digital Matatus 2019 GTFS."
+        loading="lazy"
+        decoding="async"
+        referrerpolicy="no-referrer"
+        data-paper-figure
+        data-original-url="https://arxiv.org/html/2611.37662v2/figure1_nairobi.png"
+      >
+      <div class="figure-error" hidden data-figure-error>论文图暂时无法加载，可从原文查看。</div>
+      <p class="paper-card__cover-caption"><strong>Figure 1</strong> Nairobi matatu network: documented GTFS route alignments (grey), consolidated physical stages (blue), and strategic hubs (orange). Source: Digital Matatus 2019 GTFS.</p>
+  </div>
+  <div class="paper-card__body">
+    <div class="paper-card__rubric">
+      <span class="topic-badge">数学规划与混合求解</span>
+      <span>正文节选</span>
+      <span>相关性 6/10</span>
+      <span>v2</span>
+    </div>
+
+    <h3><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/papers/arxiv/2611.37662/">有限公开数据下的鲁棒公交线路规划：内罗毕马塔图案例研究</a></h3>
+    <p class="original-title" lang="en">Robust Transit Line Planning with Limited Public Data: A Nairobi Matatu Case Study</p>
+    <p class="authors">Mourchid Adegbindin · Brenda Dietrich · Jamol Pender</p>
+
+<div class="paper-card__takeaway">
+      <p class="field-label">核心洞察</p>
+      <p>作者的核心洞察是：在线路规划中，名义车队总量并非可靠性的充分保障；真正决定扰动下服务可靠性的，是在预算不确定性下对车队与服务档位的联合分配方式。由于鲁棒对等模型把每个方向的循环时间替换为含预算偏差的最坏情形循环时间，并据此确定所需车辆数，因此相同的总车队规模会被重新分配到更脆弱、更关键的线路上，从而在几乎不损失名义需求覆盖（仅下降0.73个百分点）的情况下显著降低晚发车间隔出现率与分段容量超载。换言之，鲁棒性收益来自对循环时间不确定性的显式保护如何改变线路选择与车辆配置结构，而不是单纯增加车队。</p>
+    </div>
+    <p class="paper-card__recommendation"><strong>为什么值得看：</strong>对关注约束可行性、鲁棒性或不确定性下资源分配的优化研究者而言，该文提供了一个结构清晰的案例：混合整数模型如何在预算不确定性下重构循环时间约束，以及为何相同的总资源预算会因鲁棒配置而产生显著不同的可靠性。其“名义覆盖与扰动可靠性权衡”的评估设计、对合成数据与近似假设的明确交代，以及对最优性间隙导致非单调性的讨论，都有助于反思学习辅助搜索或智能优化研究中的公平计算预算与可复现性评估。相关性属于相邻方向（6分）：它不是生产调度或神经网络/强化学习方法，但鲁棒优化建模与不确定性评估路径具有可迁移性。</p>
+    <ul class="paper-tags" aria-label="研究标签">
+      <li><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/tags/dynamic-robust/" data-tag-filter="dynamic-robust">动态与鲁棒</a></li>
+      <li><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/tags/mathematical-programming/" data-tag-filter="mathematical-programming">数学规划</a></li>
+    </ul>
+
+<details class="paper-details" open>
+      <summary>
+        <span class="summary-open">展开完整解读</span>
+        <span class="summary-close">收起完整解读</span>
+        <span aria-hidden="true" class="summary-arrow">↓</span>
+      </summary>
+
+      <div class="paper-details__meta">
+        <p><strong>模型细分主题：</strong>预算不确定性下含容量约束的公交线路规划混合整数鲁棒优化</p>
+        <p><strong>模型原始标签：</strong>鲁棒优化、混合整数规划、交通线路规划、预算不确定性、GTFS、非正式交通、合成需求</p>
+        <p><strong>第一单位：</strong>康奈尔大学运筹学与信息工程系</p>
+        <p><strong>通讯作者：</strong>Mourchid Adegbindin</p>
+        <p><strong>首次上传：</strong>2026-11</p>
+        <p class="paper-links">
+          <a href="https://arxiv.org/abs/2611.37662">arXiv 摘要 ↗</a>
+<a href="https://arxiv.org/pdf/2611.37662">PDF ↗</a><a href="https://arxiv.org/html/2611.37662v2">官方 HTML ↗</a>        </p>
+      </div>
+
+      <div class="paper-figures">
+        <figure class="paper-figure">
+          <div class="paper-figure__media">
+            <img
+              src="https://JiaqiTan111.github.io/Daily_Opt_Paper/figures/arxiv/2611.37662/v2/fig1-panel1.png"
+              alt="Figure 1：Nairobi matatu network: documented GTFS route alignments (grey), consolidated physical stages (blue), and strategic hubs (orange). Source: Digital Matatus 2019 GTFS."
+              loading="lazy"
+              decoding="async"
+              referrerpolicy="no-referrer"
+              data-paper-figure
+              data-original-url="https://arxiv.org/html/2611.37662v2/figure1_nairobi.png"
+            >
+            <div class="figure-error" hidden data-figure-error>该论文图暂时无法加载，可从原文查看。</div>
+          </div>
+          <figcaption>
+            <strong>Figure 1.</strong> Nairobi matatu network: documented GTFS route alignments (grey), consolidated physical stages (blue), and strategic hubs (orange). Source: Digital Matatus 2019 GTFS.
+            <a class="figure-source" href="https://arxiv.org/html/2611.37662v2#S2.F1">来源：论文官方 arXiv HTML ↗</a>
+          </figcaption>
+        </figure>
+      </div>
+      <p class="copyright">图片来自论文官方 arXiv 页面，仅用于论文导航与学术阅读；版权归论文作者或相关权利人所有。</p>
+
+      <dl class="research-note">
+        <dt>研究设定</dt><dd>该研究面向非正式（半正式）公共交通网络中的线路规划问题：以肯尼亚内罗毕马塔图网络为对象，基于2019年Digitial Matatus GTFS记录、WorldPop人口数据和OpenStreetMap路网，重建有向且保留原路由的物理站点图；决策是在已记录的272条定向线路模式中，选取哪些方向性线路、为各线路确定服务等级（发车间隔档位），并分配车队规模；目标是在车队总量预算（1000辆车）约束、乘客分配约束与分段容量约束下，最大化由WorldPop合成的OD需求覆盖率。关键不确定性是各站间行驶时间：在Bertsimas–Sim预算不确定性集合中，每个方向的扰动预算为 Γ_l=γn_l，γ=0.25，且偏离幅度为名义行驶时间的25%；静态名义模型与鲁棒对等模型在同一批500个出行时间扰动场景下被比较，但材料未说明需求是否随时间动态更新。</dd>
+        <dt>研究动机</dt><dd>全球南方的非正式与半正式公交网络承担着重要的城市出行功能，但去中心化运营导致服务频率依赖乘客积累、线路缺乏可靠公开时刻表，传统规划所需的乘客计数与行驶时间记录常常缺失。已有公交网络设计与线路规划优化文献（如Ceder–Wilson、Borndörfer等的列生成、Bertsimas等的大规模数据驱动重设计）以及预算不确定性鲁棒优化框架，均建立在较完整数据与正式运营假设之上。作者希望回答：在仅有有限公开数据、且存在行驶时间不确定性与运营约束的情况下，数据驱动的鲁棒优化能否改善非正式网络的线路规划。</dd>
+        <dt>核心洞察</dt><dd>作者的核心洞察是：在线路规划中，名义车队总量并非可靠性的充分保障；真正决定扰动下服务可靠性的，是在预算不确定性下对车队与服务档位的联合分配方式。由于鲁棒对等模型把每个方向的循环时间替换为含预算偏差的最坏情形循环时间，并据此确定所需车辆数，因此相同的总车队规模会被重新分配到更脆弱、更关键的线路上，从而在几乎不损失名义需求覆盖（仅下降0.73个百分点）的情况下显著降低晚发车间隔出现率与分段容量超载。换言之，鲁棒性收益来自对循环时间不确定性的显式保护如何改变线路选择与车辆配置结构，而不是单纯增加车队。</dd>
+        <dt>技术挑战</dt><dd><ul><li>非正式交通网络仅有不完整的公开数据：需求需要用人口栅格合成，行驶时间只能假设链路速度，缺少实测乘客计数与车辆班次记录。</li><li>在保留现有定向路由结构（136条线路、272个定向出行模式、4283条有向弧）的前提下做线路选择、服务档位与车队分配的联合混合整数优化，规模与组合复杂度较高。</li><li>行驶时间不确定性需要在可处理的预算不确定性集合内表达，并嵌入循环时间与容量约束；鲁棒对等模型还会扩大问题规模并带来最优性间隙。</li><li>需要在同一车队预算下公平比较参照方案、确定性方案与鲁棒方案，并用共享的500个扰动场景评估可靠性，同时区分名义覆盖与扰动下可靠性两类指标。</li><li>合成需求、基于邻近的步行接驳和对称往返循环时间近似都会影响结论的外部有效性。</li></ul></dd>
+        <dt>问题分析</dt><dd>作者首先从GTFS记录重建有向物理站点图：采用完全连接聚类，以75米为簇内最大直径，将4284个GTFS站点合并为3193个物理站点，保留全部136条线路与272个定向出行模式的有序站点序列，并明确不从地理邻近推断反向服务弧；随后选取75个战略枢纽作为空间参照。需求侧用WorldPop人口数据与OpenStreetMap活动信息合成OD矩阵，并将乘客分配到已记录的方向性线路上。建模侧构建含容量约束的混合整数模型，同时选择方向性线路、服务档位与车队配置，并纳入乘客分配、分段容量与车队约束。不确定性侧对每个有向站间弧采用预算不确定性集合 t_e = t̄_e + t̂_e ξ_e，0≤ξ_e≤1，Σ_{e∈E_l} ξ_e≤Γ_l，其中 t̂_e=0.25 t̄_e，并按Bertsimas–Sim的最坏情形偏差公式 Δ_l(Γ_l) 构造鲁棒循环时间 C_l(Γ)=C̄_l+Δ_l(Γ_l)，对每条乘客行程的车内弧也施加同一预算规则；确定性模型取 γ=0。评估侧在同一合成需求与1000辆车预算下比较三类设计：保留全部272条定向线路、统一30分钟服务档位的构造参照方案，确定性设计，以及 γ=0.25 的鲁棒设计，并在500个共享行驶时间扰动场景下统计晚发车间隔出现率与分段容量超载。</dd>
+        <dt>方法</dt><dd><ul><li>网络重建：从2019年Digital Matatus GTFS提取路线标识、班次记录与有序站点序列，在EPSG:32737投影坐标下用完全连接聚类（簇内最大直径75米）把4284个站点合并为3193个物理站点，形成含4283条有向弧、保留136条线路与272个定向模式的图 G=(V,A)。</li><li>需求合成：用WorldPop人口数据与OpenStreetMap活动信息估计合成OD矩阵，并将乘客分配到已记录的方向性线路及其有序站点序列上，用于计算分段负荷与覆盖。</li><li>优化模型：建立含容量约束的混合整数模型，决策包括方向性线路选择、服务档位与车队分配 b_l，约束包括乘客分配、分段容量与车队总量预算（实验中为1000辆车）。</li><li>服务与循环时间代理：有效发车间隔在场景 s 下取 h_l(s)=max{h_k, C_l(s)/b_l}；名义循环时间等于两倍去程运行时间加10分钟终点站余量，并将该对称往返代理用于无实测车辆班次时的车队需求计算。</li><li>鲁棒对等：对每个有向站间弧引入预算不确定性 t_e=t̄_e+t̂_e ξ_e，t̂_e=0.25t̄_e，Σξ_e≤Γ_l=γn_l（γ=0.25）；按Bertsimas–Sim公式计算最坏情形循环时间增量 Δ_l(Γ_l)，得到 C_l(Γ)=C̄_l+Δ_l(Γ_l)；同一预算偏差规则也分别施加到每条乘客行程的车内弧；确定性模型令 γ=0。</li><li>对比评估：在相同合成需求与1000辆车预算下，比较全线路30分钟档位的参照方案、确定性设计与鲁棒设计，并在500个共享行驶时间扰动场景下统计晚发车间隔出现率与分段容量超载。</li></ul></dd>
+        <dt>实验</dt><dd><ul><li>实验规模与预算：车队上限为1000辆车；参照方案保留全部272条定向线路并统一采用30分钟服务档位；比较参照方案、确定性设计与 γ=0.25 的鲁棒设计。</li><li>名义需求覆盖：确定性优化覆盖合成需求的39.72%（摘要中为39.7%），鲁棒优化覆盖38.99%（摘要中为39.0%），构造的现有线路参照方案覆盖28.59%（摘要中为28.6%）；鲁棒设计相对确定性设计仅低0.73个百分点。</li><li>扰动下可靠性：在500个共享行驶时间扰动场景中，鲁棒设计相对确定性方案将平均晚发车间隔出现率从52.30%降至6.02%（摘要表述为从52.3%降至6.0%），并将分段容量总超载降低98.1%；正文结论还提到晚发车间隔出现率相对降低88.5%。</li><li>其他不确定性预算结果：节选提到在另一些设定下，测试场景中未观察到发车间隔违规或明显分段超载，但名义覆盖降至37.55%与37.66%；覆盖率的轻微非单调性来自混合整数解仍保留非零最优性间隙。</li><li>公平性：鲁棒设计未增加额外车队资源，在共同车队预算下实现上述可靠性提升。</li><li>缺失信息：材料未说明求解器、求解时间、最优性间隙具体数值、训练或计算开销、更多消融实验与跨城市泛化结果。</li></ul></dd>
+        <dt>局限</dt><dd><ul><li>分析依赖合成的OD需求、假设的链路速度、基于邻近的步行接驳以及对称车辆循环时间近似。</li><li>扰动场景是受控的行驶时间冲击，而非观测到的真实交通状况。</li><li>实验仅允许在现有定向模式中选择线路并重新分配车队，不引入新的走廊；未来可纳入实地校准的需求与循环时间、相关走廊扰动以及额外候选线路。</li></ul></dd>
+        <dt>与你的研究关系</dt><dd>论文事实：该工作把预算不确定性鲁棒优化与含容量约束的混合整数线路规划结合，在有限公开数据下联合决策线路选择、服务档位与车队分配，并在共享扰动场景中比较确定性与鲁棒设计。它与智能优化和生产调度的关联在于：其“名义解在扰动下可靠性骤降、鲁棒对等通过最坏情形资源需求改变配置结构”的机制，与调度中面向不确定加工时间或运输时间的鲁棒调度、资源再分配问题同构；其合成需求、缺失数据和公平车队预算下的评估方式，也对数据受限的运筹优化研究有参考价值。迁移设想（推测）：若要把该框架迁移到柔性作业车间或生产运输协同调度，需要把这里的线路—服务档位—车队三层决策替换为工序—机器—运输资源决策，把预算不确定性集合改为加工时间或运输时间的不确定集，并重新验证容量约束与可行性；材料未提供任何面向生产调度的实验，因此不能把该结论直接视为调度场景的验证。</dd>
+        <dt>证据与不确定性</dt>
+        <dd>
+          <p>本次判断仅基于摘要与全文节选：节选省略了混合整数模型的目标函数与部分约束的完整形式、求解器与计算时间、最优性间隙数值，以及更多敏感性分析；因此无法核实模型细节、收敛性与更广泛的泛化表现。相关性评为6分而非更高，是因为论文核心是交通线路规划与鲁棒混合整数优化，未涉及神经网络、强化学习、多智能体或生产调度实验；其可迁移性属于方法层面的推测。</p>
+          <blockquote><strong>论文研究有限公开数据下非正式交通网络的鲁棒线路规划，并以内罗毕马塔图为例。：</strong>This paper develops a data-driven robust line-planning framework for Nairobi’s matatu network using public GTFS, WorldPop, and OpenStreetMap data.</blockquote>
+          <blockquote><strong>模型是含容量约束的混合整数模型，在预算行驶时间不确定性下选择方向性线路、服务档位与车队分配。：</strong>A capacitated mixed-integer model selects directional lines, service tiers, and fleet allocations under budgeted travel-time uncertainty.</blockquote>
+          <blockquote><strong>在同一车队预算下，确定性优化覆盖39.7%的合成需求，鲁棒优化覆盖39.0%，构造参照方案覆盖28.6%。：</strong>Under a common fleet budget, deterministic optimization serves 39.7% of synthetic demand, compared with 39.0% for robust optimization and 28.6% for the constructed reference.</blockquote>
+          <blockquote><strong>在500个扰动场景中，鲁棒优化把晚发车间隔出现率从52.3%降至6.0%，并把分段总超载降低98.1%。：</strong>Across 500 disruption scenarios, robust optimization reduces late-headway incidence from 52.3% to 6.0% and aggregate segment overload by 98.1%.</blockquote>
+          <blockquote><strong>网络重建保留136条线路与272个定向出行模式，4284个GTFS站点被聚类为3193个物理站点。：</strong>This reduces 4,284 GTFS stops to 3,193 physical stages.</blockquote>
+          <blockquote><strong>鲁棒设计采用 γ=0.25 的不确定性预算，偏离幅度为名义行驶时间的25%。：</strong>with
+γ
+=
+0.25
+\gamma=0.25
+for the robust design.</blockquote>
+          <blockquote><strong>作者明确承认分析依赖合成OD需求、假设链路速度、基于邻近的步行接驳以及对称循环时间近似。：</strong>The analysis relies on synthetic OD demand, assumed link speeds, proximity-based pedestrian connections, and a symmetric vehicle-cycle approximation.</blockquote>
+        </dd>
+      </dl>
+      <p class="analysis-scope">本条由 deepseek-v4-flash 分析；读取了全文节选。证据范围不足的内容不应视为全文结论。</p>
+    </details>  </div>
+</article></section>
+</main>
+<script>
+(() => {
+  const explorer = document.querySelector('[data-explorer]');
+  if (!explorer) return;
+  const source = explorer.querySelector('[data-paper-json]');
+  let records = [];
+  try { records = JSON.parse(source?.textContent || '[]'); } catch { return; }
+  const byId = new Map(records.map((record) => [record.id, record]));
+  const validTopics = new Set(records.map((record) => record.topic));
+  const validTags = new Set(records.flatMap((record) => record.tags || []));
+  const validTiers = new Set(['deep_read', 'browse', 'explore']);
+  const validScopes = new Set(['full_text', 'abstract']);
+  const validFigures = new Set(['yes', 'no']);
+  const validScores = new Set([0, 8, 9]);
+  const form = explorer.querySelector('[data-filter-form]');
+  const queryInput = explorer.querySelector('[data-filter-query]');
+  const tierInput = explorer.querySelector('[data-filter-tier]');
+  const scopeInput = explorer.querySelector('[data-filter-scope]');
+  const scoreInput = explorer.querySelector('[data-filter-score]');
+  const figureInput = explorer.querySelector('[data-filter-figure]');
+  const topicButtons = [...explorer.querySelectorAll('[data-topic-choice]')];
+  const normalize = (value) => value.normalize('NFKC').toLocaleLowerCase('zh-CN').replace(/\s+/gu, ' ').trim();
+  let state = { query:'', topic:'', tag:'', tier:'', scope:'', score:0, figure:'' };
+
+  const canonicalState = (candidate) => ({
+    query: candidate.query.trim().length <= 200 ? candidate.query.trim() : '',
+    topic: validTopics.has(candidate.topic) ? candidate.topic : '',
+    tag: validTags.has(candidate.tag) ? candidate.tag : '',
+    tier: validTiers.has(candidate.tier) ? candidate.tier : '',
+    scope: validScopes.has(candidate.scope) ? candidate.scope : '',
+    score: validScores.has(Number(candidate.score)) ? Number(candidate.score) : 0,
+    figure: validFigures.has(candidate.figure) ? candidate.figure : '',
+  });
+  const readUrl = () => {
+    const params = new URLSearchParams(location.search);
+    return canonicalState({ query:params.get('q') || '', topic:params.get('topic') || '', tag:params.get('tag') || '', tier:params.get('tier') || '', scope:params.get('scope') || '', score:params.get('score') || 0, figure:params.get('figure') || '' });
+  };
+  const writeUrl = () => {
+    const params = new URLSearchParams();
+    if (state.query) params.set('q', state.query);
+    if (state.topic) params.set('topic', state.topic);
+    if (state.tag) params.set('tag', state.tag);
+    if (state.tier) params.set('tier', state.tier);
+    if (state.scope) params.set('scope', state.scope);
+    if (state.score) params.set('score', String(state.score));
+    if (state.figure) params.set('figure', state.figure);
+    const query = params.toString();
+    history.replaceState(null, '', `${location.pathname}${query ? `?${query}` : ''}${location.hash}`);
+  };
+  const syncControls = () => {
+    queryInput.value = state.query; tierInput.value = state.tier; scopeInput.value = state.scope;
+    scoreInput.value = String(state.score); figureInput.value = state.figure;
+    topicButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.topicChoice === state.topic)));
+    const activeTag = explorer.querySelector('[data-active-tag]');
+    if (activeTag) {
+      const label = explorer.querySelector(`[data-tag-filter="${CSS.escape(state.tag)}"]`)?.textContent?.trim();
+      activeTag.textContent = state.tag ? `· 标签：${label || state.tag}` : '';
+    }
+  };
+  const render = () => {
+    state = canonicalState(state);
+    const query = normalize(state.query);
+    let visibleCount = 0;
+    explorer.querySelectorAll('[data-paper-card]').forEach((card) => {
+      const record = byId.get(card.dataset.paperId);
+      const visible = Boolean(record) && (!query || normalize(record.searchText).includes(query)) && (!state.topic || record.topic === state.topic) && (!state.tag || record.tags.includes(state.tag)) && (!state.tier || record.tier === state.tier) && (!state.scope || record.scope === state.scope) && record.score >= state.score && (!state.figure || (record.hasFigure ? 'yes' : 'no') === state.figure);
+      card.hidden = !visible;
+      if (visible) visibleCount += 1;
+    });
+    explorer.querySelectorAll('[data-tier-section]').forEach((section) => {
+      const count = [...section.querySelectorAll('[data-paper-card]')].filter((card) => !card.hidden).length;
+      section.hidden = count === 0;
+      const counter = section.querySelector('[data-tier-count]');
+      if (counter) counter.textContent = String(count);
+    });
+    explorer.querySelector('[data-result-count]').textContent = String(visibleCount);
+    explorer.querySelector('[data-no-results]').hidden = visibleCount !== 0;
+    syncControls(); writeUrl();
+  };
+
+  state = readUrl(); syncControls(); render();
+  form?.addEventListener('input', () => { state = { ...state, query:queryInput.value, tier:tierInput.value, scope:scopeInput.value, score:Number(scoreInput.value), figure:figureInput.value }; render(); });
+  form?.addEventListener('submit', (event) => event.preventDefault());
+  form?.addEventListener('reset', () => queueMicrotask(() => { state = canonicalState({ query:'', topic:'', tag:'', tier:'', scope:'', score:0, figure:'' }); render(); }));
+  topicButtons.forEach((button) => button.addEventListener('click', () => { state.topic = button.dataset.topicChoice || ''; render(); }));
+  explorer.querySelectorAll('[data-tag-filter]').forEach((link) => link.addEventListener('click', (event) => { event.preventDefault(); state.tag = link.dataset.tagFilter || ''; render(); form?.scrollIntoView({ behavior:'smooth', block:'start' }); }));
+  explorer.querySelector('[data-expand-visible]')?.addEventListener('click', () => { explorer.querySelectorAll('[data-paper-card]:not([hidden]) .paper-details').forEach((details) => { details.open = true; }); });
+  explorer.querySelector('[data-collapse-visible]')?.addEventListener('click', () => { explorer.querySelectorAll('.paper-details[open]').forEach((details) => { details.open = false; }); });
+})();
+
+document.querySelectorAll('[data-paper-figure]').forEach((image) => {
+  const fail = () => {
+    const original = image.dataset.originalUrl;
+    if (original && image.dataset.remoteFallback !== 'used' && image.src !== original) { image.dataset.remoteFallback = 'used'; image.src = original; return; }
+    image.hidden = true; image.parentElement?.querySelector('[data-figure-error]')?.removeAttribute('hidden');
+  };
+  image.addEventListener('error', fail);
+  if (image.complete && image.naturalWidth === 0) fail();
+});
+</script>
+</body>
+</html>
