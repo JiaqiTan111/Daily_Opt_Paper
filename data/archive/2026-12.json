@@ -5248,86 +5248,88 @@
     },
     "arxiv:2612.05285:v1": {
       "analysis": {
-        "analysis": "作者利用四类约束均推迟工序开始的共享结构，将其抽象为约束描述符，并据此统一配置状态转移、动作掩码和 makespan 估计器；通过证明估计器为部分调度的下界且终止时精确，将估计器用于构造对齐的无折扣逐步奖励。",
+        "analysis": "作者通过分析四种时间约束的共性——均表现为延迟工序开始——将它们统一为对工序开始时间的附加延迟，并设计约束描述符来参数化这些延迟。基于此，作者构建了共同的状态转移、动作掩码和完工时间估计器，并证明估计器是部分调度任意可行完成的下界，且在调度完成时精确。这一性质使得逐步奖励（基于估计器的减少量）与最终完工时间对齐，且初始化与动作无关。作者还分析了不同约束对调度结构的影响，指出最小时间滞后会改变调度决策中的工件竞争关系，因此共享网络在无约束组合下可能需要更多训练暴露。",
         "challenges": [
-          "如何在统一策略中表示并组合四类异构时间约束",
-          "如何设计跨约束组合共享的状态转移和动作掩码",
-          "如何构造与 makespan 对齐的奖励以支持无折扣逐步学习",
-          "如何在训练未见过的约束组合上保持策略性能"
+          "不同时间约束对调度结构的影响不同（例如最小时间滞后会改变哪些工件在调度决策中竞争），单一网络难以在所有组合上均达到专家水平。",
+          "共享网络需要同时学习多种约束模式，训练暴露不足可能导致在部分组合（如无约束或仅机器不可用窗口）上性能下降。",
+          "构造一个对所有可行完成都是下界且终止时精确的完工时间估计器，需要证明其正确性，且要兼容所有四种约束。",
+          "部署时需要配置检查和调度验证，以确保新规则组合下的策略输入和输出正确。"
         ],
         "corresponding_authors": [
-          "证据未提供"
+          "Wei Zhang"
         ],
         "evidence": [
           {
-            "claim": "论文研究柔性作业车间调度中固定时间约束下训练的 DRL 策略难以复用的问题",
-            "location": "abstract",
-            "quote": "Deep reinforcement learning (DRL) policies for flexible job-shop scheduling are typically trained under fixed timing constraints, limiting their reuse when industrial requirements change."
-          },
-          {
-            "claim": "PACT 统一框架覆盖四类时间约束并共享约束描述符",
+            "claim": "四种时间约束共享延迟工序开始的属性，因此可用统一的状态转移、动作掩码和估计器。",
             "location": "abstract",
             "quote": "By exploiting their shared property of delaying operation starts, PACT uses a constraint descriptor to configure a common state transition, action mask, and makespan estimator across all 16 combinations."
           },
           {
-            "claim": "估计器被证明是部分调度可行完成 makespan 的下界且终止时精确",
+            "claim": "估计器被证明是部分调度任意可行完成的下界，且在终止时精确。",
             "location": "abstract",
             "quote": "The estimator is proven to lower-bound the makespan of every feasible completion of a partial schedule and to be exact at termination, supporting an aligned undiscounted stepwise reward with action-independent initialization."
           },
           {
-            "claim": "单一策略在 14/16 组合上与专用策略 makespan 等价（1% 以内），包括全部 4 种未见组合",
+            "claim": "单一策略在14/16组合上与专家策略完工时间等效（1% margin），包括4个未见过组合。",
             "location": "abstract",
             "quote": "a single policy trained on 12 combinations achieves makespan equivalence to combination-specific specialists within a 1% margin on 14 of the 16 combinations, including all four unseen during training."
           },
           {
-            "claim": "80 模块批次下 PACT 平均比专用策略低 3.18%，比最佳调度规则低 4.01%",
+            "claim": "在80模块批次上，策略的完工时间比专家策略低3.18%，比最佳调度规则低4.01%。",
             "location": "abstract",
             "quote": "For 80-module production batches, its makespans are on average 3.18% and 4.01% lower than those of the specialists and the best of four dispatching rules, respectively."
           },
           {
-            "claim": "单独训练的 PACT 策略在六个公开测试集汇总分析中与专用策略等价或非劣",
+            "claim": "单独训练的PACT策略在六个公开测试集上汇总分析与专家策略等效或非劣。",
             "location": "abstract",
             "quote": "A separately trained PACT policy achieves equivalence or non-inferiority to its specialists in pooled analyses of six public test sets."
-          },
-          {
-            "claim": "结论限于所研究的时间规则类型和参数范围",
-            "location": "abstract",
-            "quote": "These findings demonstrate the potential of a single reusable policy to accommodate changing industrial timing constraints within the studied rule types and parameter ranges."
           }
         ],
         "experiments": [
-          "在模拟模块化建筑工厂中，单一策略在 12 种组合上训练，在 16 种组合中的 14 种上达到与组合专用专家策略 1% 以内的 makespan 等价，包括训练中未见的全部 4 种组合",
-          "对于 80 模块生产批次，PACT 的 makespan 平均比专用策略低 3.18%，比四种调度规则中最佳者低 4.01%",
-          "单独训练的 PACT 策略在六个公开测试集的汇总分析中达到与专用策略等价或非劣"
+          "在模拟模块化建筑工厂基准上，单一策略在16种组合中的14种上与组合特定专家策略的完工时间差异在1%以内（包括全部4种训练中未见的组合）。",
+          "在80模块生产批次上，该策略的完工时间平均比专家策略低3.18%，比四种调度规则中最好的低4.01%。",
+          "在六个公开测试集上，单独训练的PACT策略在汇总分析中与专家策略等效或非劣。",
+          "与预算共享的专家策略相比，单一策略在汇总上领先0.63%（置信区间[-0.78, -0.49]），且在所有组合上不差于预算共享专家。",
+          "消融实验表明，仅使用终端奖励会导致更高的完工时间；单规则控制策略（仅训练单约束）在所有多约束组合上与PACT等效。",
+          "作者报告了统计协议，使用97.5%置信区间以控制多次比较的错误率。",
+          "实验未测量在工厂硬件上的墙钟时间截止约束下的性能排名，也未测试多参数联合变化的敏感性。"
         ],
-        "first_affiliation": "证据未提供",
-        "insight": "四类时间约束共享“推迟工序开始”的性质，因此可以用一个约束描述符统一配置状态转移、动作掩码和 makespan 估计器，使同一策略在 16 种组合间共享；同时，估计器被证明是部分调度任意可行完成 makespan 的下界并在终止时精确，从而支持与动作无关初始化的对齐无折扣逐步奖励。",
+        "first_affiliation": "新加坡理工大学（Singapore Institute of Technology）",
+        "insight": "四种时间约束虽然形式不同，但共享一个本质属性：它们都只会延迟工序的开始时间。因此，可以用一个统一的约束描述符来配置共同的状态转移、动作掩码和完工时间估计器，从而避免为每种组合单独设计网络结构或训练多个策略。关键在于估计器被证明是部分调度任意可行完成的下界，且在终止时精确，这使得无折扣的逐步奖励与最终完工时间对齐，从而支持单一策略在多种约束下稳定学习。",
         "limitations": [
-          "研究结论限于所研究的时间规则类型和参数范围",
-          "实验基于模拟模块化建筑工厂，真实工业场景的泛化未验证"
+          "证据仅来自一个合成工厂基准，加工时间、准备时间、窗口和释放日期均为估计或生成数据。",
+          "研究比较的是调度质量，未测量在工厂硬件上墙钟时间截止约束下的方法排名。",
+          "敏感性研究仅一次测试一个参数，联合变化未测试。",
+          "配置检查中的某些检查（如C4、C7）在工厂修订场景下未测试。",
+          "最佳已知完工时间主要来自从最佳调度规则出发的参考搜索，可能不是真正最优。",
+          "研究限于所训练的时间规则类型和参数范围，新规则类型需要实现和训练。"
         ],
         "method": [
-          "提出 Policy Across Composable Timing Rules（PACT）统一框架，覆盖最小时间滞后、依附序列相关准备时间、机器不可用窗口和工件释放日期四类约束",
-          "使用约束描述符配置跨 16 种组合共享的状态转移、动作掩码和 makespan 估计器",
-          "证明估计器是部分调度每个可行完成 makespan 的下界，并在终止时精确",
-          "采用与动作无关初始化的对齐无折扣逐步奖励进行策略训练"
+          "使用深度强化学习训练构造式调度策略，按序贯决策生成调度方案。",
+          "设计约束描述符，将四种时间规则编码为统一表示，用以配置状态转移、动作掩码和完工时间估计器。",
+          "构建完工时间估计器，并证明其是部分调度任意可行完成的下界，且在终止时等于实际完工时间。",
+          "采用基于估计器减少量的无折扣逐步奖励，且奖励初始化与动作无关，以对齐最终完工时间。",
+          "使用图神经网络（GNN）或类似结构处理工序-机器关系，具体网络结构材料未详细说明。",
+          "在训练时混合12种约束组合（16种中除去4种作为未见过测试），单一策略在所有组合上共享参数。",
+          "部署时引入配置检查和独立实现的调度验证器，以支持实际应用。"
         ],
-        "motivation": "现有用于 FJSP 的 DRL 策略通常在固定时间约束下训练，当工业要求变化（约束组合改变）时难以复用，需要为每种组合重新训练策略，作者希望用单一可复用策略覆盖多种可组合时间规则。",
-        "primary_topic": "深度强化学习求解柔性作业车间调度中的可组合时间约束",
-        "relation_to_research": "论文直接研究柔性作业车间调度这一生产调度核心问题，并使用深度强化学习学习调度策略，与智能优化和 AI4OR 方向高度相关；其统一处理可组合时间约束的机制（约束描述符、共享状态转移与动作掩码、下界估计器奖励）对研究动态扰动、多约束调度和学习辅助搜索具有直接迁移价值。推测可将类似约束描述符思路迁移到其他调度问题（如流水车间、分布式制造中的时间约束组合），但需要验证约束是否同样具有“推迟开始”的共享性质以及估计器是否可构造。",
-        "relevance_score": 8,
-        "setting": "研究问题是柔性作业车间调度（FJSP）在多种时间约束组合下的求解：决策对象为工序的机器分配与排序，目标是最小化工件完工时间（makespan），关键约束包括最小时间滞后、依附于工序的序列相关准备时间、机器不可用窗口和工件释放日期，共 16 种组合；信息假设和静态或动态环境材料未说明。",
+        "motivation": "现有深度强化学习调度策略通常在固定的时间约束配置下训练，当工业需求变化（如增加或改变时间规则）时，策略无法直接复用，需要为每种约束组合单独训练专家策略。这导致部署成本高、灵活性差。论文旨在设计一个统一策略，能够适应多种时间约束组合，并保持与专家策略相当的调度性能。",
+        "primary_topic": "深度强化学习求解带复杂时间约束的柔性作业车间调度",
+        "relation_to_research": "该论文直接研究柔性作业车间调度问题，并利用深度强化学习构建构造式调度策略，与当前研究主题高度相关。其核心贡献——通过约束描述符统一多种时间约束、设计下界估计器对齐奖励、单一策略适应多约束组合——可直接迁移到生产调度中的动态扰动、多约束场景。论文对约束可行性、求解质量和公平计算预算（与专家策略相同训练更新次数）的关注也符合本研究画像。迁移到其他调度问题（如流水车间、分布式制造）需要验证约束描述符的表达能力和估计器下界性质是否成立，这属于推测，需要进一步研究。",
+        "relevance_score": 9,
+        "setting": "研究设定为柔性作业车间调度问题（FJSP），决策对象为工序的机器分配与排序。目标是最小化最大完工时间（makespan）。关键约束包括四种可组合的时间规则：最小时间滞后（minimum time lags）、附加的序列相关准备时间（sequence-dependent setup times）、机器不可用窗口（machine unavailability windows）和工件释放日期（job release dates）。这四种约束各自可独立激活，组合出16种配置。环境为静态的模拟模块化建筑工厂，信息假设为确定性的加工时间、准备时间、窗口和释放日期，材料未说明动态或随机事件。",
         "tags": [
           "柔性作业车间调度",
           "深度强化学习",
           "时间约束",
           "统一策略",
+          "完工时间估计",
           "动作掩码",
-          "makespan估计"
+          "调度规则"
         ],
-        "title_zh": "学习统一策略以应对可组合的时间规则下的柔性作业车间调度",
-        "uncertainty": "仅依据标题和摘要，无法确认网络结构、训练细节、计算预算、约束可行性保证方式以及公开测试集的具体构成；实验数字均来自摘要，未提供全文验证细节。",
-        "why_recommended": "该论文面向 FJSP 提出统一策略以应对多种时间约束组合，直接对应生产调度中的多约束和动态需求变化问题；其约束描述符、动作掩码和基于下界估计的奖励设计为学习辅助调度提供了可借鉴的机制，且实验覆盖未见组合和公开测试集，对关注约束可行性、泛化和公平比较的研究者有参考价值。"
+        "title_zh": "面向柔性作业车间可组合时间规则统一策略学习",
+        "uncertainty": "由于仅提供了摘要和部分全文节选，论文中网络结构的具体细节（如GNN层数、特征维度）、训练超参数、部分实验结果表格未完整呈现，因此对方法细节和实验结果的解读可能存在不完整之处。此外，论文使用模拟工厂基准，实际工业场景的迁移效果尚不确定。",
+        "why_recommended": "该论文为深度强化学习调度策略的泛化性和可复用性提供了新思路：不是为每种约束组合单独训练，而是通过统一表示和理论保证的估计器实现单一策略跨组合。其方法设计（约束描述符、下界估计器、动作掩码）和实验协议（与专家策略、调度规则、预算共享基线比较）对研究学习辅助搜索和智能优化具有参考价值。论文明确讨论了局限性，并强调了配置验证和部署检查，符合严谨的工程化研究导向。"
       },
       "figure_gallery": {
         "checked_at": "2026-12-05T13:00:42.975453+08:00",
@@ -5335,13 +5337,13 @@
         "html_url": "https://arxiv.org/html/2612.05285v1",
         "status": "not_found"
       },
-      "final_score": 0.6374967521286997,
+      "final_score": 0.7249924895502613,
       "provenance": {
-        "analyzed_at": "2026-12-05T05:02:29.663099Z",
-        "input_hash": "1087d8c73ea0ca9b6e5e5b26c046eaec84ffe1ae7aef3bec7049f87c4c7db85e",
+        "analyzed_at": "2026-12-06T04:42:46.837784Z",
+        "input_hash": "066dd6187f8ac05bfd84409909d1a379b36a93d014edeaa69c4aa6273bedb2ed",
         "model": "deepseek-v4-flash",
         "prompt_version": "optimization-analysis-v1",
-        "reading_scope": "abstract"
+        "reading_scope": "full_text"
       },
       "ranked": {
         "paper": {
@@ -5367,10 +5369,10 @@
           "url": "https://arxiv.org/abs/2612.05285",
           "version": 1
         },
-        "rank": 20,
+        "rank": 4,
         "score": {
-          "base_score": 0.5045395493249084,
-          "exploration": 0.0305099360584947,
+          "base_score": 0.5818045264550205,
+          "exploration": 0.5938220762701567,
           "matched_terms": [
             "job shop",
             "job-shop",
@@ -5378,11 +5380,11 @@
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.6327448569532241,
+          "recency": 0.4943900909571786,
           "topic": 0.6033464937929363
         }
       },
-      "tier": "browse"
+      "tier": "deep_read"
     },
     "arxiv:2612.05290:v1": {
       "analysis": {
@@ -5451,7 +5453,7 @@
         "why_recommended": "对于关注大语言模型辅助优化建模的研究者，该工作提供了一种不微调模型、在推理阶段拆分本地与托管模型职责的隐私保护框架，并给出了目标准确率与数值恢复率的权衡证据。虽然不直接研究生产调度或智能优化算法，但其关于抽象表示保留问题结构、本地执行绑定真实值的思路，对在敏感制造数据环境下使用外部大语言模型进行自动建模具有参考价值。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-05T13:00:42.975453+08:00",
+        "checked_at": "2026-12-06T12:41:57.151632+08:00",
         "figures": [
           {
             "caption": "ExAb-OPT separates a solver-facing placeholder representation from client-resident instance payloads. Exact numeric values and identifying entity strings are replaced locally by NUM_* and NOUN_* placeholders; an external LLM generates formulation and code; the client binds the numeric mapping only during execution. The entity mapping remains local but is not required by solver code. The router is optional. “Abstracted” denotes the initial solver-facing representation with mapped exact payloads withheld.",
@@ -5483,7 +5485,7 @@
         "html_url": "https://arxiv.org/html/2612.05290v1",
         "status": "available"
       },
-      "final_score": 0.48999034122469703,
+      "final_score": 0.4735263278761698,
       "provenance": {
         "analyzed_at": "2026-12-05T05:02:43.449373Z",
         "input_hash": "6e11e65821eae02c97fbbc563283c88bff57e075526212ce055016bfd3f9954a",
@@ -5512,16 +5514,16 @@
           "url": "https://arxiv.org/abs/2612.05290",
           "version": 1
         },
-        "rank": 27,
+        "rank": 16,
         "score": {
-          "base_score": 0.3999824385903582,
-          "exploration": 0.1969463423193266,
+          "base_score": 0.37004786886576313,
+          "exploration": 0.17070181472843213,
           "matched_terms": [
             "operations research"
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.6329316321282085,
+          "recency": 0.4945360262338297,
           "topic": 0.3914358393712672
         }
       },
@@ -5608,7 +5610,7 @@
         "html_url": "https://arxiv.org/html/2612.05578v1",
         "status": "not_found"
       },
-      "final_score": 0.7269694656434141,
+      "final_score": 0.7561087962123427,
       "provenance": {
         "analyzed_at": "2026-12-05T05:01:57.645351Z",
         "input_hash": "1dddd3f63e7113def5f1f50ce171a03101fa789e9785101d686f8412565d146a",
@@ -5638,8 +5640,8 @@
         },
         "rank": 1,
         "score": {
-          "base_score": 0.7490353920789348,
-          "exploration": 0.48385652755646913,
+          "base_score": 0.8020159931133505,
+          "exploration": 0.9186289733044402,
           "matched_terms": [
             "mixed integer",
             "mixed-integer",
@@ -5649,7 +5651,7 @@
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.6557230812641569,
+          "recency": 0.5123439412054728,
           "topic": 0.85146144217529
         }
       },
@@ -5732,7 +5734,7 @@
         "why_recommended": "对 AI4OR 研究者而言，该文提供了一个清晰范例：先把智能体工作流的通信与重试结构写成依赖图上的组合优化，再用目标代理与线性化换取全局最优可解性，并在小规模上用穷举验证代理质量。其关于“通信代价非常数、随上下文累积”的建模提醒，对分布式制造中运输/协同代价与调度决策耦合的建模有借鉴价值；其代理目标与真实目标的对照评估方式也契合对约束可行性与解质量的关注。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-05T13:00:42.975453+08:00",
+        "checked_at": "2026-12-06T12:41:57.151632+08:00",
         "figures": [
           {
             "caption": "Scenario of agentic AI in the edge–cloud cooperation framework.",
@@ -5764,7 +5766,7 @@
         "html_url": "https://arxiv.org/html/2612.05769v1",
         "status": "available"
       },
-      "final_score": 0.6071339244963581,
+      "final_score": 0.5726925137071164,
       "provenance": {
         "analyzed_at": "2026-12-05T05:02:23.975687Z",
         "input_hash": "fec564a0dae4b6a9edfb8f139f2a352f33bef2f7a13d71321299479ca27d229b",
@@ -5795,10 +5797,10 @@
           "url": "https://arxiv.org/abs/2612.05769",
           "version": 1
         },
-        "rank": 7,
+        "rank": 5,
         "score": {
-          "base_score": 0.6129707718115599,
-          "exploration": 0.6499710880902565,
+          "base_score": 0.5503500249220298,
+          "exploration": 0.45156574321661397,
           "matched_terms": [
             "mixed integer",
             "mixed-integer",
@@ -5806,7 +5808,7 @@
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.6677492690990611,
+          "recency": 0.5217405060802877,
           "topic": 0.586748253649789
         }
       },
@@ -5814,82 +5816,94 @@
     },
     "arxiv:2612.05946:v1": {
       "analysis": {
-        "analysis": "作者将问题分析为组合构造与在线算法选择两个层面：先构造在实例间表现互补的配置-求解器组合，再仅从求解器搜索轨迹构建预测模型，估计候选配置的未来表现；该框架同时支持一次性算法选择和在优化过程中重复进行的在线算法选择，并通过保留求解器内部状态将选择与搜索过程耦合。材料未说明更具体的理论分析、分解或下界推导。",
+        "analysis": "作者将问题分析为组合构建与在线选择两个层面：组合构建阶段用增强的 Hydra 过程并引入敏感性采样选择代表性训练子集，以提升跨多数实例的鲁棒性；配置评价采用 best-found fitness 的竞争评分以及基于 ECDF 的近似 AUC 作为随时性能指标；在线选择阶段训练预测模型，仅从搜索轨迹估计候选配置的未来性能，并支持一次性热启动 AS 与保留内部状态的重复 OAS。材料未说明预测模型的具体结构。",
         "challenges": [
-          "异构 MaxSAT 实例上单一 SLS 求解器性能波动大，难以保证稳定表现",
-          "需要在不使用手工问题特定特征的前提下预测候选配置的未来性能",
-          "在线重复选择时必须保留求解器内部状态，避免切换破坏搜索连续性",
-          "需要在加权与无权两类赛道、多个 SLS 求解器上验证方法的普适性"
+          "异构实例上单一配置性能波动大",
+          "仅用搜索轨迹预测未来性能而不依赖手工问题特征",
+          "在重复在线选择中保持求解器内部状态以支持无缝切换",
+          "在有限评估预算下构建互补且覆盖代表性实例的组合",
+          "在加权与无权 MaxSAT 赛道及多种 SLS 求解器上保持一致收益"
         ],
         "corresponding_authors": [
           "证据未提供"
         ],
         "evidence": [
           {
-            "claim": "论文研究 MaxSAT 随机局部搜索的性能鲁棒性问题，并指出单一求解器在异构实例上难以持续表现强劲",
+            "claim": "论文针对 SLS 求解器在异构实例和搜索过程中性能波动大的问题，提出组合构建与轨迹感知在线算法选择框架。",
             "location": "abstract",
-            "quote": "their performance can vary substantially across problem instances or throughout an entire search process, such that it is challenging to obtain a single solver to achieve consistently strong performance across heterogeneous problem instances"
+            "quote": "We present a framework for robust MaxSAT local search based on diverse portfolio construction and trajectory-aware online algorithm selection (OAS)."
           },
           {
-            "claim": "作者构造互补的配置-求解器组合，并仅从搜索轨迹构建预测模型来估计候选配置的未来性能",
+            "claim": "预测模型仅从搜索轨迹估计候选配置的未来性能，不需要手工问题特征。",
             "location": "abstract",
-            "quote": "Prediction models have been constructed to estimate the future performance of candidate configurations solely from the search trajectory of solvers, without requiring handcrafted problem-specific features"
+            "quote": "Prediction models have been constructed to estimate the future performance of candidate configurations solely from the search trajectory of solvers, without requiring handcrafted problem-specific features."
           },
           {
-            "claim": "框架同时支持一次性算法选择与保留求解器内部状态的重复在线算法选择",
+            "claim": "框架支持一次性 AS 与保留求解器内部状态的重复在线选择。",
             "location": "abstract",
-            "quote": "The resulting framework supports both one-shot algorithm selection (AS) and repeated online algorithm selection while preserving the internal states of solvers throughout the optimization process"
+            "quote": "The resulting framework supports both one-shot algorithm selection (AS) and repeated online algorithm selection while preserving the internal states of solvers throughout the optimization process."
           },
           {
-            "claim": "实验在四种 SLS 求解器、加权与无权两个赛道上进行，共八个求解器-赛道场景",
+            "claim": "在八个求解器-赛道场景中至少七个场景的 AS 或 OAS 平均得分高于最佳单个组合配置。",
             "location": "abstract",
-            "quote": "We have examined our framework on four SLS solvers, testing on both weighted and unweighted tracks"
+            "quote": "Experimental results show that at least one of the proposed AS and OAS achieves a higher average score than the best individual portfolio configuration in seven of the eight evaluated solver-track scenarios, and OAS can further improves one-shot warm-start AS."
           },
           {
-            "claim": "在八个评估场景中的七个里，AS 与 OAS 至少有一个取得高于最佳单一组合配置的平均得分，且 OAS 能改进一次性热启动 AS",
-            "location": "abstract",
-            "quote": "at least one of the proposed AS and OAS achieves a higher average score than the best individual portfolio configuration in seven of the eight evaluated solver-track scenarios, and OAS can further improves one-shot warm-start AS"
+            "claim": "组合构建使用增强 Hydra 过程并采用敏感性采样选择实例。",
+            "location": "supplied_full_text",
+            "quote": "Built on a portfolio generated using an enhanced Hydra procedure with sensitivity sampling for selecting instances"
+          },
+          {
+            "claim": "在低分位实例子集上 AS 与 OAS 仍具竞争力。",
+            "location": "supplied_full_text",
+            "quote": "AS and OAS remain competitive with H-Best on this subset, indicating that their benefits are not limited to easy instances."
+          },
+          {
+            "claim": "OAS 在五个场景中进一步优于一次性 AS。",
+            "location": "supplied_full_text",
+            "quote": "while OAS further improves over one-shot AS in five scenarios"
           }
         ],
         "experiments": [
-          "在四种 SLS 求解器、加权与无权两个赛道上测试，共八个求解器-赛道场景",
-          "比较对象包括最佳单一组合配置，以及一次性 AS 与在线 OAS",
-          "结果显示：在八个评估场景中的七个里，所提出的 AS 与 OAS 至少有一个取得高于最佳单一组合配置的平均得分",
-          "OAS 能进一步改进一次性热启动 AS",
-          "摘要未给出具体得分、实例规模、运行时间、训练开销、消融细节或计算预算公平性信息"
+          "在四种 SLS 求解器上测试，覆盖加权与无权赛道，共八个求解器-赛道场景",
+          "以平均得分为主要指标，比较 AS、OAS 与最佳单个组合配置（H-Best）",
+          "AS 或 OAS 在八个场景中的七个取得高于最佳单个组合配置的平均得分",
+          "OAS 在五个场景中进一步优于一次性热启动 AS",
+          "在全部方法中位得分最低的 30% 实例子集上，AS 与 OAS 仍与 H-Best 具有竞争力",
+          "作者提及仓库提供 CVaR 值且比较结果类似，但材料未给出具体数值"
         ],
-        "first_affiliation": "证据未提供",
-        "insight": "贡献有效的关键在于：组合中的配置-求解器在不同实例上具有互补表现，而求解器的搜索轨迹本身蕴含了关于未来性能的可预测信号；因此不必依赖问题特定特征，就能在优化过程中反复重新选择配置，并保留求解器内部状态，使在线切换既能适应实例差异，又不会因重启而丢失搜索进展。",
+        "first_affiliation": "LIACS, Leiden University",
+        "insight": "贡献有效性来自将“配置选择”从一次性静态决策转变为基于搜索轨迹的在线决策：轨迹特征能反映当前配置在具体实例与搜索阶段上的相对潜力，且保留求解器内部状态使切换不浪费已积累的搜索信息；组合的多样性提供了互补候选，使在线选择有可切换的空间。",
         "limitations": [
           "材料未说明"
         ],
         "method": [
-          "构造具有互补性能的配置-求解器组合（portfolio），使不同组合在异构实例上表现不同",
-          "仅以求解器搜索轨迹为输入构建预测模型，估计候选配置的未来性能，不依赖手工问题特定特征",
-          "支持一次性算法选择（AS），在求解前或热启动时选择配置",
-          "支持重复的在线算法选择（OAS），在优化过程中根据轨迹信息反复切换配置",
-          "在线选择期间保留求解器内部状态，使切换不丢失已有搜索进展",
-          "在四种 SLS 求解器上实例化框架，并在加权与无权 MaxSAT 赛道上评估"
+          "构建互补的配置-求解器组合，使不同配置在实例上表现分化",
+          "使用增强 Hydra 过程进行组合构建，并以敏感性采样选取代表性训练实例子集",
+          "以 60 秒预算内 best-found fitness 的竞争评分和近似 AUC 评价配置",
+          "训练预测模型，输入为求解器搜索轨迹，输出候选配置未来性能估计，不依赖手工问题特征",
+          "支持一次性算法选择（AS）作为热启动",
+          "支持重复在线算法选择（OAS），在优化过程中保留求解器内部状态并切换配置"
         ],
-        "motivation": "SLS 求解器性能在实例之间以及同一搜索过程内部都可能显著波动，单一求解器难以在异构实例上持续表现强劲，因此作者希望通过构造互补的配置-求解器组合，并利用搜索轨迹进行在线选择，从而提升性能鲁棒性。",
-        "primary_topic": "MaxSAT 随机局部搜索的在线算法选择与组合构造",
-        "relation_to_research": "该论文研究 MaxSAT 随机局部搜索的组合构造与轨迹感知在线算法选择，属于学习辅助搜索与算法选择方向，与智能优化中的求解器配置、在线切换和性能鲁棒性有方法层面的联系。论文没有涉及生产调度、柔性作业车间、分布式制造或多目标约束优化；其轨迹预测与在线选择机制原则上可能迁移到生产调度的求解器组合或超参数在线调整，但这只是推测，需要满足调度问题可定义互补求解器配置、搜索轨迹可观测且能预测后续解质量等条件，并需重新验证约束可行性与计算预算公平性。",
-        "relevance_score": 6,
-        "setting": "研究问题是在异构 MaxSAT 实例上，使用单一随机局部搜索（SLS）求解器难以获得稳定强性能，因此需要在多个配置-求解器组合之间进行选择与切换；决策对象是候选 SLS 配置及其组合，目标是在加权与无权 MaxSAT 两个赛道上提高平均得分与跨实例鲁棒性；关键约束与信息假设包括：只依据求解器搜索轨迹估计未来性能，不使用手工设计的特定问题特征；在线选择过程中保留求解器内部状态；实例异构性构成动态适应需求；静态或动态环境的其他细节材料未说明。",
+        "motivation": "已有 SLS 求解器经算法配置后在特定实例集上表现强，但在异构或未见实例上可能意外变差；单一静态配置难以在整个搜索过程中保持强性能，因此需要从静态组合转向动态选择以提升鲁棒性。",
+        "primary_topic": "MaxSAT 随机局部搜索的组合构建与在线算法选择",
+        "relation_to_research": "论文事实：该工作研究 MaxSAT 随机局部搜索的组合构建与基于轨迹的在线算法切换，属于学习辅助搜索与在线算法选择。推测：其“轨迹特征预测+保留状态在线切换”机制可迁移到生产调度中的求解器/启发式/邻域算子选择，例如柔性作业车间或流水车间的局部搜索过程中动态切换邻域或参数配置；迁移需要解决调度解空间的状态表示、轨迹特征设计、切换代价与可行性维护等问题，且论文未在调度问题上验证。",
+        "relevance_score": 7,
+        "setting": "论文研究 MaxSAT 问题上的随机局部搜索（SLS）求解器在异构实例和搜索过程中性能波动大的问题；决策对象是在给定预算内从配置-求解器组合中选择并切换配置，目标不是仅最大化单个实例上的解质量，而是提升跨实例集的平均得分（基于 best-found fitness 的竞争评分）和鲁棒性；关键约束包括仅使用搜索轨迹特征、不依赖手工问题特征、切换时保留求解器内部状态；信息假设为可在线观测搜索轨迹，环境为静态实例集上的动态在线选择过程（搜索过程中可重复切换），训练集为 MaxSAT 竞赛基准。",
         "tags": [
-          "随机局部搜索",
-          "MaxSAT",
-          "算法组合",
+          "组合式算法配置",
           "在线算法选择",
           "轨迹感知预测",
-          "性能鲁棒性"
+          "随机局部搜索",
+          "MaxSAT",
+          "鲁棒性"
         ],
-        "title_zh": "从静态组合到在线切换：具有轨迹感知选择机制的鲁棒 MaxSAT 随机局部搜索",
-        "uncertainty": "仅依据标题与摘要，无法确认预测模型的具体结构、轨迹特征、训练数据规模、切换频率、计算开销以及约束可行性处理方式；实验数字与消融结果未在摘要中给出；因此对方法细节和实际迁移难度的判断存在不确定性。",
-        "why_recommended": "对关注学习辅助搜索和算法选择的研究者而言，该工作提供了一个不依赖问题特定特征、仅用搜索轨迹进行在线配置切换的框架，且强调保留求解器内部状态与跨异构实例的鲁棒性；这些机制对研究求解器组合、在线超参数调整和动态算法配置具有参考价值，但其应用领域是 MaxSAT 而非生产调度，因此相关性为中等。"
+        "title_zh": "从静态组合到在线切换：轨迹感知选择的鲁棒 MaxSAT 随机局部搜索",
+        "uncertainty": "全文节选未给出预测模型结构、轨迹特征明细、训练开销、切换频率与具体得分数值；部分结论依赖摘要与节选，无法核实消融细节和统计检验的完整设置。",
+        "why_recommended": "对关注学习辅助搜索、算法配置与在线选择的研究者有参考价值：它展示了如何在不依赖问题特定特征的情况下，用搜索轨迹信号在线切换配置，并以竞争评分和低分位子集评估鲁棒性；这一思路与智能优化中动态算子选择、多智能体/组合式求解策略以及公平预算下的鲁棒性评价有方法层面的可迁移性。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-05T13:00:42.975453+08:00",
+        "checked_at": "2026-12-06T12:41:57.151632+08:00",
         "figures": [
           {
             "caption": "Ranks on mse23-uw of ten portfolio configuration constructed for mse24-uw. The bottom line presents the best configurations for each instance.",
@@ -5921,13 +5935,13 @@
         "html_url": "https://arxiv.org/html/2612.05946v1",
         "status": "available"
       },
-      "final_score": 0.5354991159518194,
+      "final_score": 0.6059803561384978,
       "provenance": {
-        "analyzed_at": "2026-12-05T05:02:39.168411Z",
-        "input_hash": "4f2849009254f8b4dc52c9cbb4fda3be05e79ba9bffe4c9b771e0a4291113f7a",
+        "analyzed_at": "2026-12-06T04:42:56.937409Z",
+        "input_hash": "8e18c76f5594802bdeb5e2fef8ea2f583483e1f642500a069773369da4ab5c52",
         "model": "deepseek-v4-flash",
         "prompt_version": "optimization-analysis-v1",
-        "reading_scope": "abstract"
+        "reading_scope": "full_text"
       },
       "ranked": {
         "paper": {
@@ -5953,23 +5967,23 @@
           "url": "https://arxiv.org/abs/2612.05946",
           "version": 1
         },
-        "rank": 21,
+        "rank": 7,
         "score": {
-          "base_score": 0.48272566536694433,
-          "exploration": 0.35905964933345114,
+          "base_score": 0.5290551929790869,
+          "exploration": 0.7621844090535842,
           "matched_terms": [
             "algorithm selection",
             "local search"
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.6782844159990483,
+          "recency": 0.5299720581456993,
           "topic": 0.46218488405305547
         }
       },
-      "tier": "browse"
+      "tier": "deep_read"
     }
   },
   "schema_version": 1,
-  "updated_at": "2026-12-05T13:00:42.975453+08:00"
+  "updated_at": "2026-12-06T12:41:57.151632+08:00"
 }

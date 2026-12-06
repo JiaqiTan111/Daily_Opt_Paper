@@ -24868,6 +24868,101 @@
       "reading_scope": "abstract"
     }
   },
+  "3cf3a9405f420300a041b5c84ac8b88d0fa31248416e0aa536e38402d6140f4e": {
+    "analysis": {
+      "analysis": "作者按“高维二值搜索为何失败”的线索组织相关工作：把现有方法按 PSO、GWO、HHO、混合算法、精英档案和 memetic 精修分类，并以 Table 1 对比表示方式、评估策略与精英机制，指出多数 HHO/GWO 混合缺少精英保留或使用固定切换，熵信号虽已被用于调节搜索强度但未用于切换决策；由此把问题结构分解为控制、候选生成与记忆三个层级，并据此设计各层算子。材料未给出理论分析或下界推导。",
+      "challenges": [
+        "二值高维空间中多样性快速退化与早熟收敛",
+        "探索与开发之间的切换时机难以用固定调度刻画",
+        "精英引导过强会导致种群同质化，过弱则无加速效果",
+        "在极小评估预算（2,000 次适应度评估）下平衡精度与子集紧凑度",
+        "精修算子的额外评估开销需要严格控制"
+      ],
+      "corresponding_authors": [
+        "motaheri@shirazu.ac.ir"
+      ],
+      "evidence": [
+        {
+          "claim": "论文研究高维二值特征选择中的早熟收敛与固定调度问题，并提出三级分层元启发式",
+          "location": "abstract",
+          "quote": "Wrapper-based feature selection in noisy, high-dimensional datasets is challenging because the binary search space grows exponentially, increasing the risk of diversity loss and premature convergence."
+        },
+        {
+          "claim": "宏观引擎用逐位归一化 Shannon 熵控制 BHHO 探索与 BGWO 开发之间的切换",
+          "location": "abstract",
+          "quote": "The macro $\\Lambda$-Engine uses normalized per-locus Shannon entropy to govern transitions between binary Harris Hawks-inspired exploration (BHHO) and binary Grey Wolf-inspired exploitation (BGWO)."
+        },
+        {
+          "claim": "微观引擎按最优存档适应度的收敛速度调整有界阶段感知接受阈值",
+          "location": "abstract",
+          "quote": "The micro $\\mathcal{M}$-Engine adjusts a bounded, phase-aware acceptance threshold based on the convergence velocity of the best archived fitness."
+        },
+        {
+          "claim": "精修解周期回插，评估开销至多 2.5%",
+          "location": "abstract",
+          "quote": "Refined solutions are periodically reinserted at an evaluation cost of at most 2.5\\%."
+        },
+        {
+          "claim": "实验使用 14 个数据集、k-NN 包装器、无泄漏嵌套交叉验证与 2,000 次适应度评估，精度与适应度平均秩最佳",
+          "location": "abstract",
+          "quote": "Experiments on 14 UCI and OpenML datasets employed a $k$-NN wrapper, leakage-free nested cross-validation, and 2,000 fitness evaluations."
+        },
+        {
+          "claim": "子集规模具有竞争力但不总是最小",
+          "location": "abstract",
+          "quote": "Subset sizes were competitive, but not always smallest."
+        }
+      ],
+      "experiments": [
+        "在 14 个 UCI 与 OpenML 基准数据集上，以 k-NN 为包装器、无泄漏嵌套交叉验证、2,000 次适应度评估进行评测。",
+        "对比 8 个元启发式基线与 Forward Selection（在有结果的范围内）：EMG-Hybrid 在分类精度上平均秩 1.61、适应度上平均秩 2.36，均为最佳；经 Holm 校正后对全部 8 个基线的精度提升显著。",
+        "适应度方面仅对 6 个基线显著，与 EHHO、BGWOHHO 的差异不显著。",
+        "子集规模上 EHHO（2.14）与 BGWOHHO（2.57）平均秩优于 EMG-Hybrid（3.14），但差异不显著；子集规模仅在对比 HHO、GA、ACO 时差异显著。",
+        "与 Forward Selection 在 6 个数据集比较：精度全部更高，适应度 5 个更高，但 Forward Selection 通常选更少特征。",
+        "消融显示去掉组件通常降低平均精度；节选表格中移除多样性引导切换记为 −10%，固定切换 +3%、随机切换 +5%、去掉存档上 DE +1.5%、单精英 k=1 为 −3%、θ=0 贪婪为 −2%、固定 θ 为 +1%、去掉 ABHG 为 +5%（节选片段未完整给出列名与指标口径）。"
+      ],
+      "first_affiliation": "伊朗设拉子大学电气与计算机工程系（Department of Electrical and Computer Engineering, University of Shiraz, Shiraz, Iran）",
+      "insight": "贡献的有效性不在于把 BHHO 与 BGWO 简单拼接，而在于用可在线计算的状态信号把“何时探索/何时开发”和“何时接受精英同化”变成闭环控制：逐位归一化 Shannon 熵刻画种群在各维度上的不确定性，可反映多样性是否枯竭；最优存档适应度的收敛速度反映搜索阶段的推进程度，从而调节接受阈值；同时以汉明距离与适应度差衰减的同化强度，使精英引导在接近优质解时自动减弱、避免被单一精英吸走，再以写保护 top-k 存档加离散差分进化与严格贪婪选择把精修与主搜索隔离并周期回插，形成控制层—候选生成层—记忆层的三级分工。",
+      "limitations": [
+        "作者明确指出子集紧凑性并非一致更优：EHHO 与 BGWOHHO 的子集规模平均秩更好，Forward Selection 通常选更少特征。",
+        "作者指出适应度上与 EHHO、BGWOHHO 的差异不显著。",
+        "材料未说明其他局限（如高维规模上限、运行时间开销与理论保证）。"
+      ],
+      "method": [
+        "Level 1 宏观 Λ-Engine：计算逐位归一化 Shannon 熵，据此在二值 Harris Hawks 式探索（BHHO）与二值 Grey Wolf 式开发（BGWO）之间做状态相关切换。",
+        "Level 1 微观 M-Engine：依据最优存档适应度的收敛速度，调整带界且阶段感知的接受阈值 θ。",
+        "Level 2 自适应黑洞引力（ABHG）核：从按排名选出的存档成员出发做精英引导的二值同化，同化率随汉明距离与适应度差增大而衰减。",
+        "Level 3 写保护 top-k 精英存档：保存历史最优解，并以离散差分进化核、严格贪婪选择进行精修。",
+        "精修解周期性回插主种群，回插带来的评估开销至多 2.5%。",
+        "超参数包括种群规模、评估预算与适应度权重，作为方法输入；其余参数列于 Table 9 并做敏感性分析。"
+      ],
+      "motivation": "高维噪声数据下包装式特征选择的二值搜索空间指数膨胀，种群多样性易丢失并导致早熟收敛；现有 Harris Hawks 与 Grey Wolf 的混合方法使用固定调度切换探索与开发，无法适应搜索过程中变化的条件，因此需要状态相关的自适应搜索控制与精英保留机制。",
+      "primary_topic": "高维二值特征选择的元启发式混合搜索",
+      "relation_to_research": "该论文属于通用元启发式与学习信号驱动搜索控制结合的工作，不直接研究生产调度、柔性作业车间或分布式制造问题。其可迁移之处（推测）在于：用种群逐位熵作为多样性信号来切换探索/开发、用精英适应度收敛速度自适应调节接受阈值、以及用写保护精英存档加周期性局部精修并限制回插评估开销，这些机制可移植到调度解表示（如工序排序与机器分配编码）上的进化/模因算法与学习辅助搜索中；迁移需要重新定义逐位或逐基因的多样性度量、适应度评估预算的公平对齐，以及邻域算子对调度可行性（工序先后、机器容量）的保持，本文并未验证这些场景。就研究画像强调的神经网络/强化学习/图表示/大模型智能体而言，本文不含学习型组件，只有基于统计信号的在线自适应控制，故相关性有限。",
+      "relevance_score": 5,
+      "setting": "研究将特征选择建模为 d 维二值向量搜索问题，每维表示特征被选入或排除，目标是在 k-NN 包装器评估下同时提高分类精度与适应度（适应度权重为方法输入），并控制子集规模；约束是仅有 2,000 次适应度评估的预算，搜索空间随 d 指数增长且存在噪声与特征间依赖；信息假设为可基于当前种群逐位分布与存档精英适应度变化在线获取状态信号；环境为静态离线基准数据集，材料未说明任何动态扰动设定。",
+      "tags": [
+        "特征选择",
+        "二值优化",
+        "元启发式",
+        "分层搜索控制",
+        "精英档案",
+        "自适应参数控制",
+        "差分进化",
+        "熵驱动切换"
+      ],
+      "title_zh": "EMG-Hybrid：精英记忆引力引导的双引擎元启发式用于高维特征选择",
+      "uncertainty": "提供的全文为节选，方法细节（如熵切换的具体公式、θ 的界与更新规则、ABHG 同化公式）以及实验表格的部分列名和统计口径缺失，因此对消融数值的解读有限；相关性评分基于问题域差异（特征选择 vs 生产调度），其迁移价值为推测而非作者结论。",
+      "why_recommended": "若研究者关注在严格评估预算下如何用可解释的在线信号管理多样性—收敛权衡、如何设计精英存档与精修算子并核算额外评估开销，本文提供了较清晰的三级分层设计与消融证据（包括组件移除带来的损失方向），可作为进化类求解器与学习辅助搜索结合时的机制参照与对照基线；但其问题域为特征选择，读者应主要吸收其搜索控制与预算核算思路，而非其领域结论。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-06T04:42:47.373925Z",
+      "input_hash": "5f7bd4904c4047f91059f0d65ae35b3300b4e4155f581dc0eb9ad2fbb478b80f",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "full_text"
+    }
+  },
   "3d41f2d0d6671faa8d73e60fdc7c026c557d76c87626cd2b2577d4bd3822ce18": {
     "analysis": {
       "analysis": "作者利用问题结构将正则化AGP方程写成(𝓛_H^2+ηI)A_λ^(η)=−i𝓛_H(G)，其中G=H_C−H_B，算子正定，可当作Hilbert–Schmidt空间中的线性系统；不构造Liouvillian矩阵，而是用符号Pauli交换子直接作用算子；用不精确共轭梯度并在每步后截断Pauli展开，把求解转化为支撑集发现；随后在选出的支撑上做Galerkin重拟合，并用后验残差界认证近似误差。",
@@ -46255,6 +46350,102 @@
       "reading_scope": "full_text"
     }
   },
+  "7222b65ba363025e42104d0f0cde82af17c60fa739da1efaababbc2f89db57be": {
+    "analysis": {
+      "analysis": "作者将问题分析为组合构建与在线选择两个层面：组合构建阶段用增强的 Hydra 过程并引入敏感性采样选择代表性训练子集，以提升跨多数实例的鲁棒性；配置评价采用 best-found fitness 的竞争评分以及基于 ECDF 的近似 AUC 作为随时性能指标；在线选择阶段训练预测模型，仅从搜索轨迹估计候选配置的未来性能，并支持一次性热启动 AS 与保留内部状态的重复 OAS。材料未说明预测模型的具体结构。",
+      "challenges": [
+        "异构实例上单一配置性能波动大",
+        "仅用搜索轨迹预测未来性能而不依赖手工问题特征",
+        "在重复在线选择中保持求解器内部状态以支持无缝切换",
+        "在有限评估预算下构建互补且覆盖代表性实例的组合",
+        "在加权与无权 MaxSAT 赛道及多种 SLS 求解器上保持一致收益"
+      ],
+      "corresponding_authors": [
+        "证据未提供"
+      ],
+      "evidence": [
+        {
+          "claim": "论文针对 SLS 求解器在异构实例和搜索过程中性能波动大的问题，提出组合构建与轨迹感知在线算法选择框架。",
+          "location": "abstract",
+          "quote": "We present a framework for robust MaxSAT local search based on diverse portfolio construction and trajectory-aware online algorithm selection (OAS)."
+        },
+        {
+          "claim": "预测模型仅从搜索轨迹估计候选配置的未来性能，不需要手工问题特征。",
+          "location": "abstract",
+          "quote": "Prediction models have been constructed to estimate the future performance of candidate configurations solely from the search trajectory of solvers, without requiring handcrafted problem-specific features."
+        },
+        {
+          "claim": "框架支持一次性 AS 与保留求解器内部状态的重复在线选择。",
+          "location": "abstract",
+          "quote": "The resulting framework supports both one-shot algorithm selection (AS) and repeated online algorithm selection while preserving the internal states of solvers throughout the optimization process."
+        },
+        {
+          "claim": "在八个求解器-赛道场景中至少七个场景的 AS 或 OAS 平均得分高于最佳单个组合配置。",
+          "location": "abstract",
+          "quote": "Experimental results show that at least one of the proposed AS and OAS achieves a higher average score than the best individual portfolio configuration in seven of the eight evaluated solver-track scenarios, and OAS can further improves one-shot warm-start AS."
+        },
+        {
+          "claim": "组合构建使用增强 Hydra 过程并采用敏感性采样选择实例。",
+          "location": "supplied_full_text",
+          "quote": "Built on a portfolio generated using an enhanced Hydra procedure with sensitivity sampling for selecting instances"
+        },
+        {
+          "claim": "在低分位实例子集上 AS 与 OAS 仍具竞争力。",
+          "location": "supplied_full_text",
+          "quote": "AS and OAS remain competitive with H-Best on this subset, indicating that their benefits are not limited to easy instances."
+        },
+        {
+          "claim": "OAS 在五个场景中进一步优于一次性 AS。",
+          "location": "supplied_full_text",
+          "quote": "while OAS further improves over one-shot AS in five scenarios"
+        }
+      ],
+      "experiments": [
+        "在四种 SLS 求解器上测试，覆盖加权与无权赛道，共八个求解器-赛道场景",
+        "以平均得分为主要指标，比较 AS、OAS 与最佳单个组合配置（H-Best）",
+        "AS 或 OAS 在八个场景中的七个取得高于最佳单个组合配置的平均得分",
+        "OAS 在五个场景中进一步优于一次性热启动 AS",
+        "在全部方法中位得分最低的 30% 实例子集上，AS 与 OAS 仍与 H-Best 具有竞争力",
+        "作者提及仓库提供 CVaR 值且比较结果类似，但材料未给出具体数值"
+      ],
+      "first_affiliation": "LIACS, Leiden University",
+      "insight": "贡献有效性来自将“配置选择”从一次性静态决策转变为基于搜索轨迹的在线决策：轨迹特征能反映当前配置在具体实例与搜索阶段上的相对潜力，且保留求解器内部状态使切换不浪费已积累的搜索信息；组合的多样性提供了互补候选，使在线选择有可切换的空间。",
+      "limitations": [
+        "材料未说明"
+      ],
+      "method": [
+        "构建互补的配置-求解器组合，使不同配置在实例上表现分化",
+        "使用增强 Hydra 过程进行组合构建，并以敏感性采样选取代表性训练实例子集",
+        "以 60 秒预算内 best-found fitness 的竞争评分和近似 AUC 评价配置",
+        "训练预测模型，输入为求解器搜索轨迹，输出候选配置未来性能估计，不依赖手工问题特征",
+        "支持一次性算法选择（AS）作为热启动",
+        "支持重复在线算法选择（OAS），在优化过程中保留求解器内部状态并切换配置"
+      ],
+      "motivation": "已有 SLS 求解器经算法配置后在特定实例集上表现强，但在异构或未见实例上可能意外变差；单一静态配置难以在整个搜索过程中保持强性能，因此需要从静态组合转向动态选择以提升鲁棒性。",
+      "primary_topic": "MaxSAT 随机局部搜索的组合构建与在线算法选择",
+      "relation_to_research": "论文事实：该工作研究 MaxSAT 随机局部搜索的组合构建与基于轨迹的在线算法切换，属于学习辅助搜索与在线算法选择。推测：其“轨迹特征预测+保留状态在线切换”机制可迁移到生产调度中的求解器/启发式/邻域算子选择，例如柔性作业车间或流水车间的局部搜索过程中动态切换邻域或参数配置；迁移需要解决调度解空间的状态表示、轨迹特征设计、切换代价与可行性维护等问题，且论文未在调度问题上验证。",
+      "relevance_score": 7,
+      "setting": "论文研究 MaxSAT 问题上的随机局部搜索（SLS）求解器在异构实例和搜索过程中性能波动大的问题；决策对象是在给定预算内从配置-求解器组合中选择并切换配置，目标不是仅最大化单个实例上的解质量，而是提升跨实例集的平均得分（基于 best-found fitness 的竞争评分）和鲁棒性；关键约束包括仅使用搜索轨迹特征、不依赖手工问题特征、切换时保留求解器内部状态；信息假设为可在线观测搜索轨迹，环境为静态实例集上的动态在线选择过程（搜索过程中可重复切换），训练集为 MaxSAT 竞赛基准。",
+      "tags": [
+        "组合式算法配置",
+        "在线算法选择",
+        "轨迹感知预测",
+        "随机局部搜索",
+        "MaxSAT",
+        "鲁棒性"
+      ],
+      "title_zh": "从静态组合到在线切换：轨迹感知选择的鲁棒 MaxSAT 随机局部搜索",
+      "uncertainty": "全文节选未给出预测模型结构、轨迹特征明细、训练开销、切换频率与具体得分数值；部分结论依赖摘要与节选，无法核实消融细节和统计检验的完整设置。",
+      "why_recommended": "对关注学习辅助搜索、算法配置与在线选择的研究者有参考价值：它展示了如何在不依赖问题特定特征的情况下，用搜索轨迹信号在线切换配置，并以竞争评分和低分位子集评估鲁棒性；这一思路与智能优化中动态算子选择、多智能体/组合式求解策略以及公平预算下的鲁棒性评价有方法层面的可迁移性。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-06T04:42:56.937409Z",
+      "input_hash": "8e18c76f5594802bdeb5e2fef8ea2f583483e1f642500a069773369da4ab5c52",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "full_text"
+    }
+  },
   "7238196f30faee4cca620aae06f23ac83ca124256bc611903f866add8f0c5e6a": {
     "analysis": {
       "analysis": "作者利用编辑过程的马尔可夫结构与终端约束，将可行性门控的终端分布用增广 Tchebycheff 效用定义，并通过 Doob-h 变换把偏好倾斜转化为对编辑过程的引导；为使其可行，用短蒙特卡洛展开近似所需调和函数。",
@@ -46334,6 +46525,99 @@
       "model": "deepseek-v4-flash",
       "prompt_version": "optimization-analysis-v1",
       "reading_scope": "abstract"
+    }
+  },
+  "727a5850fa89e82a6f6421a68a5b50d6946c5bdd1f6db15d0945924389fa69d5": {
+    "analysis": {
+      "analysis": "作者通过分析四种时间约束的共性——均表现为延迟工序开始——将它们统一为对工序开始时间的附加延迟，并设计约束描述符来参数化这些延迟。基于此，作者构建了共同的状态转移、动作掩码和完工时间估计器，并证明估计器是部分调度任意可行完成的下界，且在调度完成时精确。这一性质使得逐步奖励（基于估计器的减少量）与最终完工时间对齐，且初始化与动作无关。作者还分析了不同约束对调度结构的影响，指出最小时间滞后会改变调度决策中的工件竞争关系，因此共享网络在无约束组合下可能需要更多训练暴露。",
+      "challenges": [
+        "不同时间约束对调度结构的影响不同（例如最小时间滞后会改变哪些工件在调度决策中竞争），单一网络难以在所有组合上均达到专家水平。",
+        "共享网络需要同时学习多种约束模式，训练暴露不足可能导致在部分组合（如无约束或仅机器不可用窗口）上性能下降。",
+        "构造一个对所有可行完成都是下界且终止时精确的完工时间估计器，需要证明其正确性，且要兼容所有四种约束。",
+        "部署时需要配置检查和调度验证，以确保新规则组合下的策略输入和输出正确。"
+      ],
+      "corresponding_authors": [
+        "Wei Zhang"
+      ],
+      "evidence": [
+        {
+          "claim": "四种时间约束共享延迟工序开始的属性，因此可用统一的状态转移、动作掩码和估计器。",
+          "location": "abstract",
+          "quote": "By exploiting their shared property of delaying operation starts, PACT uses a constraint descriptor to configure a common state transition, action mask, and makespan estimator across all 16 combinations."
+        },
+        {
+          "claim": "估计器被证明是部分调度任意可行完成的下界，且在终止时精确。",
+          "location": "abstract",
+          "quote": "The estimator is proven to lower-bound the makespan of every feasible completion of a partial schedule and to be exact at termination, supporting an aligned undiscounted stepwise reward with action-independent initialization."
+        },
+        {
+          "claim": "单一策略在14/16组合上与专家策略完工时间等效（1% margin），包括4个未见过组合。",
+          "location": "abstract",
+          "quote": "a single policy trained on 12 combinations achieves makespan equivalence to combination-specific specialists within a 1% margin on 14 of the 16 combinations, including all four unseen during training."
+        },
+        {
+          "claim": "在80模块批次上，策略的完工时间比专家策略低3.18%，比最佳调度规则低4.01%。",
+          "location": "abstract",
+          "quote": "For 80-module production batches, its makespans are on average 3.18% and 4.01% lower than those of the specialists and the best of four dispatching rules, respectively."
+        },
+        {
+          "claim": "单独训练的PACT策略在六个公开测试集上汇总分析与专家策略等效或非劣。",
+          "location": "abstract",
+          "quote": "A separately trained PACT policy achieves equivalence or non-inferiority to its specialists in pooled analyses of six public test sets."
+        }
+      ],
+      "experiments": [
+        "在模拟模块化建筑工厂基准上，单一策略在16种组合中的14种上与组合特定专家策略的完工时间差异在1%以内（包括全部4种训练中未见的组合）。",
+        "在80模块生产批次上，该策略的完工时间平均比专家策略低3.18%，比四种调度规则中最好的低4.01%。",
+        "在六个公开测试集上，单独训练的PACT策略在汇总分析中与专家策略等效或非劣。",
+        "与预算共享的专家策略相比，单一策略在汇总上领先0.63%（置信区间[-0.78, -0.49]），且在所有组合上不差于预算共享专家。",
+        "消融实验表明，仅使用终端奖励会导致更高的完工时间；单规则控制策略（仅训练单约束）在所有多约束组合上与PACT等效。",
+        "作者报告了统计协议，使用97.5%置信区间以控制多次比较的错误率。",
+        "实验未测量在工厂硬件上的墙钟时间截止约束下的性能排名，也未测试多参数联合变化的敏感性。"
+      ],
+      "first_affiliation": "新加坡理工大学（Singapore Institute of Technology）",
+      "insight": "四种时间约束虽然形式不同，但共享一个本质属性：它们都只会延迟工序的开始时间。因此，可以用一个统一的约束描述符来配置共同的状态转移、动作掩码和完工时间估计器，从而避免为每种组合单独设计网络结构或训练多个策略。关键在于估计器被证明是部分调度任意可行完成的下界，且在终止时精确，这使得无折扣的逐步奖励与最终完工时间对齐，从而支持单一策略在多种约束下稳定学习。",
+      "limitations": [
+        "证据仅来自一个合成工厂基准，加工时间、准备时间、窗口和释放日期均为估计或生成数据。",
+        "研究比较的是调度质量，未测量在工厂硬件上墙钟时间截止约束下的方法排名。",
+        "敏感性研究仅一次测试一个参数，联合变化未测试。",
+        "配置检查中的某些检查（如C4、C7）在工厂修订场景下未测试。",
+        "最佳已知完工时间主要来自从最佳调度规则出发的参考搜索，可能不是真正最优。",
+        "研究限于所训练的时间规则类型和参数范围，新规则类型需要实现和训练。"
+      ],
+      "method": [
+        "使用深度强化学习训练构造式调度策略，按序贯决策生成调度方案。",
+        "设计约束描述符，将四种时间规则编码为统一表示，用以配置状态转移、动作掩码和完工时间估计器。",
+        "构建完工时间估计器，并证明其是部分调度任意可行完成的下界，且在终止时等于实际完工时间。",
+        "采用基于估计器减少量的无折扣逐步奖励，且奖励初始化与动作无关，以对齐最终完工时间。",
+        "使用图神经网络（GNN）或类似结构处理工序-机器关系，具体网络结构材料未详细说明。",
+        "在训练时混合12种约束组合（16种中除去4种作为未见过测试），单一策略在所有组合上共享参数。",
+        "部署时引入配置检查和独立实现的调度验证器，以支持实际应用。"
+      ],
+      "motivation": "现有深度强化学习调度策略通常在固定的时间约束配置下训练，当工业需求变化（如增加或改变时间规则）时，策略无法直接复用，需要为每种约束组合单独训练专家策略。这导致部署成本高、灵活性差。论文旨在设计一个统一策略，能够适应多种时间约束组合，并保持与专家策略相当的调度性能。",
+      "primary_topic": "深度强化学习求解带复杂时间约束的柔性作业车间调度",
+      "relation_to_research": "该论文直接研究柔性作业车间调度问题，并利用深度强化学习构建构造式调度策略，与当前研究主题高度相关。其核心贡献——通过约束描述符统一多种时间约束、设计下界估计器对齐奖励、单一策略适应多约束组合——可直接迁移到生产调度中的动态扰动、多约束场景。论文对约束可行性、求解质量和公平计算预算（与专家策略相同训练更新次数）的关注也符合本研究画像。迁移到其他调度问题（如流水车间、分布式制造）需要验证约束描述符的表达能力和估计器下界性质是否成立，这属于推测，需要进一步研究。",
+      "relevance_score": 9,
+      "setting": "研究设定为柔性作业车间调度问题（FJSP），决策对象为工序的机器分配与排序。目标是最小化最大完工时间（makespan）。关键约束包括四种可组合的时间规则：最小时间滞后（minimum time lags）、附加的序列相关准备时间（sequence-dependent setup times）、机器不可用窗口（machine unavailability windows）和工件释放日期（job release dates）。这四种约束各自可独立激活，组合出16种配置。环境为静态的模拟模块化建筑工厂，信息假设为确定性的加工时间、准备时间、窗口和释放日期，材料未说明动态或随机事件。",
+      "tags": [
+        "柔性作业车间调度",
+        "深度强化学习",
+        "时间约束",
+        "统一策略",
+        "完工时间估计",
+        "动作掩码",
+        "调度规则"
+      ],
+      "title_zh": "面向柔性作业车间可组合时间规则统一策略学习",
+      "uncertainty": "由于仅提供了摘要和部分全文节选，论文中网络结构的具体细节（如GNN层数、特征维度）、训练超参数、部分实验结果表格未完整呈现，因此对方法细节和实验结果的解读可能存在不完整之处。此外，论文使用模拟工厂基准，实际工业场景的迁移效果尚不确定。",
+      "why_recommended": "该论文为深度强化学习调度策略的泛化性和可复用性提供了新思路：不是为每种约束组合单独训练，而是通过统一表示和理论保证的估计器实现单一策略跨组合。其方法设计（约束描述符、下界估计器、动作掩码）和实验协议（与专家策略、调度规则、预算共享基线比较）对研究学习辅助搜索和智能优化具有参考价值。论文明确讨论了局限性，并强调了配置验证和部署检查，符合严谨的工程化研究导向。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-06T04:42:46.837784Z",
+      "input_hash": "066dd6187f8ac05bfd84409909d1a379b36a93d014edeaa69c4aa6273bedb2ed",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "full_text"
     }
   },
   "728273700d9b0c6038dda657664aa7e76c9c3b454d4288448a26b2e812edb8b0": {
@@ -59324,6 +59608,93 @@
       "model": "deepseek-v4-flash",
       "prompt_version": "optimization-analysis-v1",
       "reading_scope": "abstract"
+    }
+  },
+  "902e814d9f6f760750418c8f026fe40f75aee3b10c3bc16501ba489da0acf05a": {
+    "analysis": {
+      "analysis": "作者先将问题形式化为 DARP-SC 并引入随承诺时间递减的接受概率，然后把期望收益写成对需求实现的求和，从而导出基于事件（每个非空实现一个路径子问题）的精确混合整数模型；通过 #P-难性证明说明精确评估不可行，进而用样本平均近似与先验（a-priori）近似替代期望。材料未说明其如何利用分解或下界强化求解。",
+      "challenges": [
+        "即使评估给定承诺向量的期望收益已是 #P-难，说明目标函数本身难以精确计算",
+        "每个非空需求实现都需要一个路径子问题，事件数随客户数指数增长",
+        "接受概率依赖承诺，导致不确定性分布依赖第一阶段决策，破坏常规随机规划假设",
+        "精确模型的下界松弛较弱，难以扩展到较大规模实例"
+      ],
+      "corresponding_authors": [
+        "Julian Golak"
+      ],
+      "evidence": [
+        {
+          "claim": "问题被形式化为带服务承诺的拨召出行问题，客户接受概率随承诺时间递减",
+          "location": "abstract",
+          "quote": "We formalise this trade-off for a fleet of capacitated vehicles as the Dial-a-Ride Problem with Service Commitments (DARP-SC). Every customer accepts the announced commitment with a probability that decreases in the committed time"
+        },
+        {
+          "claim": "评估承诺向量的期望收益已是 #P-难",
+          "location": "abstract",
+          "quote": "We prove that already evaluating the expected revenue of a commitment vector is #P-hard."
+        },
+        {
+          "claim": "方法包括精确混合整数模型、先验模型与样本平均近似",
+          "location": "abstract",
+          "quote": "We develop an exact mixed-integer formulation, an a-priori formulation, and a sample average approximation."
+        },
+        {
+          "claim": "关键词表明其为两阶段随机规划与决策依赖不确定性",
+          "location": "supplied_full_text",
+          "quote": "ridepooling, dial-a-ride problem, service commitments, two-stage stochastic programming, decision-dependent uncertainty, sample average approximation"
+        },
+        {
+          "claim": "作者明确列出静态模型、线性接受函数、最优性证明规模与免费拒绝等局限",
+          "location": "supplied_full_text",
+          "quote": "The model is static, with all requests known when the commitments are announced, and customers decide independently according to acceptance functions that the provider knows."
+        }
+      ],
+      "experiments": [
+        "基于 2016 年 6 月 8 日纽约黄色出租车记录构造曼哈顿实例，请求数最多 50、车辆 5 辆，接受概率为线性",
+        "精确模型在 5 小时计算时间内对所有 4、5 个请求实例及 53% 的 6 请求实例证明最优",
+        "SAA（N=100）在最多 20 个请求时平均位于已知最优收益的 0.5% 以内，统计上界表明平均在最优值 1.2% 以内（95% 置信）",
+        "先验模型对所有实例（含 50 请求、平均 21 秒）在数秒内求解，损失 1–6%",
+        "收益最优承诺只服务 52–77% 的接受客户，服务全部接受客户最多损失 6% 收益",
+        "最优统一绕行容许量相对优化承诺损失 10–15% 收益，且该损失仅在小型实例上随负载增长"
+      ],
+      "first_affiliation": "Institute of Operations Management, University of Hamburg Business School, Hamburg, Germany",
+      "insight": "贡献的有效性来自把“公布承诺—客户随机接受—事后选客路径”刻画为两阶段随机规划，使承诺向量同时充当需求筛选与路径松紧的控制杠杆；由此收益最优解会刻意只服务部分接受客户，而个体化承诺比统一绕行容许量更有效地利用拼车与需求之间的张力。",
+      "limitations": [
+        "模型是静态的，公布承诺时所有请求已知，客户按提供方已知的接受函数独立决策",
+        "仅使用线性接受函数（仅改变斜率），实例最多 50 个请求",
+        "仅在 5 个请求以内对所有实例证明最优，更大规模的质量结论依赖已知最好值与统计界",
+        "模型中拒绝已接受客户无成本，但实际会损害提供方声誉"
+      ],
+      "method": [
+        "定义 DARP-SC：第一阶段选择承诺向量，客户按递减接受概率独立接受，第二阶段在承诺内选择收益最大化的服务子集并规划容量受限车辆路径",
+        "证明评估承诺向量期望收益的 #P-难性",
+        "建立精确的基于事件的混合整数规划：对每个非空需求实现设置一个路径子问题",
+        "提出先验（a-priori）近似模型，直接以确定性近似替代期望并保证服务所有接受客户",
+        "提出样本平均近似（SAA），用 N=100 个抽样场景近似期望收益"
+      ],
+      "motivation": "共享出行中，过紧的到达承诺能吸引需求但压缩拼车空间，过宽的承诺便于路径规划却损失需求；已有 DARP 文献未在客户决策前联合优化对全部客户的承诺到达时间，因此需要形式化这一权衡并给出求解方法。",
+      "primary_topic": "随机需求下拨召出行问题的服务承诺与两阶段随机优化",
+      "relation_to_research": "该文属于随机需求下的路径与调度优化，与生产调度共享“先承诺后实现、承诺影响需求/可行性”的两阶段结构，但未使用神经网络、强化学习或学习辅助搜索；对 AI4OR 研究者而言，可作为决策依赖不确定性、样本平均近似与精确/近似模型对比的基准问题。推测：若要迁移到柔性作业车间或生产运输协同，需要把“承诺向量—接受概率”映射为交期承诺或产能预留与订单到达/接受行为，并处理多阶段动态重优化；这一迁移设想并非作者结论。",
+      "relevance_score": 5,
+      "setting": "研究共享出行（ridepooling）场景：拥有多辆容量受限车辆的提供方，在全部请求已知（静态）的条件下，须在客户决定是否预订之前为每位客户公布到达时间承诺（service commitment）；具有不同起终点的客户可共享车辆，因此实际到达时间取决于共同乘车的其他客户。目标为最大化总期望收益，收益由客户接受概率（随承诺时间/绕行增大而下降）与服务子集决策共同决定，约束包括车辆容量、时间窗与承诺时间内的服务可行性。需求按给定接受概率随机实现，属于决策依赖不确定性的两阶段随机优化问题。",
+      "tags": [
+        "dial-a-ride problem",
+        "服务承诺",
+        "两阶段随机规划",
+        "决策依赖不确定性",
+        "样本平均近似",
+        "收益管理"
+      ],
+      "title_zh": "随机需求下带服务承诺的拨召出行问题",
+      "uncertainty": "论文与当前研究的核心方法（神经网络、强化学习、进化算法）无交集，相关性评分偏低且依赖迁移设想；节选未给出精确模型与 SAA 的完整公式细节，方法要点的描述受限于摘要与片段。",
+      "why_recommended": "虽然与神经网络辅助求解无直接关系，但其对“决策影响需求、期望目标 #P-难、精确模型 vs SAA vs 快速近似”的完整论证，为智能优化研究提供了可借鉴的问题建模范式、公平计算预算下的基线比较方式，以及承诺/交期类决策的收益—可行性权衡分析；其中“收益最优只服务部分客户”的结论对调度中的订单接受与交期承诺研究有类比价值。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-06T04:43:00.308804Z",
+      "input_hash": "a5ff977b53c930319983b45d171d86be4dbf5008bbc6a713c8083835a789ad15",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "full_text"
     }
   },
   "9077faee615c5b3a7972643b6ef7db7354f0b42c5636fd689c10cef39d16d677": {
