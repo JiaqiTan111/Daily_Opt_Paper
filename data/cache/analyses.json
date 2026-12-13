@@ -115806,6 +115806,92 @@
       "reading_scope": "abstract"
     }
   },
+  "fc5f7d5315a1a6dad7883d784c2f94c5f203d481cf398399a253ddb154c62a39": {
+    "analysis": {
+      "analysis": "作者将VIO的两个关键设计选择（视觉前端调度与视觉-惯性融合）形式化为序贯决策任务，并分别用轻量RL智能体求解；通过IMU-only的Select Agent对整条VO流水线做门控以减少调用，再以监督网络先估计鲁棒速度状态、由RL策略自适应融合完整(p, v, q)状态。材料未说明作者是否使用问题分解、下界或图表示等更具体的结构分析。",
+      "challenges": [
+        "优化类VIO的VIBA计算负担大，难以在资源受限平台实时运行",
+        "滤波类方法存在线性化误差与噪声累积导致漂移",
+        "端到端深度学习在精度与泛化上仍不及成熟优化框架",
+        "混合方法仍受制于其所依赖的VIBA瓶颈",
+        "需要在仅依赖高频IMU信息的条件下做出视觉前端调度决策"
+      ],
+      "corresponding_authors": [
+        "Guangbin Dou（gdou@seu.edu.cn）"
+      ],
+      "evidence": [
+        {
+          "claim": "论文将VIO中的两个设计选择建模为序贯决策问题并用轻量强化学习智能体求解",
+          "location": "abstract",
+          "quote": "we cast two key design choices in modern VIO, when to run the visual frontend and how strongly to trust its output, as sequential decision problems, and solve them with lightweight reinforcement learning (RL) agents."
+        },
+        {
+          "claim": "Select Agent仅基于高频IMU数据对整个VO流水线做门控",
+          "location": "abstract",
+          "quote": "a Select Agent intelligently gates the entire VO pipeline based only on high-frequency IMU data"
+        },
+        {
+          "claim": "复合Fusion Agent先用监督网络估计速度状态，再由RL策略融合完整状态",
+          "location": "abstract",
+          "quote": "a composite Fusion Agent that first estimates a robust velocity state via a supervised network, before an RL policy adaptively fuses the full (p, v, q) state"
+        },
+        {
+          "claim": "实验显示最高快1.77倍且使用更少GPU显存，并取得最优平均ATE",
+          "location": "abstract",
+          "quote": "it attains the best average ATE while running up to 1.77 times faster and using less GPU memory"
+        },
+        {
+          "claim": "作者未来工作包括削弱对优化后端依赖并研究外参失准与严重VO中断下的鲁棒性",
+          "location": "supplied_full_text",
+          "quote": "Future work will further weaken the dependence on optimization backends and study robustness under extrinsic miscalibration and severe VO outages."
+        }
+      ],
+      "experiments": [
+        "在EuRoC MAV与TUM-VI数据集上评估，指标包括SE(3)对齐的ATE（米）、尺度误差、吞吐率FPS与峰值GPU显存",
+        "统一评估下相比先前基于GPU的VO/VIO系统取得更优的精度-效率-内存折中：平均ATE最优，运行最高快1.77倍且使用更少GPU显存",
+        "与经典优化类VIO系统相比保持有竞争力的轨迹精度，同时显著降低计算负载",
+        "结论称相比ORB-SLAM3后端平均代价降低9.5倍",
+        "在TUM-VI上与VINS、OKVIS、DM-VIO比较平均ATE：Ours 0.80、DM-VIO 0.77、VINS 0.94、OKVIS 1.22",
+        "对模糊扰动进行测试：DPVO的ATE从干净序列0.137 m升至5%与10%模糊下的0.174 m与0.192 m，本方法也有退化但绝对误差更低",
+        "材料未说明完整消融、训练开销与公平计算预算的细节"
+      ],
+      "first_affiliation": "东南大学（Southeast University）",
+      "insight": "把VIO中“何时跑视觉前端”和“多强地信任视觉输出”这两个设计选择建模为序贯决策问题，用轻量强化学习策略学习长时程、代价感知的调用与融合策略，从而在保留VIBA作为后端的前提下削减其调用次数与负担，实现更优的精度-效率-内存折中。",
+      "limitations": [
+        "作者在结论中提出未来工作将进一步削弱对优化后端的依赖，并研究外参失准与严重VO中断下的鲁棒性，表明这些情形当前尚未充分解决"
+      ],
+      "method": [
+        "将VO调度与视觉-惯性融合建模为序贯决策问题，用轻量RL智能体求解",
+        "Select Agent仅基于高频IMU数据决定何时运行整个VO流水线，从而对VO流水线做门控",
+        "复合Fusion Agent先通过监督网络估计鲁棒速度状态",
+        "再由RL策略自适应融合完整的(p, v, q)状态",
+        "视觉网络先在大规模合成TartanAir数据集上预训练，再在各自数据集的单条验证序列上微调IMU偏置估计器与两个RL智能体"
+      ],
+      "motivation": "滤波类VIO高效但存在漂移，优化类VIO精度高却依赖计算昂贵的VIBA，难以部署在资源受限的边缘设备；端到端深度学习精度与泛化不足，混合方法仍受同一VIBA瓶颈制约。因此作者不打算彻底移除VIBA，而是降低其调用频率与强度。",
+      "primary_topic": "视觉惯性里程计中基于强化学习的计算开销自适应调度与融合",
+      "relation_to_research": "该文属于机器人状态估计中的学习辅助调度与融合，核心是强化学习智能体在计算代价约束下决定何时调用昂贵优化模块（VIBA）。这与AI4OR中“学习辅助搜索/求解器调用调度”“代价感知的求解资源分配”在机制层面同构，但论文本身不涉及生产调度、组合优化或约束可行性。推测：其“由轻量策略决定何时触发昂贵精确求解、并由监督网络提供先验再由RL融合”的框架，或可迁移为生产调度中滚动重优化触发与多源解融合的机制，但迁移需要重新定义状态、动作与代价信号，并验证约束可行性与解质量，这些均非作者结论。",
+      "relevance_score": 3,
+      "setting": "该文研究视觉惯性里程计（VIO）在资源受限平台上的精度-效率-内存权衡问题：决策对象包括何时运行整个视觉前端（VO流水线）以及如何融合视觉与惯性状态，目标是在尽量少调用视觉惯性光束法平差（VIBA）的前提下保持轨迹精度并降低计算与显存开销；关键约束是VIBA计算代价高，信息假设为Select Agent仅依赖高频IMU数据做门控决策，环境是机器人与AR场景下的在线序贯决策过程；数据集含EuRoC MAV与TUM-VI，材料未说明是否考虑显式动态扰动建模。",
+      "tags": [
+        "双智能体强化学习",
+        "视觉惯性里程计",
+        "计算代价感知调度",
+        "视觉前端门控",
+        "状态融合",
+        "资源受限平台"
+      ],
+      "title_zh": "面向自适应与代价感知视觉惯性里程计的双智能体强化学习",
+      "uncertainty": "材料为全文节选，部分正文（如方法细节、完整实验表与消融）被截断；未提供训练开销、公平计算预算与完整消融的证据，因此对方法有效性与泛化的判断存在不确定性；相关性评分基于机制邻近而非领域相同。",
+      "why_recommended": "对关注“学习策略门控昂贵优化调用”的研究者有机制参考价值：论文把“何时调用重型优化后端”和“多强信任其输出”显式建模为强化学习序贯决策，并同时报告精度、吞吐与显存的折中，这种代价感知的调用策略设计思路可启发生产调度中的重调度触发与求解预算分配研究；但其应用域为视觉惯性里程计，与当前研究方向仅有机制层面的邻近性，因此相关性有限。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-13T20:26:05.089919Z",
+      "input_hash": "65b138ec2c97e8c5016e41ee423cb44225780bf56813226470ee36946013cf48",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "full_text"
+    }
+  },
   "fca96b7155af46761f0cf8ced36d707b0cea294d42614dd06f161250ea11b466": {
     "analysis": {
       "analysis": "作者将人群健康分层问题重新形式化为多治疗因果排序问题，明确区分临床需求、治疗收益与资源约束分配三个层面。在此基础上，每个临床上可接受的治疗强化都与维持当前路径进行比较，以构造治疗-对照的增量收益信号。利用双重稳健因果信号与孪生神经排序模型结合，并通过对比表示预训练学习跨护理过渡的共享表示，从而支撑容量约束下的优先级排序。摘要未具体说明作者是否利用问题结构进行分解、下界推导或图表示。",
@@ -117198,6 +117284,102 @@
       "reading_scope": "abstract"
     }
   },
+  "feb583a63099cb79712d11f49dde6ef0053128180aaa6b32c4bc6eaed7559da9": {
+    "analysis": {
+      "analysis": "作者以物理势能模型（弹性网络、六次多井势、钉扎晶格、无序场、Landau型转变）作为源函数构造起点，利用物理项带来的可识别坐标交互与局部盆地结构；随后用光滑放置映射将已知极小点移至指定内部位置，并用紧支撑保体积变换生成同一源的等价非线性表示；通过命题与附录给出数学性质，再用数值检查（在解析极小点处评估、逆映射一致性、源与表示目标值相等、有限差分Jacobian行列式偏离1的程度）验证实现一致性；实验上按维度、评估预算、目标精度和参考优化器展开诊断，并做源配对自助统计与外部基准对比。",
+      "challenges": [
+        "如何构造既物理可解释又具解析已知全局最优的连续黑箱目标函数族",
+        "如何设计光滑、保体积且保持临界点结构的坐标表示变换",
+        "如何保证数值实现严格满足所声称的数学性质",
+        "如何在难度指标饱和（如目标命中率为零）时仍能区分算法表现",
+        "如何与BBOB、GNBG、MA-BBOB等既有基准进行有意义的定位比较"
+      ],
+      "corresponding_authors": [
+        "Rohit Salgotra"
+      ],
+      "evidence": [
+        {
+          "claim": "论文提出一个面向连续黑箱优化的可配置物理推导基准生成器，包含五类能量族",
+          "location": "abstract",
+          "quote": "This paper introduces PHYBORA, a configurable physics-derived benchmark generator for continuous black-box optimization, comprising five energy families: elastic networks, sextic multiwell potentials, pinned lattices, disordered fields, and Landau-type transitions."
+        },
+        {
+          "claim": "生成器提供可解释物理控制、已知全局最优与光滑保体积变换，保持临界点结构和均匀采样适应度分布",
+          "location": "abstract",
+          "quote": "The generator provides interpretable physical controls, known global optima, and smooth, volume-preserving transformations that preserve critical-point structure and uniform-sampling fitness distributions."
+        },
+        {
+          "claim": "3100个配置全部通过预定义数值检查，并给出具体误差量级",
+          "location": "supplied_full_text",
+          "quote": "Every one of the 3,100 tested configurations satisfied the predefined checks. The largest error in objective value at a known minimizer was"
+        },
+        {
+          "claim": "十维钉扎晶格上目标命中率饱和为零，但连续z分数仍区分优化器",
+          "location": "supplied_full_text",
+          "quote": "All four reference optimizers miss the primary target on held-out ten-dimensional identity sources, yet their mean terminal"
+        },
+        {
+          "claim": "与既有基准的优化器响应模式存在大量重叠",
+          "location": "abstract",
+          "quote": "Comparisons with BBOB, GNBG, and MA-BBOB reveal substantial overlap in optimizer-response patterns."
+        },
+        {
+          "claim": "作者明确说明更大维度、不同求解器组合与调优或更长搜索可能改变难度排序",
+          "location": "supplied_full_text",
+          "quote": "Larger dimensions, different solver portfolios, and tuned or longer-horizon searches may produce different difficulty orderings."
+        }
+      ],
+      "experiments": [
+        "预先设计的3,100个配置全部通过数值检查；已知极小点处目标值最大误差6.50×10^-17，逆映射重构误差与有限差分Jacobian行列式误差分别至多1.55×10^-15与2.68×10^-9；源—表示对应目标值精确一致，实例可确定性复现",
+        "生成的算例呈现反差明显的难度区域，并有依赖维度和目标精度的算法响应差异",
+        "二维无序场中命中率在82.8%至87.5%之间；十维无序场中CMA-ES、DE、ES、随机搜索命中率分别为51.6%、10.9%、15.6%、0.0%",
+        "十维恒等表示钉扎晶格上四种参考优化器均未命中主目标，平均终端z分数为CMA-ES 0.1156、DE 0.1634、ES 0.1985、随机搜索0.2336，说明目标命中率饱和时连续最优间隙仍可区分算法",
+        "与BBOB、GNBG、MA-BBOB的优化器响应模式存在大量重叠",
+        "作者指出表示变化的影响有限（对受评估的表示变化系统敏感性有限）；更大的维度、不同求解器组合与调优或更长搜索预算可能改变难度排序"
+      ],
+      "first_affiliation": "AGH University of Krakow, Poland",
+      "insight": "其有效性来自将测试函数拆成两类可独立操控的因子：物理能量族决定景观机制（恢复力、周期基底、空间异质性、对称性变化等），而光滑、保体积的坐标变换只改变表示。由于后者保持目标值、内部驻点结构与均匀采样适应度分布，研究者可以把“机制变化导致的难度”与“坐标表示导致的算法敏感性”分开归因，从而使基准从单纯比较性能转向受控的机制调查。",
+      "limitations": [
+        "表示变化效应的经验证据有限：结果对受评估的表示变化仅显示有限的系统性敏感性",
+        "200D预算下配方间对比并非单参数因果干预",
+        "Landau型家族可接受的全局极小点数量随区域变化",
+        "更大维度、不同求解器组合以及调优或更长搜索可能产生不同的难度排序"
+      ],
+      "method": [
+        "五类物理能量族作为可配置源景观，每类在固定盒子上定义并具解析已知的零值全局最优",
+        "光滑放置映射把已知极小点移动到指定内部位置",
+        "紧支撑、保体积坐标变换生成同一源的等价表示，保持目标值、内部驻点结构与均匀采样适应度分布",
+        "给出并证明相关数学性质（关键点结构保持、适应度分布不变性等），辅以附录中的解析论证",
+        "对预定义的3,100个配置做数值验证：极小点处目标值、逆映射重构、源—表示对应目标值一致性与有限差分Jacobian行列式检查",
+        "以维度、评估预算、目标精度结合参考优化器（CMA-ES、DE、ES、均匀随机搜索）刻画难度区域与算法—问题交互",
+        "以算法—维度交互表、家族—维度—算法命中率网格和连续最优间隙z分数进行诊断，并用源配对自助区间（20,000次重采样）检验算法差异稳健性",
+        "与BBOB、GNBG、MA-BBOB在优化器响应模式上做对比"
+      ],
+      "motivation": "现有基准生成器虽能做可复现比较，但景观特征与可解释的问题机制、搜索行为之间的联系仍难建立，难度往往只能通过数值描述符或聚合难度分数理解，作者希望构造源景观变化可追溯到显式机制的生成器。",
+      "primary_topic": "连续黑箱优化的可配置基准生成器与适应度景观机制分析",
+      "relation_to_research": "该论文属于连续黑箱优化基准构造与景观分析，与智能优化中的进化/群体算法评估方法学直接相邻：其“物理机制可解释控制 + 保结构表示变换”思路可为生产调度等约束优化问题的实例生成与难度归因提供借鉴，例如按车间规模、加工时间分布、松弛度等机制参数化生成实例，并分离“实例结构变化”与“编码/表示变化”（推测）。但论文不涉及离散调度、FJSP、分布式制造、动态扰动、多目标约束、神经网络/强化学习/智能体求解，也未讨论约束可行性、学习辅助搜索或数学规划结合；迁移到生产调度需要补充离散可行域、约束处理与调度特有多目标评价，属于推测性迁移而非作者结论。",
+      "relevance_score": 4,
+      "setting": "研究面向连续黑箱全局优化，决策对象是构造具有可解释源参数与已知全局最优的测试目标函数族；目标是为优化算法提供可控制、可复现的评估基准，并分离“物理景观机制变化”与“坐标表示变化”两类因素；关键性质包括固定盒子上的定义、解析已知的零值全局最优、光滑保体积变换保持临界点结构与均匀采样适应度分布；信息假设为无需物理模拟器、仅通过黑箱采样评估；环境为静态连续搜索空间，维度、评估预算与目标精度作为实验因素，动态扰动材料未说明。",
+      "tags": [
+        "基准生成器",
+        "黑箱优化",
+        "适应度景观",
+        "表示不变性",
+        "进化计算",
+        "物理势能模型"
+      ],
+      "title_zh": "PHYBORA：面向优化区域分析的物理推导基准生成器",
+      "uncertainty": "全文为节选，缺少部分公式、命题细节与完整实验表格；因此方法要点仅依据节选可确认的内容，实验数字仅采用文中明确给出的结果，未对未展示的消融、训练开销或统计细节作推断。",
+      "why_recommended": "对关注算法评测公平性、难度归因和表示敏感性的研究者，本文提供了“机制参数与表示参数分离”的受控基准设计范式，以及数字验证、维度分辨诊断和连续质量指标（z分数）的评估实践；这些方法学要素可启发生产调度实例生成器与学习辅助搜索的评测设计，但其本身不是调度或AI4OR方法论文，故相关性有限。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-13T20:25:48.921460Z",
+      "input_hash": "9794a69771b12ad376db41e53e592ebddfc09eac3e8f275cb719cd0f88b8913f",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "full_text"
+    }
+  },
   "fee1fbe0810b1ed0a070081e889927ad3dafcb8a23c00886947bde9b39242e39": {
     "analysis": {
       "analysis": "材料未详细说明作者如何从理论上分析问题，但摘要表明作者将生成式排序重新表述为物品与位置之间的二部匹配问题，利用匈牙利算法求解最优分配。这种表述利用了排列的约束结构，将解码从生成问题转化为优化问题。作者进一步通过系统研究训练信号和骨干适配，分解了架构、训练信号和骨干适配的贡献，以理解各因素对质量和速度的影响。",
@@ -117262,6 +117444,94 @@
       "model": "deepseek-v4-flash",
       "prompt_version": "optimization-analysis-v1",
       "reading_scope": "abstract"
+    }
+  },
+  "fef8e072b04d8fe1737f23417bb8a575dd7d5aaf9a87423e605f012c38c564b9": {
+    "analysis": {
+      "analysis": "材料显示，作者从“搜索能力与可到达状态”的关系切入分析问题：在无约束情形下目标改进是直接的搜索判据，而在功能约束下反馈还携带可行性信息，因此有效搜索需要协调二者，且二者的交互随问题与区域变化。作者进一步把约束搜索的困难分解为两个环节：一是到达预训练策略能够有效施展的搜索状态，二是利用这些策略改进可行解；合作式种群演化被用来连接这两个环节，因为预训练提议进入种群后会改变后续生成提议的状态，从而把学习到的动作与完整约束优化结果连成轨迹，为策略适配提供经验。材料未说明作者是否使用下界、图表示或显式的理论分析。",
+      "challenges": [
+        "功能约束改变了有效搜索的判据，即使目标地形固定，预训练习得的无约束策略与约束搜索需求之间仍存在错配",
+        "目标改进与可行性探索之间的权衡随问题与搜索区域显著变化，难以用单一规则处理",
+        "若要在预训练阶段覆盖多样的目标—约束交互，会显著增加训练分布构造的维度与成本",
+        "预训练策略在独立约束搜索中可能无法到达其擅长处理的状态，导致其能力无法被观察和利用",
+        "如何在不破坏预训练策略的前提下，把合作搜索经验转化为策略改进，并保证改进不局限于原合作环境"
+      ],
+      "corresponding_authors": [
+        "证据未提供"
+      ],
+      "evidence": [
+        {
+          "claim": "预训练优化器在功能约束下存在搜索需求错配，需要协调目标改进与可行性探索",
+          "location": "abstract",
+          "quote": "Pretrained optimizers generalize across diverse objective landscapes, yet functional constraints can change the requirements of effective search even for a fixed objective."
+        },
+        {
+          "claim": "CT 在保持预训练策略冻结的情况下协调预训练与种群引导搜索",
+          "location": "abstract",
+          "quote": "Constraint-aware transfer (CT) coordinates pretrained and population-guided search while keeping pretrained policies frozen."
+        },
+        {
+          "claim": "策略适配通过合作搜索结果的组相对比较细化策略",
+          "location": "abstract",
+          "quote": "Trajectory-based policy adaptation further refines these policies through group-relative comparisons of cooperative search outcomes."
+        },
+        {
+          "claim": "CT 将平均可行率从 52.7% 提升至 86.7%",
+          "location": "abstract",
+          "quote": "Across four pretrained optimizers, CT increases the average feasibility rate from 52.7% with rule-based constraint handling to 86.7%."
+        },
+        {
+          "claim": "POTA-A2M 在所评估的约束基准上取得最佳总体平均排名",
+          "location": "abstract",
+          "quote": "POTA-A2M achieves the best overall average rank across the evaluated constrained benchmarks."
+        }
+      ],
+      "experiments": [
+        "RQ1（可行性）：在四种预训练优化器上，CT 将平均可行率从基于规则约束处理的 52.7% 提升到 86.7%",
+        "策略适配在原始合作搜索环境之外带来进一步优化收益；POTA-A2M 在所评估的约束基准上取得最佳总体平均排名",
+        "阶段对比（表6）：以 CT 对比 Stage I 与 Original、Continued 对比 Stage II 与 Stage I，报告各优化器的胜/平/负计数（如 A2M 为 64/55/53 与 52/46/48，POM 为 59/58/55 与 48/44/54），显示迁移与继续适配均有正向胜/负平衡",
+        "消融（表5）：与严格种群、宽松种群、无共享更新、均匀供体选择以及固定分配比例 p_L=0.1/0.2/0.3 等变体比较胜/平/负计数，用于说明种群组织与搜索分配设计的贡献",
+        "终止性能（表3）：POTA-A2M 对单策略 PG 为 134/11/27，对自适应 PG-only 为 61/57/54；固定参考调用计划下保留学习提议对 PG 替换为 71 胜 56 负；CEC2010 上 Original+CT 与 Stage I+CT 对随机初始化策略分别为 16/12/8 与 19/9/8",
+        "可扩展性：在 CEC2010 的 200D 与 500D 以及 12 个 LSC 函数 900D 或 1000D 上，POTA-A2M 在五个 CEC2010 函数上排名第一，平均排名分别为 1.400、1.800 和 3.167，说明同一适配策略可用于远大于适配时所用维度的决策空间；材料未给出训练开销与公平计算预算的详细核算",
+        "迁移效果分析：Stage I+CT 中学习提议的 ASR 为 3.9%、可行对覆盖率为 11.1%，PG 为 15.7% 与 35.2%，用于区分“到达可施展状态”与“利用策略改进可行解”两个方面"
+      ],
+      "first_affiliation": "香港理工大学数据科学与人工智能系（Department of Data Science and Artificial Intelligence, The Hong Kong Polytechnic University）",
+      "insight": "贡献之所以有效的关键在于把“学习约束搜索行为”转化为“先让冻结的预训练策略在合作搜索中到达其擅长处理的状态，再把合作轨迹作为经验来适配策略”。即：预训练策略的价值不在于其单独在约束问题上的表现，而在于其提议能进入种群演化、改变后续搜索状态，使冻结策略的有效动作与完整约束结果之间建立轨迹级关联；约束感知迁移负责创造可施展状态，轨迹级组相对策略适配负责把这些状态上的经验固定为约束搜索行为，两者形成“先利用、后发展”的闭环。",
+      "limitations": [
+        "材料未说明"
+      ],
+      "method": [
+        "问题建模：将约束单目标黑盒优化写为式(1)，用式(2)的违约度 v_s(x) 统一度量不等式与等式约束违反程度，搜索在归一化坐标 y∈[0,1]^D 中进行",
+        "约束感知迁移（CT）：协调预训练搜索与种群引导搜索，按严格与宽松两类互补可行性偏好组织种群；每轮自适应选择种群与提议算子，生成的批次只评估一次并共享给两个种群用于选择",
+        "冻结预训练策略：CT 阶段保持预训练策略参数不变，仅让其提议参与种群演化并影响后续搜索状态",
+        "轨迹式策略适配：基于协同 rollout 的终端结果 I_k=(f_k, v_rep,k) 计算相对效用 r_k 与组相对优势 A_k，用 GRPO 及记录到的学习动作更新策略，用于后续协同搜索",
+        "在四种预训练优化器（A2M、POM、LES、EvoTF）上实例化框架，其中 POTA-A2M 为代表性配置"
+      ],
+      "motivation": "预训练优化器主要在无约束或盒约束的目标地形上训练，学习的是“如何改进目标”的搜索策略；一旦引入功能约束，有效搜索的判据变为“目标改进与可行性探索的协同”，而这类协同行为需要在大量目标—约束交互上预训练才能学到，直接构造代表性训练分布会额外增加复杂性。作者由此提出：预训练策略可能已具备某些有效搜索能力，只是难以在独立约束搜索中到达可施展这些能力的状态，因此应通过合作机制去“解锁”这些已有能力，而非从头训练约束搜索器。",
+      "primary_topic": "预训练优化器向约束黑盒优化的迁移与策略自适应",
+      "relation_to_research": "论文事实：该工作直接研究预训练（学习型）优化器在带功能约束的黑盒优化中的迁移与策略自适应，属于学习辅助搜索与进化计算、策略梯度式策略改进的结合，其“冻结预训练策略 + 合作种群 + 组相对策略适配”的机制与学习辅助搜索、神经网络辅助求解的研究路线高度一致。迁移设想（推测）：其“冻结策略提供提议、规则或种群搜索负责可行性与选择、再用协同轨迹做离线/在线策略改进”的框架，原则上可迁移到生产调度中的约束处理——例如把调度启发式或学习型优先规则作为冻结提议源，由种群或列表调度解码器保证工艺、机器与运输约束可行性，再用协同搜索轨迹对规则做组相对适配；但这需要解决调度解的置换/序列表示、硬约束可行修复、仿真评估开销与公平计算预算等问题，论文本身并未涉及调度问题，也未验证此类迁移。",
+      "relevance_score": 8,
+      "setting": "论文研究有界决策空间 Ω=∏[l_d,u_d] 上的约束单目标黑盒优化问题：最小化目标 f(x)，同时满足不等式约束 g_j(x)≤0 与带容差 δ 的等式约束 |h_k(x)|≤δ，并以违约度 v_s(x) 的零值判定可行性；决策对象是搜索过程中产生的候选解及其中预训练策略给出的候选更新。核心约束是功能性约束（不可解析、只可评估），信息假设是目标与约束均为黑盒、仅能通过评估获得反馈，环境为静态优化问题（材料未说明动态扰动或在线变化）。",
+      "tags": [
+        "学习优化",
+        "预训练优化器",
+        "约束黑盒优化",
+        "进化计算",
+        "策略迁移",
+        "策略自适应",
+        "GRPO",
+        "协同搜索"
+      ],
+      "title_zh": "解锁预训练优化器用于约束黑盒优化",
+      "uncertainty": "仅获得摘要与部分全文节选，方法细节（如种群规模、评估预算、训练步数、基线实现）以及作者明确陈述的局限均不完整，部分实验结论只能依据节选中出现的表格与计数片段复述，无法核实完整实验设置与统计显著性；此外，论文未涉及生产调度，迁移到调度问题属于本人的推测而非作者结论。",
+      "why_recommended": "对关注学习辅助搜索与 AI4OR 的研究者而言，本文提供了一个清晰的可迁移范式：不重训预训练优化器，而是通过改变搜索状态分布与轨迹级策略适配来拓展其适用约束条件，并用可行率、胜/平/负计数、平均排名与跨维度泛化等多个角度进行评测，方法论上对“约束可行性 + 解质量 + 迁移泛化”的评估设计具有参考价值；其约束感知迁移与组相对策略适配的机制也可为生产调度中的约束处理与学习型规则改进提供思路。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-13T20:25:49.824971Z",
+      "input_hash": "eb8a5f89063f38b57398745f2f7b2bfce6dbedbc7c2da43ed263f8c2d0970fb6",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "full_text"
     }
   },
   "ff04c3f0d3952ae6fed3319219f0c4013c5a7e3cbd4569e205e7bd114514b2a2": {
