@@ -1795,73 +1795,82 @@
     },
     "arxiv:2511.11191:v3": {
       "analysis": {
-        "analysis": "作者从问题结构出发，证明EV群体诱导的灵活性集合具有广义多拟阵结构，并给出可高效计算的边界函数；据此建立凸UC问题的线性（对数因子）复杂度理论分析。在算法层面，将割平面方法与次模优化结合以处理聚合灵活性与误差控制；进一步将精确聚合嵌入MILP以处理非凸长时域UC。材料未说明具体的分解或下界推导细节。",
+        "analysis": "作者利用问题结构，将每个 EV 用户的灵活性约束集识别为广义多拟阵，证明其 Minkowski 和仍为广义多拟阵且边界函数可按用户求和；进一步给出边界函数的线性时间 O(T) 递推计算，从而为分离子问题中的次模优化提供快速价值与割生成；对无限用户群体建立量化结果以界定聚合误差；随后将聚合结构嵌入机组组合：理论部分在机组约束为线性多面体的凸情形下结合割平面与次模最小化给出多项式可解性及 N log N 复杂度上界；实践部分把精确聚合与 MILP 求解器结合处理长期非凸实例。",
         "challenges": [
-          "大规模异构EV群体导致问题规模与可处理性矛盾",
-          "聚合精确性与聚合误差控制之间的权衡",
-          "一般约束下的复杂度控制",
-          "电池效率纳入后结构性质需保持",
-          "真实世界中UC问题的非凸性（整数决策）与EV聚合的耦合"
+          "大规模 EV 灵活性集合的 Minkowski 和具有指数级不等式且显式计算 NP-hard",
+          "满足单用户集合约束同时保持群体聚合精确性的可扩展表示",
+          "将聚合结构嵌入含机组约束的更大优化模型，使割平面/分离子问题仍可高效求解",
+          "控制聚合误差并给出误差界（量化结果）",
+          "在非凸 MILP 机组组合设定下保持实用效率"
         ],
         "corresponding_authors": [
           "证据未提供"
         ],
         "evidence": [
           {
-            "claim": "EV群体诱导的灵活性可表示为广义多拟阵，其边界函数可高效计算",
+            "claim": "论文将无限 EV 群体的灵活性表示为广义多拟阵，且边界函数可高效计算",
             "location": "abstract",
             "quote": "We show that the flexibility induced by an infinite population of EVs can be represented by a generalized polymatroid, whose border function can be computed efficiently."
           },
           {
-            "claim": "凸UC在聚合灵活性下可在随EV用户数线性（带对数因子）时间内求解",
+            "claim": "凸 UC 问题在聚合 EV 灵活性下可按 N log N 量级求解",
             "location": "abstract",
-            "quote": "the convex UC, i.e., the economic dispatch problem, with aggregated flexibilities of a large population of EVs can be theoretically solved in a time which scales linearly, up to a logarithmic factor, in the number of EV users, regardless of the complexity of other constraints."
+            "quote": "Based on this structure, we show that the convex UC, i.e., the economic dispatch problem, with aggregated flexibilities of a large population of EVs can be theoretically solved in a time which scales linearly, up to a logarithmic factor, in the number of EV users, regardless of the complexity of other constraints."
           },
           {
-            "claim": "实用算法结合割平面方法与次模优化并控制聚合误差",
+            "claim": "实践算法结合割平面与次模优化并控制聚合误差",
             "location": "abstract",
             "quote": "We develop a practical algorithm for the UC problem, combining a cutting-plane approach and submodular optimization with a control of the aggregation error."
           },
           {
-            "claim": "精确聚合与MILP结合可求解真实世界非凸长时域UC实例",
+            "claim": "结果扩展到考虑电池效率，并与 MILP 结合求解非凸长期 UC 实例",
             "location": "abstract",
-            "quote": "We further combine exact aggregation with Mixed-Integer Linear Programming (MILP) to solve a real-world, non-convex instance of a long-term UC problem"
+            "quote": "In addition, we show that these results stand when taking into account battery efficiency. We further combine exact aggregation with Mixed-Integer Linear Programming (MILP) to solve a real-world, non-convex instance of a long-term UC problem"
+          },
+          {
+            "claim": "作者指出分离子复杂度随 T 快速增长，框架更适合短时段、大用户数问题",
+            "location": "supplied_full_text",
+            "quote": "the separation oracle has a complexity which grows quickly in"
           }
         ],
         "experiments": [
-          "使用欧洲电网开源数据（European Resource Adequacy Assessment项目）与法国EV车队用户行为调查数据构建真实世界非凸长时域UC算例",
-          "验证结合精确聚合与MILP的方法在非凸设定下具有实际求解效率",
-          "具体基线、实例规模、解质量、运行时间数值、训练开销、消融与公平计算预算比较材料未说明"
+          "在真实大规模案例上使用开源的欧洲电网数据（European Resource Adequacy Assessment）与法国 EV 车队用户行为调查数据求解长期 UC 问题",
+          "分别在凸设定与最先进的 MILP 设定下测试；观察到实际割平面算法在少数迭代内收敛（材料称 converged in few iterations，未给出具体数字）",
+          "观察初始 UC 解与最终精确 UC 解之间的生产成本差异很小，作者推测与法国边际成本主要依赖核能及非 EV 聚合不够精细有关",
+          "材料未说明具体实例规模、解质量数值、运行时间、训练开销、公平计算预算对比或消融实验的明确数字"
         ],
         "first_affiliation": "证据未提供",
-        "insight": "关键洞察在于：无限规模EV群体诱导的充电灵活性可表示为一个广义多拟阵（generalized polymatroid），其边界函数可高效计算。这一结构使得聚合灵活性下的凸UC（经济调度）可在与EV用户数呈线性（至多带对数因子）时间内求解，而不受其他约束复杂度影响。基于该结构的截断/聚合误差可控，使精确聚合与MILP结合仍能在非凸实际算例中发挥作用。",
+        "insight": "核心洞察在于 EV 用户灵活性约束集具有广义多拟阵（g-polymatroid）结构：该结构对 Minkowski 和封闭，使得大规模 EV 群体的灵活性边界函数可按用户逐一累加并在线性时间内求值，从而避免显式构造指数级不等式面；由此可借助次模优化与割平面在求解机组组合的过程中按需生成有效割，把聚合误差可控地控制在有限迭代内，并在凸情形下证明总求解时间随 EV 用户数呈 N log N 近似线性增长。",
         "limitations": [
-          "材料未说明作者明确陈述的局限；摘要未报告基线比较、计算预算公平性、误差上界的定量结果或适用范围的具体限制。"
+          "作者指出分离子的复杂度随时段长度 T 快速增长，而关于用户数 N 基本保持线性，因此该框架更适合时段较短、用户数很大的问题",
+          "精确 UC 与非精确解的成本差异可能部分源于非 EV 聚合不够精细，作者认为需在更精细的电力系统上进一步研究系统成本影响",
+          "作者提出未来可探索在添加割时进一步利用次模结构、将算法嵌入价格分解等迭代算法、以及涵盖其他类型灵活性"
         ],
         "method": [
-          "将大规模EV充电灵活性刻画为广义多拟阵并高效计算其边界函数",
-          "在凸UC（经济调度）设定下分析求解时间随EV用户数的线性（对数因子）复杂度",
-          "设计结合割平面方法与次模优化的实用算法，并控制聚合误差",
-          "将结果扩展到考虑电池效率的情形",
-          "将精确聚合与MILP结合以求解非凸长时域UC实例"
+          "将每个 EV 用户的充电灵活性集合建模为广义多拟阵，并证明多用户 Minkowski 和对应的边界函数 (g,f) 为各用户边界函数之和",
+          "给出边界函数在 O(T) 时间内计算的递推算法，替代通过求解线性规划获取面约束的开销",
+          "建立无限 EV 群体情形的量化/误差界结果，用于控制聚合误差",
+          "理论上：在机组约束为线性多面体的凸 UC（经济调度）设定中，结合割平面与次模优化证明可最优求解，复杂度关于用户数 N 为 N log N 量级",
+          "实践算法：提出迭代割平面算法（Algorithm 1），每轮利用次模优化求分离子问题并生成割，同时控制聚合误差 δ",
+          "扩展至考虑电池效率的情形；并将精确聚合结果作为约束/割嵌入 MILP 求解长期非凸 UC 实例"
         ],
-        "motivation": "大规模电动汽车群体若逐个建模会使UC问题难以处理，因此通常需要聚合；但聚合会引入误差并可能破坏凸性/可行性。作者试图给出精确且可高效计算的灵活性表示，并设计兼具理论复杂度保证与实际求解效率的算法，使大规模EV群体可被集成到UC模型中。",
-        "primary_topic": "机组组合（UC）问题中大规模电动汽车灵活性的聚合建模与求解",
-        "relation_to_research": "该论文研究数学规划与次模优化结合的机组组合求解，属于智能优化与运筹优化中的结构驱动建模与精确聚合方向，与生产调度中的多资源/多单元聚合建模有概念层面的相邻性（如设备群、车辆群灵活性聚合）。它不涉及神经网络、强化学习或智能体方法，也未直接研究柔性作业车间、流水车间、分布式制造或生产运输协同；因此相关性评分为6，属于相邻方向但具有可迁移的建模与聚合误差控制思路。推测：若将广义多拟阵/次模结构用于车间中可中断、可延迟的设备/车辆资源聚合，需先验证对应灵活性集合是否具有该结构并设计误差控制。",
-        "relevance_score": 6,
-        "setting": "该研究面向机组组合（UC）问题：控制大规模异构发电单元以满足用户需求并最小化总生产成本，将电动汽车通过智能充电作为灵活性来源并进行聚合以保证可处理性。目标是在考虑电动汽车群体灵活性约束、其他系统约束以及电池效率的情况下求解成本最小化问题；环境为静态数学规划设定，非在线动态调度；信息假设、时间尺度及不确定性处理材料未说明。",
+        "motivation": "长期机组组合是大规模混合整数线性规划问题，直接建模大量异构机组与 EV 用户不可行，传统聚合（如用超用户替代群体）通常引入聚合误差，而显式计算用户灵活性集合的 Minkowski 和一般具有指数级约束且计算上 NP-hard。因此需要既能保持精确性又能控制误差、并随用户数量可扩展地整合 EV 灵活性的方法。",
+        "primary_topic": "机组组合问题中电动汽车群体灵活性的精确聚合与次模优化求解",
+        "relation_to_research": "本文主要属于数学规划与凸/次模优化在能源系统调度中的应用，不属于神经网络、强化学习或智能体优化方法；但其将大规模柔性资源的约束集合以广义多拟阵/次模结构精确聚合，并通过割平面按需生成约束的机制，与生产调度中处理大量同质/异构资源的可扩展建模具有方法论上的可迁移性。推测将该思想迁移到柔性作业车间或分布式制造中的大规模资源/车辆聚合问题，需要资源灵活性约束集本身具备多拟阵或次模结构、存在高效分离子问题、且目标函数与约束可与其耦合；否则只能作为近似聚合的启发式参考，这一迁移属于推测，并非作者结论。",
+        "relevance_score": 7,
+        "setting": "研究长期电力机组组合（UC）问题：决策对象为众多异构发电机组（核电、火电、水电、可再生能源等）的出力调度，以及集中式运营商对大规模电动汽车（EV）智能充电的调度，目标是最小化总生产成本并满足消费者需求；关键约束包括机组运行约束、EV 充电能力与能量需求约束（如日常通勤导致的用电约束），并考虑电池效率。信息假设为集中式优化、供需信息已知，环境为长期（如一周）多时段静态优化问题；EV 用户数量巨大甚至可视为无限群体，材料未说明动态扰动处理。",
         "tags": [
           "机组组合",
           "电动汽车聚合",
           "广义多拟阵",
           "次模优化",
-          "割平面法",
-          "MILP",
-          "经济调度"
+          "割平面",
+          "混合整数线性规划",
+          "可扩展求解"
         ],
-        "title_zh": "利用次模优化高效集成电动汽车群体到机组组合模型中",
-        "uncertainty": "仅基于标题与摘要，未提供全文，无法核实算法细节、误差界形式、实验数字与基线公平性；第一单位与通讯作者未提供；与生产调度主题的直接联系有限，相关性判断依赖其对聚合建模机制的潜在迁移价值。",
-        "why_recommended": "对关注约束建模精确性、大规模资源聚合与聚合误差控制的优化研究者有参考价值：它展示了如何利用离散凸/次模结构获得复杂度保证，并将精确聚合与MILP耦合处理非凸问题，可启发生产调度中多智能体/多设备灵活性的聚合建模与学习辅助求解的误差控制设计。"
+        "title_zh": "利用次模优化高效整合电动汽车群体到机组组合模型中",
+        "uncertainty": "仅依据标题、摘要及部分全文节选判断；未提供作者单位与通讯作者信息；相关度评为 7 是基于次模优化与精确聚合机制对大规模调度建模的可迁移性，而非论文直接研究生产调度或 AI 驱动求解；实验的具体规模、计算预算与数值结果在材料中缺失，相关判断存在不确定性。",
+        "why_recommended": "对关注大规模柔性资源（如电动车辆、可调负荷）在生产/能源调度中精确且可扩展整合的研究者，本文提供了不依赖学习的结构性方法：g-polymatroid 聚合、次模优化割平面与 MILP 结合的完整理论—实践链条，可作为在优化学模型中处理海量同质决策变量的参考框架，并可作为对比学习辅助搜索与精确数学规划边界的基准。"
       },
       "figure_gallery": {
         "checked_at": "2026-12-19T10:57:50.783869+08:00",
@@ -1869,13 +1878,13 @@
         "html_url": "https://arxiv.org/html/2511.11191v3",
         "status": "not_found"
       },
-      "final_score": 0.5047562530440398,
+      "final_score": 0.598800277570809,
       "provenance": {
-        "analyzed_at": "2026-12-19T03:01:59.510839Z",
-        "input_hash": "96b436a74d258cd8ae0bfecdca8b28325b4fab1eab90a871160eef2bcc06bff8",
+        "analyzed_at": "2026-12-20T02:43:47.246072Z",
+        "input_hash": "8af0ed85c286424e8f15f493b94a20aabd49b702147dff1216b7c7f92ea95703",
         "model": "deepseek-v4-flash",
         "prompt_version": "optimization-analysis-v1",
-        "reading_scope": "abstract"
+        "reading_scope": "full_text"
       },
       "ranked": {
         "paper": {
@@ -1901,21 +1910,21 @@
           "url": "https://arxiv.org/abs/2511.11191",
           "version": 3
         },
-        "rank": 39,
+        "rank": 7,
         "score": {
-          "base_score": 0.42682955098916325,
-          "exploration": 0.09953118989756438,
+          "base_score": 0.5160005046741981,
+          "exploration": 0.7405959931341,
           "matched_terms": [
             "mixed integer",
             "mixed-integer"
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.6872996521068497,
+          "recency": 0.5366750941380054,
           "topic": 0.44592333955313823
         }
       },
-      "tier": "browse"
+      "tier": "deep_read"
     },
     "arxiv:2601.05383:v5": {
       "analysis": {
@@ -2460,7 +2469,7 @@
         "html_url": "https://arxiv.org/html/2602.22110v4",
         "status": "html_unavailable"
       },
-      "final_score": 0.552764152658781,
+      "final_score": 0.5460769287374494,
       "provenance": {
         "analyzed_at": "2026-12-19T03:01:07.978112Z",
         "input_hash": "8a51560afdc13753d465426278398477c6d9d94384db0be3bb9b79309c79619f",
@@ -2491,10 +2500,10 @@
           "url": "https://arxiv.org/abs/2602.22110",
           "version": 4
         },
-        "rank": 22,
+        "rank": 10,
         "score": {
-          "base_score": 0.5141166411977836,
-          "exploration": 0.2611312655168616,
+          "base_score": 0.5019580522499079,
+          "exploration": 0.3393552929124666,
           "matched_terms": [
             "flowshop",
             "integer programming",
@@ -2502,7 +2511,7 @@
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.6620740661887405,
+          "recency": 0.516977799579819,
           "topic": 0.544124627109202
         }
       },
@@ -2677,79 +2686,81 @@
     },
     "arxiv:2603.19050:v3": {
       "analysis": {
-        "analysis": "材料未说明具体分析过程；从摘要可见其分析路径是把决策问题分解为四个条件，通过统一的结合性设计-决策空间处理偏好与性能，并以IMAP-IGS实现直接最大化聚合偏好，而非从Pareto集中选择。",
+        "analysis": "作者以偏好函数建模（PFM）理论为依据，论证Pareto支配只是性能空间的排序概念而非偏好决策准则，指出偏好事后引入（a-posteriori MCDA）导致可行性、能力、可接受性变化无法一致传播；据此提出四项条件（Preference-Key、Integration、Association、Uniqueness），并围绕它们构造统一的设计-决策空间，使性能函数与偏好函数共存，通过IMAP聚合原则直接最大化Z(x)实现唯一解选择。",
         "challenges": [
-          "在优化前统一建模所有决策相关测度并测量有效偏好",
-          "在硬可行性约束与可协商可接受性限度内同时整合系统能力与参与者意愿",
-          "一致地聚合个体偏好与权重以形成群体最优决策",
-          "在高度约束的组合问题上直接最大化聚合偏好并保证唯一解",
-          "保持与已有ODESYS 1.0结果等价"
+          "需要数学上有效的偏好测量（仿射结构、一致的个体偏好与权重聚合），否则聚合结果无效",
+          "需同时处理硬可行性约束与可协商可接受性界限，并纳入可求解性",
+          "随着性能指标增多，Pareto支配区分能力迅速下降，非支配集可能膨胀",
+          "高度受限的组合分配与调度问题上的搜索难度",
+          "保持与已验证ODESYS 1.0结果的等价性"
         ],
         "corresponding_authors": [
-          "证据未提供"
+          "A.R.M. Wolfert"
         ],
         "evidence": [
           {
-            "claim": "论文指出传统多目标优化无法单独保证唯一可执行的群体决策",
+            "claim": "Pareto非支配本身不能确定唯一且可执行的群体决策",
             "location": "abstract",
-            "quote": "Conventional multi-objective optimisation (MOO) cannot by itself guarantee a unique, actionable group decision."
+            "quote": "Pareto dominance identifies non-dominated alternatives but cannot determine which best reflects actors' preferences."
           },
           {
-            "claim": "论文提出面向多目标设计-决策优化的四个条件",
-            "location": "abstract",
-            "quote": "This motivates a shift towards multi-objective design-decision optimisation (MODO), grounded in four conditions"
-          },
-          {
-            "claim": "IMAP-IGS实现直接最大化聚合偏好而非从Pareto集选择",
+            "claim": "IMAP-IGS直接最大化聚合偏好而非从Pareto集中选择，并扩展到高度受限的组合问题",
             "location": "abstract",
             "quote": "Its IMAP-IGS implementations extend applicability to highly constrained combinatorial problems, directly maximising aggregated preference rather than selecting from Pareto sets."
           },
           {
-            "claim": "论文以浮式风电场和工业动态船舶分配与调度作为应用",
+            "claim": "应用包括工业动态船舶分配与调度问题",
             "location": "abstract",
-            "quote": "Two applications, a floating wind farm and industrial dynamic vessel allocation and scheduling, demonstrate integrated preference-performance optimisation across system levels."
+            "quote": "industrial dynamic vessel allocation and scheduling"
           },
           {
-            "claim": "框架保持与已验证ODESYS 1.0结果的等价性",
+            "claim": "架构将随机搜索与偏好一致的决策评估分离，多种搜索机制可替换",
+            "location": "supplied_full_text",
+            "quote": "The architecture thereby separates stochastic search from preference-based decision evaluation"
+          },
+          {
+            "claim": "保留与已验证ODESYS 1.0结果的等价性",
             "location": "abstract",
-            "quote": "while preserving equivalence with validated ODESYS 1.0 results"
+            "quote": "preserving equivalence with previously validated ODESYS 1.0 results"
           }
         ],
         "experiments": [
-          "以浮式风电场和工业动态船舶分配与调度两个应用展示跨系统层级的集成偏好-性能优化",
-          "摘要未给出基线、实例规模、解质量、运行时间或消融的具体数字"
+          "两个示例应用：浮动式风电场；工业动态船舶分配与调度问题，展示跨系统层级的偏好-性能一体化优化",
+          "材料声明其保留与已验证ODESYS 1.0结果的等价性，但未提供具体数值结果、基线、实例规模、运行时间或消融数据",
+          "摘要与节选中未给出与NSGA-II等基线的定量对比或训练开销"
         ],
-        "first_affiliation": "证据未提供",
-        "insight": "贡献的有效性来自将偏好度量、系统能力、可行性、可接受性与可解性统一到同一个可结合的设计-决策空间中，使优化直接最大化聚合偏好而非从Pareto解集中事后挑选。四个条件（Preference-Key、Integration、Association、Uniqueness）共同保证偏好与能力在同一域内可比、群体聚合一致，并能产生唯一的best-fit解，同时保持与已验证的ODESYS 1.0结果等价。",
+        "first_affiliation": "荷兰代尔夫特理工大学数学与计算机科学学院算法学系",
+        "insight": "将偏好作为优化结构的内在部分而非事后筛选：先在统一偏好域中测量所有相关指标，再把系统能力与决策者可接受性并入同一设计-决策空间，并直接最大化一致聚合的偏好函数Z(x)，从而在约束内得到单一最契合解；分离搜索与决策评判使不同搜索器（遗传算法等）可共用同一偏好一致的评判原则。",
         "limitations": [
-          "材料未说明"
+          "材料未说明（摘要与节选未明确陈述本文的局限性）"
         ],
         "method": [
-          "提出多目标设计-决策优化（MODO）框架及四个条件：Preference-Key、Integration、Association、Uniqueness",
-          "ODESYS-in-FIVES在单一结合性设计-决策空间内整合capability、feasibility、desirability、acceptability与solvability",
-          "支持反思性问题建模与偏好一致的聚合",
-          "IMAP-IGS实现直接最大化聚合偏好，适配高度约束的组合问题",
-          "保持与已验证ODESYS 1.0结果的等价性"
+          "Preference-Key：用偏好函数建模把所有设计与决策相关度量在优化前变换到统一偏好域",
+          "Integration：在单一设计-决策空间中整合系统能力、可行性、期望度、可接受度与可求解性，区分硬可行性约束与可协商可接受性限制",
+          "Association：按个体偏好与权重进行一致的偏好聚合（A-FINE聚合器计算Z(x)）",
+          "Uniqueness：直接最大化聚合偏好Z(x)，返回单一最契合解而非Pareto集",
+          "IMAP-IGS架构：在由个体偏好函数归一化得到的线性偏好空间中运行；迭代生成候选解、跨代保留青睐信息、以PFM一致的A-FINE评估排序；遗传算法、偏置随机键遗传算法、群智能、序贯学习等可作为可替换的搜索机制，偏好评估取代传统目标适应度或Pareto排序"
         ],
-        "motivation": "传统多目标优化无法单独保证一个唯一且可执行的群体决策：Pareto支配只能识别非支配方案，无法判断哪个方案最符合参与者偏好；而缺乏有效偏好测量的数值聚合也不能确立决策有效性。因此需要将决策主体的目的在优化前显式定义，转向多目标设计-决策优化（MODO）。",
-        "primary_topic": "多目标设计-决策优化中的偏好建模与群体聚合",
-        "relation_to_research": "论文核心是多目标优化中的偏好建模与群体决策聚合，与智能优化、多目标约束优化有明确交集；其船舶分配与调度应用与生产运输协同、调度问题相邻。论文并未涉及神经网络、强化学习或学习辅助搜索，因此与AI4OR方法的直接关联有限；若要迁移到生产调度，推测需要先将调度目标与决策者偏好映射到统一的偏好域，并处理硬约束与可协商可接受性限度的区分。",
+        "motivation": "传统多目标优化只给出Pareto非支配解集，无法保证唯一且可执行的群体决策；仅靠数值聚合若缺乏有效的偏好测量也无法建立决策有效性。作者认为只有先在优化前定义决策者的目的与偏好，才能得到有效设计-决策方案。",
+        "primary_topic": "偏好-性能一体化的多目标设计-决策优化与群体决策",
+        "relation_to_research": "论文事实层面，该工作把偏好建模与聚合嵌入优化结构，直接最大化单一群体偏好函数，并在高度受限的组合分配与调度问题上展示应用，与智能优化中“学习/偏好辅助搜索、约束可行性、单解决策而非Pareto集”的关注点邻近。迁移设想（推测）：若要用于生产调度，需要把偏好函数建立在可测量的调度指标上并验证其仿射偏好测量与聚合的一致性，同时将车间约束（机器、工序、释放时间等）表示为硬可行性约束、将软性目标表示为可接受性界限；现有基于Pareto排序或加权和的调度求解器需替换为偏好一致的评判机制才能直接套用。",
         "relevance_score": 6,
-        "setting": "论文研究集成设计与群体决策问题：在优化之前统一建模所有与决策相关的测度，在硬可行性约束和可协商可接受性限度内同时考虑系统能力与参与者意愿，聚合并权衡个体偏好与权重，以得到单一的、对群体最优的方案。研究对象包括浮式风电场以及工业动态船舶分配与调度，目标是在系统可交付且参与者可接受的边界内找到最契合共同目的的单一方案；信息假设为参与者的目的与偏好需在优化前被定义和测量，静态或动态环境及其它约束细节材料未说明。",
+        "setting": "研究在多目标设计与群体决策中，如何将设计相关的性能指标与多位决策者的偏好统一建模，并在硬可行性约束和可协商可接受性上下限内寻找唯一的“最契合共同目标”方案；决策对象包括设计-决策向量，目标为最大化经一致聚合的群体偏好，约束涉及系统能力、可行性、可接受性与可求解性；偏好必须在优化前由决策者给出，动态扰动与不确定性未被明确设定。",
         "tags": [
           "多目标优化",
           "群体决策",
-          "偏好聚合",
-          "设计-决策优化",
+          "偏好建模",
           "组合优化",
-          "约束可行性"
+          "船舶调度",
+          "遗传算法",
+          "约束规划"
         ],
         "title_zh": "ODESYS-in-FIVES：面向集成设计与群体决策的偏好-性能优化",
-        "uncertainty": "仅有标题与摘要，无法确认IMAP-IGS的具体算法机制、约束处理方式、实验规模与结果，以及ODESYS 1.0等价性的验证形式；船舶分配与调度应用的动态性程度亦不明确。",
-        "why_recommended": "对关注多目标约束优化、偏好聚合和调度应用的研究者，该文提供了一个把偏好测量、可行性约束与唯一决策整合到优化过程中的框架视角，尤其其“直接最大化聚合偏好而非Pareto事后选择”的思路可作为多目标调度中决策落地问题的参考；但方法细节需查全文。"
+        "uncertainty": "节选文本碎片化，缺少IMAP-IGS的具体算法细节、实验数字、基线与计算预算信息；摘要与正文对方法描述有重复，无法确认实现细节和结果大小；相关性给出6，因方法机制可迁移但论文核心是群体决策理论框架而非生产调度或学习辅助搜索本身。",
+        "why_recommended": "对研究约束组合优化中如何得到可执行单一解的博士生有参考价值：它展示了偏好测量与一致性聚合作为搜索评判信号的设计，以及在船舶调度类受限问题上的实例；但需注意其偏好建模理论的数学门槛与缺乏定量实验对比。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-19T10:57:50.783869+08:00",
+        "checked_at": "2026-12-20T10:42:44.447663+08:00",
         "figures": [
           {
             "caption": "ODESYS–in-FIVES schematization (Example 1)",
@@ -2768,13 +2779,13 @@
         "html_url": "https://arxiv.org/html/2603.19050v3",
         "status": "available"
       },
-      "final_score": 0.4701049910907298,
+      "final_score": 0.5361128100556454,
       "provenance": {
-        "analyzed_at": "2026-12-19T03:01:51.048349Z",
-        "input_hash": "23fa844254da1303ee8d8775a85f3970a7d6b06276f9b332094f4f308b42e11e",
+        "analyzed_at": "2026-12-20T02:43:40.433161Z",
+        "input_hash": "3cc630463cca9237452c9357285baef00a0d1f42ec6a2118ccbc72a6e35627bd",
         "model": "deepseek-v4-flash",
         "prompt_version": "optimization-analysis-v1",
-        "reading_scope": "abstract"
+        "reading_scope": "full_text"
       },
       "ranked": {
         "paper": {
@@ -2795,20 +2806,20 @@
           "url": "https://arxiv.org/abs/2603.19050",
           "version": 3
         },
-        "rank": 37,
+        "rank": 6,
         "score": {
-          "base_score": 0.3638272565285996,
-          "exploration": 0.023577485210760425,
+          "base_score": 0.483841472828446,
+          "exploration": 0.833761612465106,
           "matched_terms": [
             "multi-objective optimisation"
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.6849331880964569,
+          "recency": 0.534827250491266,
           "topic": 0.36929692502859435
         }
       },
-      "tier": "browse"
+      "tier": "deep_read"
     },
     "arxiv:2603.21880:v6": {
       "analysis": {
@@ -5994,85 +6005,90 @@
     },
     "arxiv:2610.24087:v3": {
       "analysis": {
-        "analysis": "作者从真实付费运筹项目中保留需求、数据、交付格式与信息边界，构建31个实例的端到端基准；通过ORSim分离证据选择与回复生成，以规则目录和披露策略控制客户事实的受控释放；以隐藏可行性检查与客户接受的专家解作为参照，提出DAQ对目标质量取专家相对平均并对不可行交付记零分；再对保留轨迹按客户信息获取的六个工作流阶段、HCAEU研究链和八类错误来源进行人工标注，把最终得分与信息获取、假设-实验-修正循环关联起来。",
+        "analysis": "作者以真实付费运筹咨询服务形成的31个实例构建端到端基准，保留原始需求、输入数据、交付格式和信息边界；设置受控客户模拟器 ORSim，使其只披露业务事实而不提供运筹优化专业知识，从而单独考察信息获取能力。评价上，隐藏评估检查方案可行性，并与基准构建前客户接受的原始专家方案比较目标质量；Deployment-Adjusted Quality（DAQ）对实例的专家相对质量取平均，并将不可行交付记为零。作者还分析智能体轨迹以识别建模和实现失败，并统计可评估任务上的信息获取阶段表现及任务等化研究链完成率。",
         "challenges": [
-          "原始业务材料的歧义、术语与信息边界难以被智能体忠实解析",
-          "问题建模与实现阶段的失败会沿长时程工作流累积",
-          "信息获取需求贯穿建模、求解、验证全过程而非仅初始澄清",
-          "不可行交付与部分实例完成不均会扭曲单纯目标质量的评价",
-          "任务等化后的研究链完成率仅24%至45%，长时程可靠性与证据链自我改进仍不足"
+          "原始客户材料中业务事实、数据格式和信息边界不完整，需要智能体主动获取并确认信息",
+          "需要将业务需求忠实转化为可求解的运筹优化模型，建模表述错误会直接导致不可行或目标质量下降",
+          "需要处理模型实现、求解和交付格式等多环节失败，并保证最终方案满足约束",
+          "长程任务中信息获取、求解开发与验证之间存在依赖，需要可靠的多阶段推进和证据关联",
+          "评测需要同时考虑严格可行性、专家相对目标质量和不可行交付的惩罚"
         ],
         "corresponding_authors": [
-          "Yong-Hong Kuo",
-          "Jia Li"
+          "证据未提供"
         ],
         "evidence": [
           {
-            "claim": "论文提出31个实例、10个工业场景的端到端运筹优化基准，来自付费项目",
+            "claim": "论文构建了覆盖10个工业场景、31个实例的真实运筹优化端到端基准",
             "location": "abstract",
-            "quote": "We introduce OR-License, an end-to-end benchmark of 31 instances across 10 industrial scenarios drawn from paid OR engagements totaling $3.68 million in project value."
+            "quote": "We introduce OR-License, an end-to-end benchmark of 31 instances across 10 industrial scenarios from paid OR engagements totaling USD 3.68 million."
           },
           {
-            "claim": "ORSim是受控客户模拟器，仅披露业务事实而不提供运筹专业知识",
+            "claim": "论文使用受控客户模拟器研究信息获取，并仅披露业务事实而不提供运筹优化专业知识",
             "location": "abstract",
-            "quote": "we further introduce ORSim, a controlled client simulator that discloses business facts without supplying OR expertise."
+            "quote": "we introduce ORSim, a controlled client simulator that discloses business facts without supplying OR expertise."
           },
           {
-            "claim": "DAQ对不可行交付记零分，并以客户接受的专家解为参照",
+            "claim": "隐藏评估同时检查可行性和相对专家方案的目标质量，DAQ 对不可行交付记零",
             "location": "abstract",
-            "quote": "Deployment-Adjusted Quality (DAQ) averages expert-relative quality across instances, assigning zero credit to infeasible deliveries."
+            "quote": "Hidden evaluation checks feasibility and compares objective quality against original expert solutions accepted by clients before benchmark construction. Deployment-Adjusted Quality (DAQ) averages expert-relative quality across instances, assigning zero to infeasible deliveries."
           },
           {
-            "claim": "最强主Claude Code配置的严格可行性与DAQ结果",
+            "claim": "部分模型在条件目标质量上超过专家参考，但没有模型在 DAQ 上匹配专家参考",
+            "location": "abstract",
+            "quote": "Across 11 frontier LLMs using coding-agent harnesses, several exceed the expert reference in conditional objective quality, but none matches its DAQ"
+          },
+          {
+            "claim": "最强主要 Claude Code 配置达到88.39%严格可行性和0.87的 DAQ，专家参考为1",
             "location": "abstract",
             "quote": "the strongest primary Claude Code configuration achieves 88.39% strict feasibility and a DAQ of 0.87 against the expert reference of 1."
           },
           {
-            "claim": "研究链完成率区间与失败模式",
+            "claim": "轨迹分析识别建模与实现失败，任务等化研究链完成率为24%至45%",
             "location": "abstract",
-            "quote": "Trajectory analysis identifies failures spanning formulation and implementation, while task-equalized research-chain completion rates range from 24% to 45% across models on evaluable tasks."
+            "quote": "Trajectory analysis identifies formulation and implementation failures, while task-equalized research-chain completion rates range from 24% to 45% across models on evaluable tasks."
           }
         ],
         "experiments": [
-          "在11个前沿LLM上使用编码智能体框架评估；其中若干模型在条件目标质量上超过专家参照，但没有模型在DAQ上达到专家参照",
-          "最强的主Claude Code配置达到88.39%严格可行性，DAQ为0.87（专家参照为1）",
-          "任务等化的研究链完成率在可评估任务上因模型而异，范围为24%至45%",
-          "客户信息获取延伸至初始澄清之后的方案开发与验证阶段，部分后期阶段问题具有更高的已确认问题解决比例",
-          "轨迹分析识别出跨越问题建模与实现阶段的失败；材料未说明公平计算预算、训练开销与泛化实验细节"
+          "在10个工业场景的31个实例上评测11个前沿大语言模型，使用编码智能体框架",
+          "部分模型在条件目标质量上超过专家参考，但没有任何模型在 DAQ 上匹配专家参考",
+          "最强的主要 Claude Code 配置达到88.39%的严格可行性和0.87的 DAQ，专家参考的 DAQ 为1",
+          "客户信息获取不仅包括澄清，还延伸到方案开发和验证，部分后期阶段显示出更高的已确认问题解决比例",
+          "轨迹分析识别出建模和实现失败；在可评估任务上，不同模型的任务等化研究链完成率为24%至45%",
+          "材料未提供各模型求解时间、训练开销、计算预算控制方式、消融实验或跨场景泛化结果的详细数据"
         ],
-        "first_affiliation": "HKUST-GZ",
-        "insight": "贡献的有效性在于把评估从“给定完整问题后求解”推进到“从原始业务语义出发完成端到端交付”，并以客户可接受的专家解作为参照，用对不可行交付记零分的部署调整质量统一衡量可行性与目标质量。轨迹分析进一步表明，信息获取并非只发生在初始澄清阶段，而是贯穿求解开发与验证；后期阶段的问题往往具有更高的已确认问题解决比例，说明可靠的长时程智能体需要持续弥合信息缺口并据证据修正问题理解。",
+        "first_affiliation": "证据未提供",
+        "insight": "真实运筹优化交付的瓶颈不只在求解器或模型生成，而在于从原始业务材料中逐步识别信息缺口、形成忠实的问题表述、实现模型并在交付前验证可行性；因此将信息获取过程、隐藏的可行性检查与专家相对目标质量联合评估，才能区分“条件目标质量较高但交付不可行”与“真正可被客户接受的端到端方案”。",
         "limitations": [
-          "材料未明确陈述作者自述的研究局限；仅可依据正文观察到当前评估覆盖11个模型与31个实例，且任务等化研究链完成率仅为24%至45%，不宜据此推断更广结论"
+          "摘要指出，现有基准对原始业务材料转化为专业验证方案的覆盖不足，这是作者对现有研究局限的陈述；关于 OR-License 自身的明确局限，材料未说明"
         ],
         "method": [
-          "构建OR-License基准：31个实例、10个工业场景，来自总价值368万美元的付费运筹项目，去标识化后保留原始需求、输入数据、交付格式与信息边界",
-          "构建ORSim客户模拟器：将客户侧问题陈述分解为带稳定标识的业务规则目录；模拟器侧LLM根据智能体提问选择相关规则标识，确定性控制器校验标识并执行披露策略，回复器仅以自然语言呈现已授权业务事实并指出未解决部分，规则目录对被测智能体隐藏",
-          "提出Deployment-Adjusted Quality (DAQ)：对各实例专家相对质量取平均，不可行交付记零分；在α∈{1.0,1.1,…,3.0}的21个预指定取值上评估可靠性-质量剖面",
-          "隐藏评估：对照原始客户需求检查提交方案可行性，并比较目标质量与基准构建前客户已接受的专家解",
-          "轨迹分析：将客户信息获取提问归入六个OR工作流阶段（S1至S6），标注研究机会的HCAEU链（假设、机制解释、诊断实验、证据解读、证据驱动更新），并按问题理解、数据参数映射、决策表示、静态约束、动态状态转移等八类来源归类已确认错误事件"
+          "构建包含10个工业场景、31个实例的 OR-License 基准，保留原始客户需求、输入数据、交付格式及信息边界",
+          "引入受控客户模拟器 ORSim，在不提供运筹优化专业知识的前提下披露业务事实，用于研究信息获取",
+          "采用隐藏评估检查交付可行性，并与构建基准前客户接受的原始专家方案比较目标质量",
+          "定义 Deployment-Adjusted Quality（DAQ）：对各实例的专家相对质量取平均，不可行交付记为零",
+          "使用采用编码智能体框架的11个前沿大语言模型进行评测，并通过轨迹分析识别建模与实现失败",
+          "统计任务等化研究链完成率和不同信息获取阶段的已确认问题解决比例"
         ],
-        "motivation": "现有运筹优化基准通常从自包含的问题描述或预定义优化任务出发，忽略了真实业务材料到专业验证方案之间的需求澄清、问题建模与求解器实现工作。作者希望评估LLM智能体能否承担原本需要运筹专家的完整工作流，并弥补任务复杂度、信息获取与部署导向评价三方面的空白。",
-        "primary_topic": "大语言模型智能体在真实运筹优化项目中的端到端建模、求解与验证能力评估",
-        "relation_to_research": "该论文直接评估LLM智能体作为运筹优化从业者完成真实工业项目端到端建模、求解与验证的能力，属于AI4OR方向的核心评测工作，与自动建模、学习辅助搜索及大模型智能体优化高度相关。其ORSim受控信息披露机制、DAQ对不可行解记零分的部署导向指标、以及信息缺口贯穿求解全过程的轨迹分析结论，可直接为生产调度类智能体设计需求澄清接口、约束可行性检查与证据链自我修正流程提供参照。将其迁移到柔性作业车间、流水车间或分布式制造等具体调度问题属于推测，需要补充相应调度数据格式、约束校验器以及可比的专家解基线。",
-        "relevance_score": 8,
-        "setting": "研究问题是LLM智能体能否在不经专家预先重构的情况下，直接从原始客户业务材料产出专家级运筹优化方案。决策对象覆盖制造、物流、医疗、零售等10个工业场景的31个实例；目标是满足原始客户需求与交付格式、保证可行并接近客户已接受的专家解目标质量；关键约束包括隐藏可行性检查、原有信息边界与去标识化后的原始歧义术语；信息假设是智能体可通过受控客户模拟器ORSim在建模、求解和修正全过程中获取业务事实而不获得运筹专业知识；环境为需多轮交互、长时程迭代的静态任务材料加交互式信息获取，材料未说明是否涉及动态扰动。",
+        "motivation": "现有运筹优化基准通常从自洽的问题描述或预定义优化任务开始，难以覆盖真实咨询中把原始业务材料转化为经专业验证方案的关键环节；作者因此希望评估大语言模型智能体能否在真实信息边界下达到专家级运筹优化从业者水平，并识别信息获取、问题建模和实现过程中的失败来源。",
+        "primary_topic": "大语言模型智能体在真实业务运筹优化问题中的端到端建模、信息获取与求解能力评估",
+        "relation_to_research": "该论文直接研究大语言模型智能体在运筹优化中的端到端应用，与 AI4OR 中自动建模、学习辅助求解和智能体系统密切相关；其可行性优先、专家相对质量和信息缺口处理等评测思想，可直接迁移到柔性作业车间、流水车间、分布式制造及生产运输协同等调度评测。论文本身未涉及具体生产调度模型或求解器。若要迁移到生产调度，仍需补充调度问题的约束表示、实例生成、专家基线、可复现的客户信息模拟和严格计算预算；这些属于推测性的迁移设计，而非作者结论。",
+        "relevance_score": 7,
+        "setting": "论文构建了一个面向真实运筹优化服务的端到端评测设定：智能体需要直接从原始客户材料出发，理解业务需求与输入数据，在不依赖专家预先重构问题的前提下完成问题建模、求解并交付符合格式要求的方案；评测覆盖10个工业场景的31个实例，保留原始需求、输入数据、交付格式和信息边界，并通过受控客户模拟器在受控条件下披露业务事实。目标是衡量智能体方案的约束可行性和相对专家方案的目标质量；材料未说明各实例的具体约束形式、问题规模、在线动态环境或客户响应的时序细节。",
         "tags": [
           "LLM智能体",
           "运筹优化",
-          "基准评测",
-          "问题建模",
+          "端到端建模",
           "信息获取",
-          "可行性约束",
-          "工业场景",
-          "轨迹分析"
+          "基准评测",
+          "可行性",
+          "质量评估"
         ],
         "title_zh": "OR-License：评估大语言模型智能体作为真实世界运筹优化从业者的能力",
-        "uncertainty": "输入为摘要与全文节选，未提供完整实验表格、各模型逐实例结果与作者自述局限；相关性判断基于论文明确聚焦运筹优化智能体端到端评估，但未覆盖具体调度算法机制，故取8分而非9至10分。",
-        "why_recommended": "对研究AI驱动运筹优化的博士生而言，该文提供了从真实业务材料出发的端到端评测设计、兼顾可行性与目标质量的DAQ指标，以及长时程智能体在信息获取与问题建模上的失败模式证据，有助于设计更可靠的学习辅助求解与自动建模方法，并避免只关注可运行代码或表面数值输出。"
+        "uncertainty": "仅依据标题与摘要，未提供全文，因此无法核实31个实例的具体问题类型与规模、11个模型和 Claude Code 配置的完整对照设置、计算预算是否公平、客户模拟器的交互协议、DAQ 的精确计算细节以及统计显著性；相关性判断为7，是因为论文直接处理运筹优化智能体评测和自动建模，但摘要未提供生产调度或具体优化算法层面的迁移实验。",
+        "why_recommended": "对关注大模型智能体和运筹优化结合的研究者，该工作提供了真实业务端到端任务的评测视角：不仅看目标值，还把信息获取、建模忠实性、实现失败、约束可行性和不可行交付惩罚纳入评价，这对设计可靠的自动建模与智能优化系统、避免只追求条件目标质量而忽视交付可行性具有直接参考价值。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-19T10:57:50.783869+08:00",
+        "checked_at": "2026-12-20T10:42:44.447663+08:00",
         "figures": [
           {
             "caption": "Three gaps and corresponding improvements in OR-License . Each column links an evaluation gap (top) to its improvement (bottom). The client dialogue is illustrative.",
@@ -6104,13 +6120,13 @@
         "html_url": "https://arxiv.org/html/2610.24087v3",
         "status": "available"
       },
-      "final_score": 0.6443377024947963,
+      "final_score": 0.544411223773825,
       "provenance": {
-        "analyzed_at": "2026-12-19T02:59:53.770216Z",
-        "input_hash": "cc04b614eaa09390328703ec43b89b2ffcb7973c1c04b35e6b3dc2f769e1a91b",
+        "analyzed_at": "2026-12-20T02:43:54.207469Z",
+        "input_hash": "d510e1c9e13307b5579a7376ec3d6efeedecec16d2a20f7ed8c07c8ccee7189e",
         "model": "deepseek-v4-flash",
         "prompt_version": "optimization-analysis-v1",
-        "reading_scope": "full_text"
+        "reading_scope": "abstract"
       },
       "ranked": {
         "paper": {
@@ -6150,21 +6166,21 @@
           "url": "https://arxiv.org/abs/2610.24087",
           "version": 3
         },
-        "rank": 10,
+        "rank": 12,
         "score": {
-          "base_score": 0.5169776408996295,
-          "exploration": 0.7959739404271574,
+          "base_score": 0.41711131595240897,
+          "exploration": 0.39806813440460453,
           "matched_terms": [
             "operations research",
             "large language model"
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.6906508242480607,
+          "recency": 0.5392918430609008,
           "topic": 0.3876435029350696
         }
       },
-      "tier": "deep_read"
+      "tier": "browse"
     },
     "arxiv:2610.37128:v2": {
       "analysis": {
@@ -6253,7 +6269,7 @@
         "html_url": "https://arxiv.org/html/2610.37128v2",
         "status": "not_found"
       },
-      "final_score": 0.5656210116452554,
+      "final_score": 0.5052975351964067,
       "provenance": {
         "analyzed_at": "2026-12-19T03:00:28.480724Z",
         "input_hash": "9953ed0e60ba7193809c52040a7ddcd1508aa1ce2ab5bf3a6d225d431da94cc4",
@@ -6283,21 +6299,21 @@
           "url": "https://arxiv.org/abs/2610.37128",
           "version": 2
         },
-        "rank": 17,
+        "rank": 16,
         "score": {
-          "base_score": 0.5374927484459189,
-          "exploration": 0.8861154840381255,
+          "base_score": 0.4278137003571031,
+          "exploration": 0.42053084433270177,
           "matched_terms": [
             "traveling salesman",
             "neighborhood search"
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.6280973312162844,
+          "recency": 0.4904472064332213,
           "topic": 0.4119992289137553
         }
       },
-      "tier": "explore"
+      "tier": "browse"
     },
     "arxiv:2611.04458:v2": {
       "analysis": {
@@ -20595,7 +20611,7 @@
         "why_recommended": "该文展示了在分布式调度框架中显式融合运输资源约束的机制，给出了公平的多基线对比、车辆规模与布局的影响分析以及低计算开销的在线决策结果，对研究生产运输协同排程、约束可行性与计算预算权衡的读者有直接参考价值。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-19T10:57:50.783869+08:00",
+        "checked_at": "2026-12-20T10:42:44.447663+08:00",
         "figures": [
           {
             "caption": "Overview of the proposed transport-aware distributed control approach.",
@@ -20627,7 +20643,7 @@
         "html_url": "https://arxiv.org/html/2612.28116v1",
         "status": "available"
       },
-      "final_score": 0.7033281102975012,
+      "final_score": 0.6745290397214807,
       "provenance": {
         "analyzed_at": "2026-12-19T02:59:18.645455Z",
         "input_hash": "153e3d95324942fb7234354241cc28b863aef6a39397f05f10ca8373f64a821d",
@@ -20661,8 +20677,8 @@
         },
         "rank": 2,
         "score": {
-          "base_score": 0.7060511096318203,
-          "exploration": 0.5646539937763877,
+          "base_score": 0.6536891631299647,
+          "exploration": 0.4164665232557382,
           "matched_terms": [
             "job shop",
             "job-shop",
@@ -20671,7 +20687,7 @@
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.6379219712859429,
+          "recency": 0.49811873604638673,
           "topic": 0.7659157536893373
         }
       },
@@ -20774,7 +20790,7 @@
         "html_url": "https://arxiv.org/html/2612.28741v1",
         "status": "not_found"
       },
-      "final_score": 0.48132725782412383,
+      "final_score": 0.474484783937155,
       "provenance": {
         "analyzed_at": "2026-12-19T03:02:15.056671Z",
         "input_hash": "d9168683354ac25a85f85dabbbbd7be3ae5ce0199ab85a0b79bfbe02c14bdb58",
@@ -20804,16 +20820,16 @@
           "url": "https://arxiv.org/abs/2612.28741",
           "version": 1
         },
-        "rank": 46,
+        "rank": 21,
         "score": {
-          "base_score": 0.38423137786204326,
-          "exploration": 0.24729853643735,
+          "base_score": 0.3717905162493726,
+          "exploration": 0.3283205642703075,
           "matched_terms": [
             "traveling salesman"
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.6819253921692355,
+          "recency": 0.5324786254665898,
           "topic": 0.33829961418132914
         }
       },
@@ -20821,5 +20837,5 @@
     }
   },
   "schema_version": 1,
-  "updated_at": "2026-12-19T10:57:50.783869+08:00"
+  "updated_at": "2026-12-20T10:42:44.447663+08:00"
 }

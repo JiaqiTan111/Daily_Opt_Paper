@@ -1,0 +1,1036 @@
+{
+  "dry_run": false,
+  "generated_at": "2026-12-20T10:42:44.447663+08:00",
+  "papers": [
+    {
+      "analysis": {
+        "analysis": "作者把系统分解为三层：DCA负责把订单中各工序分配到机器组内的机器，车队管理器把零件在工位间的每次移动转化为运输作业并分配给车辆，AOC-CBS为整个车队计算无碰撞轨迹，三层通过工厂数字模型闭环评估。在方法上，DCA-TA在机器分配时依据机器负载并结合运输车辆的可用性与位置信息，从而利用问题结构避免集中式全局优化；实验层面通过固定工作量与连续到达两种订单释放场景，对比DCA-TA与原DCA、滚动CP-SAT及离线CP-SAT基准，并考察车辆数、分组与分散布局等因素。材料未说明作者对下层问题的下界或分解理论分析。",
+        "challenges": [
+          "在分布式控制框架中联合考虑机器负载与运输资源可用性及位置",
+          "在共享环境中为整个车队规划无碰撞轨迹并与生产调度形成闭环",
+          "动态订单到达下无需重算全局调度即可适配决策",
+          "判断车队规模、机器布局与运输瓶颈对调度性能的影响"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文将数字模型驱动的DCA扩展为包含自主车辆运输，车辆无碰撞路径由AOC-CBS规划",
+            "location": "abstract",
+            "quote": "This paper extends the digital-model-driven Distributed Control Approach (DCA) for multi-job-shop scheduling to include autonomous vehicles transportation, whose collision-free paths are planned by an anytime multi-agent path finding algorithm, i.e. Anytime-Optimal Continuous-time Conflict-Based Search (AOC-CBS)."
+          },
+          {
+            "claim": "DCA-TA在车队为瓶颈时可将makepan相对DCA最多降低11%，每批决策约0.1 s",
+            "location": "abstract",
+            "quote": "In simulation on two instances, DCA-TA reduces the makespan of DCA up to 11% when the fleet is the bottleneck, while deciding in about 0.1s per batch."
+          },
+          {
+            "claim": "方法采用三层架构：DCA分配工序到机器，车队管理器分配运输作业给车辆，AOC-CBS计算无碰撞轨迹，并通过数字模型闭环评估",
+            "location": "supplied_full_text",
+            "quote": "The proposed architecture couples three layers: (i) the DCA, which assigns every operation of an incoming order to a machine of its technological group; (ii) a fleet manager, which turns every movement of a part between two stations into a transport job and allocates it to a AV; and (iii) AOC-CBS, which computes collision-free trajectories for the whole fleet."
+          },
+          {
+            "claim": "未来工作包括扩展机器分配与排序策略、分解工作量与运输的影响、开发根据系统状态自适应平衡生产与运输需求的机制，以及研究车辆拥堵、机器故障、计算约束和可扩展性",
+            "location": "supplied_full_text",
+            "quote": "Future research will focus on extending machine assignment and sequencing strategies, investigating the individual impact of workload and transportation, and developing adaptive mechanisms to balance production and transportation requirements according to the current system state. Further investigations could address the impact of vehicle congestion, machine breakdowns, and computational constraints, as well as the scalability of the proposed architecture in larger and more complex manufacturing systems."
+          }
+        ],
+        "experiments": [
+          "在两个实例上做仿真：Half Panel Assembly（10种零件类型、10个机器组、15台机器，处理时间缩放至10–90 s，20个零件在t=0到达、30个在t=300 s到达）与FT10-flex（Fisher-Thompson ft10作业车间复制三台最忙机器后共13台机器，20个订单以均值60 s的泊松流到达，每次1–3件随机零件类型）",
+          "设置固定工作量（fixed-workload）与连续流（continuous-flow）两种订单释放实验；车辆数R∈{1,2,3,5,8}，比较分组与分散两种布局，各5次重复，共720次运行，均为单核，运行平台为Intel i7-7700K 4.20 GHz、32 GB RAM、Ubuntu 24.04.5 LTS",
+          "指标包括makespan、平均流经时间、车辆总行驶距离与计算时间；基线包括原DCA与（固定工作量实验中的）离线CP-SAT，以及滚动CP-SAT",
+          "当车队为瓶颈时，DCA-TA相对DCA将makespan最多降低11%，每批决策约0.1 s；连续流场景中DCA-TA相对DCA的平均流经时间低3–6%（3–5辆车时），而滚动CP-SAT在FT10-flex上吞吐量高3–8 parts/h但每次决策约2 s；材料还提到25次运行（3.5%）出现某种情况，但具体内容未给出"
+        ],
+        "first_affiliation": "Chalmers University of Technology, Göteborg, Sweden",
+        "insight": "将运输需求与车辆可用性和位置信息显式纳入机器分配决策，并让运输层以冲突搜索进行无碰撞路径规划，通过数字模型闭环反馈，可以避免在运输受限时做出扭曲的机器分配。其有效性在于让分布式决策在不重新优化全局调度的前提下感知运输瓶颈，从而在车辆稀缺和机器分散布局时获得明显的工期改善，同时保持低计算开销。",
+        "limitations": [
+          "作者明确表示未来才研究机器分配与排序策略的扩展、工作量与运输各自的影响分解，以及根据系统状态自适应平衡生产与运输需求的机制",
+          "作者明确表示车辆拥堵、机器故障、计算约束以及更大更复杂制造系统中的可扩展性尚待进一步研究"
+        ],
+        "method": [
+          "扩展数字模型驱动的分布式控制架构（DCA），用于多作业车间调度并加入车队管理与无碰撞路径规划",
+          "提出运输感知的DCA-TA：在机器分配决策中同时考虑机器工作量与运输需求（车辆可用性与位置）",
+          "由车队管理器把每个零件在工位间的移动转换为运输作业并分配给自主车辆",
+          "使用anytime多智能体路径规划算法AOC-CBS为整个车队计算无碰撞轨迹",
+          "通过工厂数字模型对三层结构进行闭环评估，形成在线分布式的生产运输协同控制"
+        ],
+        "motivation": "现有分布式控制方法（如DCA）在分配工序时未考虑运输资源需求，而引入自主车辆会带来车辆可用性、随机运输时间与共享环境下的车辆协调等新约束。作者希望探究当运输车队成为瓶颈或机器空间分布发生变化时，生产与运输决策的相对重要性，并避免集中式优化在动态环境下的整体重优化难题。",
+        "primary_topic": "柔性作业车间调度与自主车辆运输的集成分布式控制",
+        "relation_to_research": "论文直接涉及柔性作业车间调度（FJSP/MJSSP）与运输资源协同，提出了分布式控制与多智能体路径规划相结合的在线求解框架，属于智能优化与生产调度/生产运输协同方向。与强化学习或神经网络辅助求解的关系材料未提供；其“运输感知的机器分配”思想可迁移到生产调度与自动导引车调度问题，但迁移到强化学习或图神经网络求解需另行设计学习表示与训练机制，这属于推测而非作者结论。",
+        "relevance_score": 7,
+        "setting": "研究柔性制造系统中多作业车间调度与自主车辆物料搬运的联合决策问题：订单以批次形式随时间到达，每个零件的每道工序需分配到其技术组内的某台同构机器加工，机器队列按总工作量排序，成品在无界输出缓冲区等待而不阻塞机器。决策对象包括工序机器分配、运输任务分配及车辆无碰撞路径。目标是在运输延迟与拥堵影响下优化完工时间（makespan）、平均流经时间及吞吐量。材料说明机器分配决策仅基于机器负载，以及处于瓶颈时的运输车辆可用性和位置，车辆路径由AOC-CBS规划；未考虑机器故障（材料中记为 dm=0），模型通过工厂数字模型闭环评估，属于可响应在线订单到达的动态环境。",
+        "tags": [
+          "柔性作业车间调度",
+          "分布式控制",
+          "自主车辆",
+          "多智能体路径规划",
+          "数字模型",
+          "冲突搜索",
+          "生产运输协同"
+        ],
+        "title_zh": "面向含自主运输车辆作业车间的运输感知数字模型分布式控制方法",
+        "uncertainty": "全文为节选，缺少方法细节（如运输感知分配的确切规则）、完整的基线对比数字与消融结果；材料中出现“25次运行（3.5%）”但后续条件缺失，无法判断其含义；作者通讯信息未提供。",
+        "why_recommended": "该文展示了在分布式调度框架中显式融合运输资源约束的机制，给出了公平的多基线对比、车辆规模与布局的影响分析以及低计算开销的在线决策结果，对研究生产运输协同排程、约束可行性与计算预算权衡的读者有直接参考价值。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-20T10:42:44.447663+08:00",
+        "figures": [
+          {
+            "caption": "Overview of the proposed transport-aware distributed control approach.",
+            "label": "Figure 1",
+            "number": 1,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2612.28116/v1/fig1-panel1.png",
+                "original_url": "https://arxiv.org/html/2612.28116v1/Transport-aware_DCA.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2612.28116v1#S3.F1"
+          },
+          {
+            "caption": "Factory hall for the Half Panel Assembly case with (a) grouped and (b) scattered machine placement: snapshots of a closed-loop run with DCA-TA and 5 vehicles planned by AOC-CBS. Machines are filled with the color of the part type they process, and tags give their queue length; dashed squares are the machines’ docks. Numbered dots are vehicles, colored by the part they carry, with a dashed arrow to its destination and a solid line along the collision-free path planned for the next 15 s; rings mark parts waiting for pickup.",
+            "label": "Figure 2",
+            "number": 2,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2612.28116/v1/fig2-panel1.png",
+                "original_url": "https://arxiv.org/html/2612.28116v1/fig_layout.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2612.28116v1#S3.F2"
+          }
+        ],
+        "html_url": "https://arxiv.org/html/2612.28116v1",
+        "status": "available"
+      },
+      "final_score": 0.6745290397214807,
+      "provenance": {
+        "analyzed_at": "2026-12-19T02:59:18.645455Z",
+        "input_hash": "153e3d95324942fb7234354241cc28b863aef6a39397f05f10ca8373f64a821d",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "full_text"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "In flexible manufacturing systems served by mobile vehicles, transport delays and congestion affect production scheduling. This paper extends the digital-model-driven Distributed Control Approach (DCA) for multi-job-shop scheduling to include autonomous vehicles transportation, whose collision-free paths are planned by an anytime multi-agent path finding algorithm, i.e. Anytime-Optimal Continuous-time Conflict-Based Search (AOC-CBS). The extended DCA-TA approach optimizes operations assignment based on machine load, as well as availability and location of vehicles for the transport. In simulation on two instances, DCA-TA reduces the makespan of DCA up to 11% when the fleet is the bottleneck, while deciding in about 0.1s per batch.",
+          "authors": [
+            "Sabino Francesco Roselli",
+            "Andrea Somma",
+            "Alberto Petrillo",
+            "Stefania Santini",
+            "Teresa Murino"
+          ],
+          "canonical_id": "2612.28116",
+          "categories": [
+            "eess.SY",
+            "cs.SY"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2612.28116",
+          "published_at": "2026-12-17T07:48:30Z",
+          "source": "arxiv",
+          "title": "Transport-Aware Digital-Model based Distributed Control Approach for Job Shops with Autonomous Vehicles",
+          "updated_at": "2026-12-17T07:48:30Z",
+          "url": "https://arxiv.org/abs/2612.28116",
+          "version": 1
+        },
+        "rank": 2,
+        "score": {
+          "base_score": 0.6536891631299647,
+          "exploration": 0.4164665232557382,
+          "matched_terms": [
+            "job shop",
+            "job-shop",
+            "production scheduling",
+            "multi-agent"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.49811873604638673,
+          "topic": 0.7659157536893373
+        }
+      },
+      "tier": "deep_read"
+    },
+    {
+      "analysis": {
+        "analysis": "作者利用问题结构，将每个 EV 用户的灵活性约束集识别为广义多拟阵，证明其 Minkowski 和仍为广义多拟阵且边界函数可按用户求和；进一步给出边界函数的线性时间 O(T) 递推计算，从而为分离子问题中的次模优化提供快速价值与割生成；对无限用户群体建立量化结果以界定聚合误差；随后将聚合结构嵌入机组组合：理论部分在机组约束为线性多面体的凸情形下结合割平面与次模最小化给出多项式可解性及 N log N 复杂度上界；实践部分把精确聚合与 MILP 求解器结合处理长期非凸实例。",
+        "challenges": [
+          "大规模 EV 灵活性集合的 Minkowski 和具有指数级不等式且显式计算 NP-hard",
+          "满足单用户集合约束同时保持群体聚合精确性的可扩展表示",
+          "将聚合结构嵌入含机组约束的更大优化模型，使割平面/分离子问题仍可高效求解",
+          "控制聚合误差并给出误差界（量化结果）",
+          "在非凸 MILP 机组组合设定下保持实用效率"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文将无限 EV 群体的灵活性表示为广义多拟阵，且边界函数可高效计算",
+            "location": "abstract",
+            "quote": "We show that the flexibility induced by an infinite population of EVs can be represented by a generalized polymatroid, whose border function can be computed efficiently."
+          },
+          {
+            "claim": "凸 UC 问题在聚合 EV 灵活性下可按 N log N 量级求解",
+            "location": "abstract",
+            "quote": "Based on this structure, we show that the convex UC, i.e., the economic dispatch problem, with aggregated flexibilities of a large population of EVs can be theoretically solved in a time which scales linearly, up to a logarithmic factor, in the number of EV users, regardless of the complexity of other constraints."
+          },
+          {
+            "claim": "实践算法结合割平面与次模优化并控制聚合误差",
+            "location": "abstract",
+            "quote": "We develop a practical algorithm for the UC problem, combining a cutting-plane approach and submodular optimization with a control of the aggregation error."
+          },
+          {
+            "claim": "结果扩展到考虑电池效率，并与 MILP 结合求解非凸长期 UC 实例",
+            "location": "abstract",
+            "quote": "In addition, we show that these results stand when taking into account battery efficiency. We further combine exact aggregation with Mixed-Integer Linear Programming (MILP) to solve a real-world, non-convex instance of a long-term UC problem"
+          },
+          {
+            "claim": "作者指出分离子复杂度随 T 快速增长，框架更适合短时段、大用户数问题",
+            "location": "supplied_full_text",
+            "quote": "the separation oracle has a complexity which grows quickly in"
+          }
+        ],
+        "experiments": [
+          "在真实大规模案例上使用开源的欧洲电网数据（European Resource Adequacy Assessment）与法国 EV 车队用户行为调查数据求解长期 UC 问题",
+          "分别在凸设定与最先进的 MILP 设定下测试；观察到实际割平面算法在少数迭代内收敛（材料称 converged in few iterations，未给出具体数字）",
+          "观察初始 UC 解与最终精确 UC 解之间的生产成本差异很小，作者推测与法国边际成本主要依赖核能及非 EV 聚合不够精细有关",
+          "材料未说明具体实例规模、解质量数值、运行时间、训练开销、公平计算预算对比或消融实验的明确数字"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "核心洞察在于 EV 用户灵活性约束集具有广义多拟阵（g-polymatroid）结构：该结构对 Minkowski 和封闭，使得大规模 EV 群体的灵活性边界函数可按用户逐一累加并在线性时间内求值，从而避免显式构造指数级不等式面；由此可借助次模优化与割平面在求解机组组合的过程中按需生成有效割，把聚合误差可控地控制在有限迭代内，并在凸情形下证明总求解时间随 EV 用户数呈 N log N 近似线性增长。",
+        "limitations": [
+          "作者指出分离子的复杂度随时段长度 T 快速增长，而关于用户数 N 基本保持线性，因此该框架更适合时段较短、用户数很大的问题",
+          "精确 UC 与非精确解的成本差异可能部分源于非 EV 聚合不够精细，作者认为需在更精细的电力系统上进一步研究系统成本影响",
+          "作者提出未来可探索在添加割时进一步利用次模结构、将算法嵌入价格分解等迭代算法、以及涵盖其他类型灵活性"
+        ],
+        "method": [
+          "将每个 EV 用户的充电灵活性集合建模为广义多拟阵，并证明多用户 Minkowski 和对应的边界函数 (g,f) 为各用户边界函数之和",
+          "给出边界函数在 O(T) 时间内计算的递推算法，替代通过求解线性规划获取面约束的开销",
+          "建立无限 EV 群体情形的量化/误差界结果，用于控制聚合误差",
+          "理论上：在机组约束为线性多面体的凸 UC（经济调度）设定中，结合割平面与次模优化证明可最优求解，复杂度关于用户数 N 为 N log N 量级",
+          "实践算法：提出迭代割平面算法（Algorithm 1），每轮利用次模优化求分离子问题并生成割，同时控制聚合误差 δ",
+          "扩展至考虑电池效率的情形；并将精确聚合结果作为约束/割嵌入 MILP 求解长期非凸 UC 实例"
+        ],
+        "motivation": "长期机组组合是大规模混合整数线性规划问题，直接建模大量异构机组与 EV 用户不可行，传统聚合（如用超用户替代群体）通常引入聚合误差，而显式计算用户灵活性集合的 Minkowski 和一般具有指数级约束且计算上 NP-hard。因此需要既能保持精确性又能控制误差、并随用户数量可扩展地整合 EV 灵活性的方法。",
+        "primary_topic": "机组组合问题中电动汽车群体灵活性的精确聚合与次模优化求解",
+        "relation_to_research": "本文主要属于数学规划与凸/次模优化在能源系统调度中的应用，不属于神经网络、强化学习或智能体优化方法；但其将大规模柔性资源的约束集合以广义多拟阵/次模结构精确聚合，并通过割平面按需生成约束的机制，与生产调度中处理大量同质/异构资源的可扩展建模具有方法论上的可迁移性。推测将该思想迁移到柔性作业车间或分布式制造中的大规模资源/车辆聚合问题，需要资源灵活性约束集本身具备多拟阵或次模结构、存在高效分离子问题、且目标函数与约束可与其耦合；否则只能作为近似聚合的启发式参考，这一迁移属于推测，并非作者结论。",
+        "relevance_score": 7,
+        "setting": "研究长期电力机组组合（UC）问题：决策对象为众多异构发电机组（核电、火电、水电、可再生能源等）的出力调度，以及集中式运营商对大规模电动汽车（EV）智能充电的调度，目标是最小化总生产成本并满足消费者需求；关键约束包括机组运行约束、EV 充电能力与能量需求约束（如日常通勤导致的用电约束），并考虑电池效率。信息假设为集中式优化、供需信息已知，环境为长期（如一周）多时段静态优化问题；EV 用户数量巨大甚至可视为无限群体，材料未说明动态扰动处理。",
+        "tags": [
+          "机组组合",
+          "电动汽车聚合",
+          "广义多拟阵",
+          "次模优化",
+          "割平面",
+          "混合整数线性规划",
+          "可扩展求解"
+        ],
+        "title_zh": "利用次模优化高效整合电动汽车群体到机组组合模型中",
+        "uncertainty": "仅依据标题、摘要及部分全文节选判断；未提供作者单位与通讯作者信息；相关度评为 7 是基于次模优化与精确聚合机制对大规模调度建模的可迁移性，而非论文直接研究生产调度或 AI 驱动求解；实验的具体规模、计算预算与数值结果在材料中缺失，相关判断存在不确定性。",
+        "why_recommended": "对关注大规模柔性资源（如电动车辆、可调负荷）在生产/能源调度中精确且可扩展整合的研究者，本文提供了不依赖学习的结构性方法：g-polymatroid 聚合、次模优化割平面与 MILP 结合的完整理论—实践链条，可作为在优化学模型中处理海量同质决策变量的参考框架，并可作为对比学习辅助搜索与精确数学规划边界的基准。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-19T10:57:50.783869+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2511.11191v3",
+        "status": "not_found"
+      },
+      "final_score": 0.598800277570809,
+      "provenance": {
+        "analyzed_at": "2026-12-20T02:43:47.246072Z",
+        "input_hash": "8af0ed85c286424e8f15f493b94a20aabd49b702147dff1216b7c7f92ea95703",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "full_text"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "The Unit Commitment (UC) problem consists in controlling a large fleet of heterogeneous electricity production units in order to minimize the total production cost while satisfying consumer demand. Electric Vehicles (EVs) are used as a source of flexibility via smart charging capacities and are often aggregated for problem tractability. We show that the flexibility induced by an infinite population of EVs can be represented by a generalized polymatroid, whose border function can be computed efficiently. Based on this structure, we show that the convex UC, i.e., the economic dispatch problem, with aggregated flexibilities of a large population of EVs can be theoretically solved in a time which scales linearly, up to a logarithmic factor, in the number of EV users, regardless of the complexity of other constraints. We develop a practical algorithm for the UC problem, combining a cutting-plane approach and submodular optimization with a control of the aggregation error. In addition, we show that these results stand when taking into account battery efficiency. We further combine exact aggregation with Mixed-Integer Linear Programming (MILP) to solve a real-world, non-convex instance of a long-term UC problem, using open-source data of the European grid (European Resource Adequacy Assessment project) together with data originating from a survey of user behavior of the French EV fleet, demonstrating that the approach is practically efficient even in the non-convex setting.",
+          "authors": [
+            "H\\'el\\`ene Arvis",
+            "Olivier Beaude",
+            "Nicolas Gast",
+            "St\\'ephane Gaubert",
+            "Bruno Gaujal",
+            "Gleb Koshevoy"
+          ],
+          "canonical_id": "2511.11191",
+          "categories": [
+            "math.OC"
+          ],
+          "comment": "Extended version of the conference paper \"Integrating Aggregated Electric Vehicle Flexibilities in Unit Commitment Models using Submodular Optimization\", European Control Conference 2026",
+          "pdf_url": "https://arxiv.org/pdf/2511.11191",
+          "published_at": "2025-11-14T11:41:34Z",
+          "source": "arxiv",
+          "title": "Efficient Integration of an Electric Vehicle Population in Unit Commitment Models using Submodular Optimization",
+          "updated_at": "2026-12-17T14:57:56Z",
+          "url": "https://arxiv.org/abs/2511.11191",
+          "version": 3
+        },
+        "rank": 7,
+        "score": {
+          "base_score": 0.5160005046741981,
+          "exploration": 0.7405959931341,
+          "matched_terms": [
+            "mixed integer",
+            "mixed-integer"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.5366750941380054,
+          "topic": 0.44592333955313823
+        }
+      },
+      "tier": "deep_read"
+    },
+    {
+      "analysis": {
+        "analysis": "作者以偏好函数建模（PFM）理论为依据，论证Pareto支配只是性能空间的排序概念而非偏好决策准则，指出偏好事后引入（a-posteriori MCDA）导致可行性、能力、可接受性变化无法一致传播；据此提出四项条件（Preference-Key、Integration、Association、Uniqueness），并围绕它们构造统一的设计-决策空间，使性能函数与偏好函数共存，通过IMAP聚合原则直接最大化Z(x)实现唯一解选择。",
+        "challenges": [
+          "需要数学上有效的偏好测量（仿射结构、一致的个体偏好与权重聚合），否则聚合结果无效",
+          "需同时处理硬可行性约束与可协商可接受性界限，并纳入可求解性",
+          "随着性能指标增多，Pareto支配区分能力迅速下降，非支配集可能膨胀",
+          "高度受限的组合分配与调度问题上的搜索难度",
+          "保持与已验证ODESYS 1.0结果的等价性"
+        ],
+        "corresponding_authors": [
+          "A.R.M. Wolfert"
+        ],
+        "evidence": [
+          {
+            "claim": "Pareto非支配本身不能确定唯一且可执行的群体决策",
+            "location": "abstract",
+            "quote": "Pareto dominance identifies non-dominated alternatives but cannot determine which best reflects actors' preferences."
+          },
+          {
+            "claim": "IMAP-IGS直接最大化聚合偏好而非从Pareto集中选择，并扩展到高度受限的组合问题",
+            "location": "abstract",
+            "quote": "Its IMAP-IGS implementations extend applicability to highly constrained combinatorial problems, directly maximising aggregated preference rather than selecting from Pareto sets."
+          },
+          {
+            "claim": "应用包括工业动态船舶分配与调度问题",
+            "location": "abstract",
+            "quote": "industrial dynamic vessel allocation and scheduling"
+          },
+          {
+            "claim": "架构将随机搜索与偏好一致的决策评估分离，多种搜索机制可替换",
+            "location": "supplied_full_text",
+            "quote": "The architecture thereby separates stochastic search from preference-based decision evaluation"
+          },
+          {
+            "claim": "保留与已验证ODESYS 1.0结果的等价性",
+            "location": "abstract",
+            "quote": "preserving equivalence with previously validated ODESYS 1.0 results"
+          }
+        ],
+        "experiments": [
+          "两个示例应用：浮动式风电场；工业动态船舶分配与调度问题，展示跨系统层级的偏好-性能一体化优化",
+          "材料声明其保留与已验证ODESYS 1.0结果的等价性，但未提供具体数值结果、基线、实例规模、运行时间或消融数据",
+          "摘要与节选中未给出与NSGA-II等基线的定量对比或训练开销"
+        ],
+        "first_affiliation": "荷兰代尔夫特理工大学数学与计算机科学学院算法学系",
+        "insight": "将偏好作为优化结构的内在部分而非事后筛选：先在统一偏好域中测量所有相关指标，再把系统能力与决策者可接受性并入同一设计-决策空间，并直接最大化一致聚合的偏好函数Z(x)，从而在约束内得到单一最契合解；分离搜索与决策评判使不同搜索器（遗传算法等）可共用同一偏好一致的评判原则。",
+        "limitations": [
+          "材料未说明（摘要与节选未明确陈述本文的局限性）"
+        ],
+        "method": [
+          "Preference-Key：用偏好函数建模把所有设计与决策相关度量在优化前变换到统一偏好域",
+          "Integration：在单一设计-决策空间中整合系统能力、可行性、期望度、可接受度与可求解性，区分硬可行性约束与可协商可接受性限制",
+          "Association：按个体偏好与权重进行一致的偏好聚合（A-FINE聚合器计算Z(x)）",
+          "Uniqueness：直接最大化聚合偏好Z(x)，返回单一最契合解而非Pareto集",
+          "IMAP-IGS架构：在由个体偏好函数归一化得到的线性偏好空间中运行；迭代生成候选解、跨代保留青睐信息、以PFM一致的A-FINE评估排序；遗传算法、偏置随机键遗传算法、群智能、序贯学习等可作为可替换的搜索机制，偏好评估取代传统目标适应度或Pareto排序"
+        ],
+        "motivation": "传统多目标优化只给出Pareto非支配解集，无法保证唯一且可执行的群体决策；仅靠数值聚合若缺乏有效的偏好测量也无法建立决策有效性。作者认为只有先在优化前定义决策者的目的与偏好，才能得到有效设计-决策方案。",
+        "primary_topic": "偏好-性能一体化的多目标设计-决策优化与群体决策",
+        "relation_to_research": "论文事实层面，该工作把偏好建模与聚合嵌入优化结构，直接最大化单一群体偏好函数，并在高度受限的组合分配与调度问题上展示应用，与智能优化中“学习/偏好辅助搜索、约束可行性、单解决策而非Pareto集”的关注点邻近。迁移设想（推测）：若要用于生产调度，需要把偏好函数建立在可测量的调度指标上并验证其仿射偏好测量与聚合的一致性，同时将车间约束（机器、工序、释放时间等）表示为硬可行性约束、将软性目标表示为可接受性界限；现有基于Pareto排序或加权和的调度求解器需替换为偏好一致的评判机制才能直接套用。",
+        "relevance_score": 6,
+        "setting": "研究在多目标设计与群体决策中，如何将设计相关的性能指标与多位决策者的偏好统一建模，并在硬可行性约束和可协商可接受性上下限内寻找唯一的“最契合共同目标”方案；决策对象包括设计-决策向量，目标为最大化经一致聚合的群体偏好，约束涉及系统能力、可行性、可接受性与可求解性；偏好必须在优化前由决策者给出，动态扰动与不确定性未被明确设定。",
+        "tags": [
+          "多目标优化",
+          "群体决策",
+          "偏好建模",
+          "组合优化",
+          "船舶调度",
+          "遗传算法",
+          "约束规划"
+        ],
+        "title_zh": "ODESYS-in-FIVES：面向集成设计与群体决策的偏好-性能优化",
+        "uncertainty": "节选文本碎片化，缺少IMAP-IGS的具体算法细节、实验数字、基线与计算预算信息；摘要与正文对方法描述有重复，无法确认实现细节和结果大小；相关性给出6，因方法机制可迁移但论文核心是群体决策理论框架而非生产调度或学习辅助搜索本身。",
+        "why_recommended": "对研究约束组合优化中如何得到可执行单一解的博士生有参考价值：它展示了偏好测量与一致性聚合作为搜索评判信号的设计，以及在船舶调度类受限问题上的实例；但需注意其偏好建模理论的数学门槛与缺乏定量实验对比。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-20T10:42:44.447663+08:00",
+        "figures": [
+          {
+            "caption": "ODESYS–in-FIVES schematization (Example 1)",
+            "label": "Figure 1",
+            "number": 1,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2603.19050/v3/fig1-panel1.png",
+                "original_url": "https://arxiv.org/html/2603.19050v3/windfarm.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2603.19050v3#Sx3.F1"
+          }
+        ],
+        "html_url": "https://arxiv.org/html/2603.19050v3",
+        "status": "available"
+      },
+      "final_score": 0.5361128100556454,
+      "provenance": {
+        "analyzed_at": "2026-12-20T02:43:40.433161Z",
+        "input_hash": "3cc630463cca9237452c9357285baef00a0d1f42ec6a2118ccbc72a6e35627bd",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "full_text"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Conventional multi-objective optimisation (MOO) cannot by itself guarantee a unique, actionable group decision. Pareto dominance identifies non-dominated alternatives but cannot determine which best reflects actors' preferences. Numerical aggregation without valid preference measurement likewise cannot establish decision validity. A design-decision solution requires actors' purposes to be defined before optimisation. This motivates a shift towards multi-objective design-decision optimisation (MODO), grounded in four conditions: (1) Preference-Key, modelling all decision-relevant measures in a unified preference domain before optimisation; (2) Integration, combining system capability and actor desirability within hard feasibility constraints and negotiable acceptability limits; (3) Association, aggregating individual preferences and weights consistently for a best-for-group decision; and (4) Uniqueness, seeking a single best-fit solution through maximisation of aggregated preference. ODESYS-in-FIVES extends ODESYS 1.0 by integrating capability, feasibility, desirability, acceptability and solvability within one associative design-decision space. It enables reflective problem modelling and preference-consistent aggregation while preserving equivalence with validated ODESYS 1.0 results. Its IMAP-IGS implementations extend applicability to highly constrained combinatorial problems, directly maximising aggregated preference rather than selecting from Pareto sets. Two applications, a floating wind farm and industrial dynamic vessel allocation and scheduling, demonstrate integrated preference-performance optimisation across system levels. ODESYS-in-FIVES thereby supports a single best-fit-for-common-purpose solution within the boundaries of what systems can deliver and actors can accept.",
+          "authors": [
+            "A.R.M. Wolfert"
+          ],
+          "canonical_id": "2603.19050",
+          "categories": [
+            "math.OC"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2603.19050",
+          "published_at": "2026-03-19T15:46:04Z",
+          "source": "arxiv",
+          "title": "ODESYS-in-FIVES: Preference-Performance Optimisation for Integrated Design and Group Decision-Making",
+          "updated_at": "2026-12-17T14:38:04Z",
+          "url": "https://arxiv.org/abs/2603.19050",
+          "version": 3
+        },
+        "rank": 6,
+        "score": {
+          "base_score": 0.483841472828446,
+          "exploration": 0.833761612465106,
+          "matched_terms": [
+            "multi-objective optimisation"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.534827250491266,
+          "topic": 0.36929692502859435
+        }
+      },
+      "tier": "deep_read"
+    },
+    {
+      "analysis": {
+        "analysis": "作者基于预算不确定集的结构，采用类似 Bertsimas 与 Sim 的对偶化分析，将 min-max 鲁棒目标中的各项对偶化，从而把鲁棒目标转化为可由名义问题实例刻画的形式，证明鲁棒置换流水车间的最优解能够通过求解多项式多个名义问题实例得到。作者随后利用该约简推出可解性结论：两机情形可在多项式时间内精确求解，任意固定机器数情形可在多项式时间内近似；并进一步针对两机与三机情形改进朴素约简的整体运行时间一个对数因子。作者还指出该约简对具有类似形式的预算不确定集鲁棒优化问题具有更一般的意义。",
+        "challenges": [
+          "将经典的对偶化技术从线性目标迁移到 min-max 目标函数中的各项，需处理非线性的最大-最小结构",
+          "鲁棒问题与名义问题之间的约简需保持多项式规模，且不能破坏调度问题的置换与机器顺序结构",
+          "两机与三机情形下朴素约简的运行时间可进一步改进一个对数因子，需要更精细的实例组织方式",
+          "对固定机器数情形给出多项式时间近似，需要处理近似误差在鲁棒目标下的传播"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文研究预算不确定集下的鲁棒置换流水车间问题，每台机器上至多给定数量的工件加工时间可偏离",
+            "location": "abstract",
+            "quote": "We consider the robust permutation flowshop problem under the budgeted uncertainty model, where at most a given number of job processing times may deviate on each machine."
+          },
+          {
+            "claim": "鲁棒问题可通过求解多项式多个名义问题实例确定",
+            "location": "abstract",
+            "quote": "We show that solutions for this problem can be determined by solving polynomially many instances of the corresponding nominal problem."
+          },
+          {
+            "claim": "两机情形多项式时间可解，固定机器数情形可多项式时间近似",
+            "location": "abstract",
+            "quote": "As a direct consequence, our result implies that this robust flowshop problem can be solved in polynomial time for two machines, and can be approximated in polynomial time for any fixed number of machines."
+          },
+          {
+            "claim": "约简通过对 min-max 目标各项对偶化得到，而非对线性目标函数对偶化",
+            "location": "abstract",
+            "quote": "The reduction that is our main result follows from an analysis similar to Bertsimas and Sim (2003) except that dualization is applied to the terms of a min-max objective rather than to a linear objective function."
+          },
+          {
+            "claim": "两机与三机情形的整体运行时间较朴素约简有对数因子改进",
+            "location": "abstract",
+            "quote": "Next, we show a logarithmic factor improvement in the overall running time implied by a naive reduction to nominal problems in the case of two machines and three machines."
+          },
+          {
+            "claim": "作者认为该约简对具有相似形式的预算不确定集鲁棒优化问题具有更一般的意义",
+            "location": "abstract",
+            "quote": "We conclude by noting that our reduction appears to have more general consequences for robust optimization problems under budgeted uncertainty having a similar form."
+          }
+        ],
+        "experiments": [
+          "论文为理论与算法研究，摘要未报告实验；未提供实例规模、基线、约束可行性、解质量、运行时间、训练开销、公平计算预算、泛化与消融等实验信息，材料未说明。"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "核心洞察在于：鲁棒置换流水车间的最优解可以由求解多项式多个名义问题实例来确定。其关键在于把 Bertsimas 与 Sim 型对偶化思路从线性目标推广到 min-max 目标中的各项，而非仅对线性目标函数对偶化。由此，鲁棒问题在结构上等价于一组名义问题的组合，问题的难度不再来源于不确定性本身，而受名义问题难度支配，因此两机情形可直接多项式求解，固定机器数情形可多项式时间近似。",
+        "limitations": [
+          "作者引用既有文献指出两机流水车间问题已有启发式和基于整数规划的精确方法，并称本结果可能令人意外；材料未明确陈述本文自身的局限性，材料未说明。"
+        ],
+        "method": [
+          "在预算不确定集模型下形式化鲁棒置换流水车间问题，其中每台机器上至多给定数量的工件加工时间可以偏离名义值",
+          "采用类似 Bertsimas 与 Sim 的分析思路，对 min-max 目标中的各项实施对偶化，而非对线性目标函数对偶化",
+          "构造从鲁棒问题到多项式多个名义置换流水车间问题实例的约简，并证明鲁棒最优解可由这些名义实例的解确定",
+          "由约简直接推出两机情形多项式时间精确求解、固定机器数情形多项式时间近似的结论",
+          "针对两机与三机情形，设计更精细的约简组织方式，把朴素约简对应的整体运行时间改进一个对数因子",
+          "讨论该约简对具有相似形式的预算不确定集鲁棒优化问题的一般性影响"
+        ],
+        "motivation": "经典置换流水车间在加工时间确定时已有较成熟的求解方法，但实际加工时间存在偏差时，调度方案需要在最坏情形下保持稳健。存量文献针对两机流水车间已提出启发式和基于整数规划的精确方法，作者希望从理论层面给出鲁棒问题与名义问题之间的结构性关系，从而刻画该问题的可解性与可近似性。",
+        "primary_topic": "预算不确定集下的鲁棒置换流水车间问题的理论算法与复杂性",
+        "relation_to_research": "该论文直接研究生产调度中的置换流水车间问题，属于调度优化与鲁棒优化的核心方向；其对偶化与约简技术为预算不确定集下的鲁棒调度提供了精确的可解性刻画与近似方法，与当前关注的生产调度目标一致。与智能优化、神经网络辅助求解、强化学习或大模型智能体等方法无直接联系，但可作为鲁棒流水车间基准理论与名义求解器集合构造的理论基础。推测：若将学习辅助搜索或强化学习调度方法部署于加工时间不确定的两机或固定机器数流水车间场景，可将本文约简视作精确或近似求解的名义问题集合，用于构造鲁棒目标下的评价与求解流程；迁移需要不确定性满足预算结构且名义问题求解器可用。",
+        "relevance_score": 6,
+        "setting": "研究预算不确定集下的鲁棒置换流水车间调度问题：决策对象为一组工件的置换调度顺序，目标是在每台机器上至多给定数量的工件加工时间可发生偏差的情形下，使最坏情形下的 min-max 目标尽可能好；关键约束是每台机器上偏离加工时间的工件数量受预算限制，环境为加工时间不确定但不确定集结构已知的静态鲁棒设定，具体机器数、目标函数形式与预算参数取值以原文为准，材料未说明。",
+        "tags": [
+          "置换流水车间",
+          "鲁棒优化",
+          "预算不确定集",
+          "min-max 目标",
+          "对偶化",
+          "多项式时间算法",
+          "近似算法",
+          "生产调度"
+        ],
+        "title_zh": "预算不确定集下的鲁棒置换流水车间问题",
+        "uncertainty": "本判断仅基于标题与摘要，未提供全文，无法确认目标函数形式、预算参数取值范围、约简的多项式界细节以及两机与三机运行时间改进的具体构造；相关性评分依据其与生产调度和鲁棒优化的直接关系给出，未涉及学习方法，故不超过相邻方向可迁移的水平。",
+        "why_recommended": "论文给出了鲁棒置换流水车间在预算不确定集下的多项式可解性、固定机器数可近似性以及运行时间改进，是生产调度与鲁棒优化交叉方向的重要理论结果。对研究调度中的不确定性建模、鲁棒目标与名义问题约简，以及希望为学习型调度器构建理论基线的研究者具有参考价值；其方法论也可启发将不确定性下的调度问题分解为名义问题集合的求解思路。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-19T10:57:50.783869+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2602.22110v4",
+        "status": "html_unavailable"
+      },
+      "final_score": 0.5460769287374494,
+      "provenance": {
+        "analyzed_at": "2026-12-19T03:01:07.978112Z",
+        "input_hash": "8a51560afdc13753d465426278398477c6d9d94384db0be3bb9b79309c79619f",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "We consider the robust permutation flowshop problem under the budgeted uncertainty model, where at most a given number of job processing times may deviate on each machine. We show that solutions for this problem can be determined by solving polynomially many instances of the corresponding nominal problem. As a direct consequence, our result implies that this robust flowshop problem can be solved in polynomial time for two machines, and can be approximated in polynomial time for any fixed number of machines. The reduction that is our main result follows from an analysis similar to Bertsimas and Sim (2003) except that dualization is applied to the terms of a min-max objective rather than to a linear objective function. Our result may be surprising considering that heuristic and exact integer programming based methods have been developed in the literature for solving the two-machine flowshop problem. Next, we show a logarithmic factor improvement in the overall running time implied by a naive reduction to nominal problems in the case of two machines and three machines. We conclude by noting that our reduction appears to have more general consequences for robust optimization problems under budgeted uncertainty having a similar form.",
+          "authors": [
+            "Noam Goldberg",
+            "Danny Hermelin",
+            "Dvir Shabtay"
+          ],
+          "canonical_id": "2602.22110",
+          "categories": [
+            "cs.DS",
+            "cs.DM",
+            "math.OC"
+          ],
+          "comment": "error in result/proof",
+          "pdf_url": "https://arxiv.org/pdf/2602.22110",
+          "published_at": "2026-02-25T16:57:43Z",
+          "source": "arxiv",
+          "title": "Robust Permutation Flowshops Under Budgeted Uncertainty",
+          "updated_at": "2026-12-17T11:22:33Z",
+          "url": "https://arxiv.org/abs/2602.22110",
+          "version": 4
+        },
+        "rank": 10,
+        "score": {
+          "base_score": 0.5019580522499079,
+          "exploration": 0.3393552929124666,
+          "matched_terms": [
+            "flowshop",
+            "integer programming",
+            "robust optimization"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.516977799579819,
+          "topic": 0.544124627109202
+        }
+      },
+      "tier": "browse"
+    },
+    {
+      "analysis": {
+        "analysis": "作者以真实付费运筹咨询服务形成的31个实例构建端到端基准，保留原始需求、输入数据、交付格式和信息边界；设置受控客户模拟器 ORSim，使其只披露业务事实而不提供运筹优化专业知识，从而单独考察信息获取能力。评价上，隐藏评估检查方案可行性，并与基准构建前客户接受的原始专家方案比较目标质量；Deployment-Adjusted Quality（DAQ）对实例的专家相对质量取平均，并将不可行交付记为零。作者还分析智能体轨迹以识别建模和实现失败，并统计可评估任务上的信息获取阶段表现及任务等化研究链完成率。",
+        "challenges": [
+          "原始客户材料中业务事实、数据格式和信息边界不完整，需要智能体主动获取并确认信息",
+          "需要将业务需求忠实转化为可求解的运筹优化模型，建模表述错误会直接导致不可行或目标质量下降",
+          "需要处理模型实现、求解和交付格式等多环节失败，并保证最终方案满足约束",
+          "长程任务中信息获取、求解开发与验证之间存在依赖，需要可靠的多阶段推进和证据关联",
+          "评测需要同时考虑严格可行性、专家相对目标质量和不可行交付的惩罚"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文构建了覆盖10个工业场景、31个实例的真实运筹优化端到端基准",
+            "location": "abstract",
+            "quote": "We introduce OR-License, an end-to-end benchmark of 31 instances across 10 industrial scenarios from paid OR engagements totaling USD 3.68 million."
+          },
+          {
+            "claim": "论文使用受控客户模拟器研究信息获取，并仅披露业务事实而不提供运筹优化专业知识",
+            "location": "abstract",
+            "quote": "we introduce ORSim, a controlled client simulator that discloses business facts without supplying OR expertise."
+          },
+          {
+            "claim": "隐藏评估同时检查可行性和相对专家方案的目标质量，DAQ 对不可行交付记零",
+            "location": "abstract",
+            "quote": "Hidden evaluation checks feasibility and compares objective quality against original expert solutions accepted by clients before benchmark construction. Deployment-Adjusted Quality (DAQ) averages expert-relative quality across instances, assigning zero to infeasible deliveries."
+          },
+          {
+            "claim": "部分模型在条件目标质量上超过专家参考，但没有模型在 DAQ 上匹配专家参考",
+            "location": "abstract",
+            "quote": "Across 11 frontier LLMs using coding-agent harnesses, several exceed the expert reference in conditional objective quality, but none matches its DAQ"
+          },
+          {
+            "claim": "最强主要 Claude Code 配置达到88.39%严格可行性和0.87的 DAQ，专家参考为1",
+            "location": "abstract",
+            "quote": "the strongest primary Claude Code configuration achieves 88.39% strict feasibility and a DAQ of 0.87 against the expert reference of 1."
+          },
+          {
+            "claim": "轨迹分析识别建模与实现失败，任务等化研究链完成率为24%至45%",
+            "location": "abstract",
+            "quote": "Trajectory analysis identifies formulation and implementation failures, while task-equalized research-chain completion rates range from 24% to 45% across models on evaluable tasks."
+          }
+        ],
+        "experiments": [
+          "在10个工业场景的31个实例上评测11个前沿大语言模型，使用编码智能体框架",
+          "部分模型在条件目标质量上超过专家参考，但没有任何模型在 DAQ 上匹配专家参考",
+          "最强的主要 Claude Code 配置达到88.39%的严格可行性和0.87的 DAQ，专家参考的 DAQ 为1",
+          "客户信息获取不仅包括澄清，还延伸到方案开发和验证，部分后期阶段显示出更高的已确认问题解决比例",
+          "轨迹分析识别出建模和实现失败；在可评估任务上，不同模型的任务等化研究链完成率为24%至45%",
+          "材料未提供各模型求解时间、训练开销、计算预算控制方式、消融实验或跨场景泛化结果的详细数据"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "真实运筹优化交付的瓶颈不只在求解器或模型生成，而在于从原始业务材料中逐步识别信息缺口、形成忠实的问题表述、实现模型并在交付前验证可行性；因此将信息获取过程、隐藏的可行性检查与专家相对目标质量联合评估，才能区分“条件目标质量较高但交付不可行”与“真正可被客户接受的端到端方案”。",
+        "limitations": [
+          "摘要指出，现有基准对原始业务材料转化为专业验证方案的覆盖不足，这是作者对现有研究局限的陈述；关于 OR-License 自身的明确局限，材料未说明"
+        ],
+        "method": [
+          "构建包含10个工业场景、31个实例的 OR-License 基准，保留原始客户需求、输入数据、交付格式及信息边界",
+          "引入受控客户模拟器 ORSim，在不提供运筹优化专业知识的前提下披露业务事实，用于研究信息获取",
+          "采用隐藏评估检查交付可行性，并与构建基准前客户接受的原始专家方案比较目标质量",
+          "定义 Deployment-Adjusted Quality（DAQ）：对各实例的专家相对质量取平均，不可行交付记为零",
+          "使用采用编码智能体框架的11个前沿大语言模型进行评测，并通过轨迹分析识别建模与实现失败",
+          "统计任务等化研究链完成率和不同信息获取阶段的已确认问题解决比例"
+        ],
+        "motivation": "现有运筹优化基准通常从自洽的问题描述或预定义优化任务开始，难以覆盖真实咨询中把原始业务材料转化为经专业验证方案的关键环节；作者因此希望评估大语言模型智能体能否在真实信息边界下达到专家级运筹优化从业者水平，并识别信息获取、问题建模和实现过程中的失败来源。",
+        "primary_topic": "大语言模型智能体在真实业务运筹优化问题中的端到端建模、信息获取与求解能力评估",
+        "relation_to_research": "该论文直接研究大语言模型智能体在运筹优化中的端到端应用，与 AI4OR 中自动建模、学习辅助求解和智能体系统密切相关；其可行性优先、专家相对质量和信息缺口处理等评测思想，可直接迁移到柔性作业车间、流水车间、分布式制造及生产运输协同等调度评测。论文本身未涉及具体生产调度模型或求解器。若要迁移到生产调度，仍需补充调度问题的约束表示、实例生成、专家基线、可复现的客户信息模拟和严格计算预算；这些属于推测性的迁移设计，而非作者结论。",
+        "relevance_score": 7,
+        "setting": "论文构建了一个面向真实运筹优化服务的端到端评测设定：智能体需要直接从原始客户材料出发，理解业务需求与输入数据，在不依赖专家预先重构问题的前提下完成问题建模、求解并交付符合格式要求的方案；评测覆盖10个工业场景的31个实例，保留原始需求、输入数据、交付格式和信息边界，并通过受控客户模拟器在受控条件下披露业务事实。目标是衡量智能体方案的约束可行性和相对专家方案的目标质量；材料未说明各实例的具体约束形式、问题规模、在线动态环境或客户响应的时序细节。",
+        "tags": [
+          "LLM智能体",
+          "运筹优化",
+          "端到端建模",
+          "信息获取",
+          "基准评测",
+          "可行性",
+          "质量评估"
+        ],
+        "title_zh": "OR-License：评估大语言模型智能体作为真实世界运筹优化从业者的能力",
+        "uncertainty": "仅依据标题与摘要，未提供全文，因此无法核实31个实例的具体问题类型与规模、11个模型和 Claude Code 配置的完整对照设置、计算预算是否公平、客户模拟器的交互协议、DAQ 的精确计算细节以及统计显著性；相关性判断为7，是因为论文直接处理运筹优化智能体评测和自动建模，但摘要未提供生产调度或具体优化算法层面的迁移实验。",
+        "why_recommended": "对关注大模型智能体和运筹优化结合的研究者，该工作提供了真实业务端到端任务的评测视角：不仅看目标值，还把信息获取、建模忠实性、实现失败、约束可行性和不可行交付惩罚纳入评价，这对设计可靠的自动建模与智能优化系统、避免只追求条件目标质量而忽视交付可行性具有直接参考价值。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-20T10:42:44.447663+08:00",
+        "figures": [
+          {
+            "caption": "Three gaps and corresponding improvements in OR-License . Each column links an evaluation gap (top) to its improvement (bottom). The client dialogue is illustrative.",
+            "label": "Figure 1",
+            "number": 1,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2610.24087/v3/fig1-panel1.png",
+                "original_url": "https://arxiv.org/html/2610.24087v3/or_license_motivation.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2610.24087v3#S1.F1"
+          },
+          {
+            "caption": "The OR-License evaluation framework. Experts curate tasks and reference solutions from real-world OR projects. Agents may query ORSim throughout problem solving. Final submissions undergo hidden evaluation of feasibility and expert-relative solution quality.",
+            "label": "Figure 2",
+            "number": 2,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2610.24087/v3/fig2-panel1.png",
+                "original_url": "https://arxiv.org/html/2610.24087v3/or_license_framework.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2610.24087v3#S3.F2"
+          }
+        ],
+        "html_url": "https://arxiv.org/html/2610.24087v3",
+        "status": "available"
+      },
+      "final_score": 0.544411223773825,
+      "provenance": {
+        "analyzed_at": "2026-12-20T02:43:54.207469Z",
+        "input_hash": "d510e1c9e13307b5579a7376ec3d6efeedecec16d2a20f7ed8c07c8ccee7189e",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Can large language model (LLM) agents deliver expert-level operations research (OR) solutions directly from original client materials, without prior expert reformulation? Existing OR benchmarks typically begin with self-contained descriptions or predefined optimization tasks, underrepresenting the translation of original business materials into professionally validated solutions. We introduce OR-License, an end-to-end benchmark of 31 instances across 10 industrial scenarios from paid OR engagements totaling USD 3.68 million. It preserves original requirements, input data, deliverable formats, and information boundaries after de-identification. To study information acquisition, we introduce ORSim, a controlled client simulator that discloses business facts without supplying OR expertise. Hidden evaluation checks feasibility and compares objective quality against original expert solutions accepted by clients before benchmark construction. Deployment-Adjusted Quality (DAQ) averages expert-relative quality across instances, assigning zero to infeasible deliveries. Across 11 frontier LLMs using coding-agent harnesses, several exceed the expert reference in conditional objective quality, but none matches its DAQ; the strongest primary Claude Code configuration achieves 88.39% strict feasibility and a DAQ of 0.87 against the expert reference of 1. Client information acquisition extends beyond clarification into solution development and validation, with some later stages showing higher confirmed issue-resolution proportions. Trajectory analysis identifies formulation and implementation failures, while task-equalized research-chain completion rates range from 24% to 45% across models on evaluable tasks. These findings motivate sustained information-gap resolution, faithful problem formulation, and evidence-linked self-improvement for reliable long-horizon agents.",
+          "authors": [
+            "Peisong Wang",
+            "Feixue Liu",
+            "Yize Meng",
+            "Bowen Liu",
+            "Ruoyu Chen",
+            "Gaoyang Dai",
+            "Xing He",
+            "Aiqian Li",
+            "Fengchi Yuan",
+            "Aochuan Chen",
+            "Chenyi Zi",
+            "Yuhan Li",
+            "Hongchuan Zeng",
+            "Yimo Yan",
+            "Nuo Chen",
+            "Jie Fu",
+            "Zuo-Jun Max Shen",
+            "Yong-Hong Kuo",
+            "Jia Li"
+          ],
+          "canonical_id": "2610.24087",
+          "categories": [
+            "cs.CL",
+            "cs.AI"
+          ],
+          "comment": "Code and Data: https://github.com/NineAbyss/OR-License",
+          "pdf_url": "https://arxiv.org/pdf/2610.24087",
+          "published_at": "2026-10-16T18:13:25Z",
+          "source": "arxiv",
+          "title": "OR-License: Evaluating LLM Agents as Real-World Operations Research Practitioners",
+          "updated_at": "2026-12-17T15:25:57Z",
+          "url": "https://arxiv.org/abs/2610.24087",
+          "version": 3
+        },
+        "rank": 12,
+        "score": {
+          "base_score": 0.41711131595240897,
+          "exploration": 0.39806813440460453,
+          "matched_terms": [
+            "operations research",
+            "large language model"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.5392918430609008,
+          "topic": 0.3876435029350696
+        }
+      },
+      "tier": "browse"
+    },
+    {
+      "analysis": {
+        "analysis": "摘要显示作者从GILS-RVND的可扩展性瓶颈出发进行问题结构分析：指出RVND阶段的穷举邻域搜索是规模扩展的主要障碍，据此将邻域搜索重构为LNS式的破坏重建框架，并设计受限的、以插入为锚点的2-opt算子；同时利用2-opt移动在连续系统扫描下的增量性质，推导出O(1)时间、O(1)空间评估方法。摘要未给出更细的分解、下界或图表示层面的分析。",
+        "challenges": [
+          "TRP目标为累积到达时间，目标函数对路线次序高度敏感，与总路径长度型目标不同，局部移动的增量评估更复杂",
+          "大规模实例上穷举邻域搜索（如RVND）的计算代价不可接受，需要在邻域表达力与评估开销之间权衡",
+          "破坏重建与贪心插入的重复执行带来计算开销，需在严格时间限制下控制迭代预算",
+          "在超大规模（至20万节点）下保持时间与空间开销可控，并维持解质量"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "TRP最小化累积到达时间而非总路线长度",
+            "location": "abstract",
+            "quote": "The Traveling Repairman Problem minimizes cumulative arrival times rather than the total route length, as in the classical Traveling Salesman Problem."
+          },
+          {
+            "claim": "GILS-RVND在大规模扩展上受限于RVND阶段的穷举邻域搜索",
+            "location": "abstract",
+            "quote": "GILS-RVND, the current gold standard in metaheuristic algorithms, performs well on small and medium instances but struggles to scale due to the exhaustive neighborhood search in the RVND phase."
+          },
+          {
+            "claim": "ROAR是基于大邻域搜索的方法，整合破坏重建、贪心插入与受限插入锚定2-opt",
+            "location": "abstract",
+            "quote": "we introduce Restricted 2-Opt And Ruin-and-recreate (ROAR), a Large Neighborhood Search-based method that integrates ruin-and-recreate with greedy insertion and a restricted, insertion-anchored 2-opt operator."
+          },
+          {
+            "claim": "作者提出O(1)时间、O(1)空间的连续系统扫描下2-opt移动评估算法",
+            "location": "abstract",
+            "quote": "We further introduce an O(1)-time, O(1)-space algorithm for evaluating 2-opt moves during a contiguous systematic sweep, which, to the best of our knowledge, is unprecedented."
+          },
+          {
+            "claim": "实验表明ROAR在大规模实例上解质量高并在严格时间限制下优于现有方法",
+            "location": "abstract",
+            "quote": "Computational experiments demonstrate that ROAR produces high-quality solutions for large-scale instances and outperforms existing methods under strict time limits."
+          },
+          {
+            "claim": "评估实例规模最高达200,000节点，超过文献此前最大11,849节点",
+            "location": "abstract",
+            "quote": "we evaluate ROAR on instances with up to 200,000 nodes, substantially exceeding the largest instances previously reported in the literature (11,849 nodes)."
+          }
+        ],
+        "experiments": [
+          "计算实验表明ROAR在大规模实例上产出高质量解",
+          "在严格时间限制下，ROAR优于现有方法",
+          "在节点数最高达200,000的实例上评估ROAR，显著超过文献此前报告的最大实例规模（11,849节点）",
+          "摘要未给出具体基线名称（除GILS-RVND作为对照背景外）、实例来源与规模分布、解质量数值、运行时间、计算预算公平性、消融实验及重复性细节"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "将搜索从RVND的穷举邻域转向以“破坏—重建”为核心的大邻域搜索，把强力的贪心插入限制在局部重建环节，并用“插入锚定”的受限2-opt替代完整2-opt邻域，从而在保持解质量的同时把单次迭代的邻域评估代价压低；此外，在连续系统扫描中利用2-opt移动评估的增量结构实现O(1)时间、O(1)空间的评估，使邻域扫描的整体开销显著下降，这是方法能扩展到20万节点量级的机制性原因。",
+        "limitations": [
+          "摘要未明确陈述作者认可的局限、失效情形或理论性能界"
+        ],
+        "method": [
+          "总体框架：基于大邻域搜索（LNS），迭代执行破坏—重建（ruin-and-recreate）",
+          "重建算子：使用贪心插入（greedy insertion）将被破坏的节点重新插入路线",
+          "局部改进：采用受限的、插入锚定的2-opt算子（restricted, insertion-anchored 2-opt），代替完整2-opt邻域",
+          "增量评估：提出在连续系统扫描下评估2-opt移动的O(1)时间、O(1)空间算法，作者称其为文献中未见先例",
+          "与既有方法的接口：针对GILS-RVND中RVND穷举邻域搜索瓶颈做替换/改造（摘要未说明具体耦合方式、参数设置与终止准则）"
+        ],
+        "motivation": "现有TRP元启发式多在中小规模实例上评估，可扩展性有限；当前元启发式金标准GILS-RVND在中小实例表现良好，但其RVND阶段的穷举邻域搜索在规模增大时成为瓶颈，因此需要一种在大规模与超大规模数据上仍能在严格时间限制内产出高质量解的求解器。",
+        "primary_topic": "旅行修理工问题（TRP）的大规模元启发式求解：基于大邻域搜索的破坏重建与受限2-opt算子",
+        "relation_to_research": "论文事实：本文直接研究TRP这一以累积到达时间为目标的路径/次序优化问题，提出LNS式破坏重建加受限2-opt的元启发式，并给出O(1)时间O(1)空间的2-opt评估技巧。与当前研究的关联：属于智能优化/运筹优化中“启发式算子设计与增量邻域评估”的相邻方向，可为路径类与调度类问题的邻域评估加速提供借鉴。迁移设想（推测）：若将破坏重建与受限、锚定式2-opt扩展到柔性作业车间、流水车间或生产—运输协同调度，需要重新定义插入算子与邻域结构（如工序/车辆路线的编码与可行性校验），并验证增量评估公式在带时间窗、产能与能效等多约束目标下是否仍成立；分布式制造与动态扰动场景还需引入在线重优化机制。该迁移非作者结论。",
+        "relevance_score": 6,
+        "setting": "论文研究最小化累积到达时间（而非经典旅行商问题的总路线长度）的旅行修理工问题（TRP），决策对象为访问所有顾客节点的路线次序，目标为最小化各节点到达时间之和；关键约束与信息假设（如时间窗、容量、服务时间、距离矩阵对称性等）摘要未说明；环境为静态单目标优化，重点考察解算器在大规模和超大规模实例上的可扩展性。",
+        "tags": [
+          "旅行修理工问题",
+          "大邻域搜索",
+          "破坏重建",
+          "2-opt",
+          "贪心插入",
+          "超大规模组合优化",
+          "元启发式",
+          "可扩展性"
+        ],
+        "title_zh": "ROAR：面向大规模与超大规模旅行修理工问题的受限2-Opt与破坏重建启发式方法",
+        "uncertainty": "仅有标题与摘要，全文未提供：无法确认具体约束与信息假设、基线方法集合、实例来源、解质量与运行时间的具体数字、计算时间限制的公平性、参数设置与消融结果、代码可获取性及作者对局限的陈述；因此对方法细节和结论强度的判断存在较大不确定性，相关性评定偏向中等相邻方向。",
+        "why_recommended": "对做大规模组合优化与邻域算子设计的研究者具有明确参考价值：其一，展示了用LNS框架替代穷举RVND以缓解可扩展性瓶颈的工程思路；其二，O(1)时间/空间的2-opt增量评估属于可直接迁移到路径与排序类问题的算子加速机制；其三，20万节点规模的评估为大规模求解器的计算预算与可扩展性讨论提供了参照。若当前工作聚焦柔性作业车间、能效或多目标约束调度，则需注意其目标函数与约束结构与该文的差异。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-19T10:57:50.783869+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2610.37128v2",
+        "status": "not_found"
+      },
+      "final_score": 0.5052975351964067,
+      "provenance": {
+        "analyzed_at": "2026-12-19T03:00:28.480724Z",
+        "input_hash": "9953ed0e60ba7193809c52040a7ddcd1508aa1ce2ab5bf3a6d225d431da94cc4",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "The Traveling Repairman Problem minimizes cumulative arrival times rather than the total route length, as in the classical Traveling Salesman Problem. The literature contains several legacy metaheuristics for the TRP; however, most are evaluated on small- and medium-scale instances and show limited scalability for large and extreme datasets. GILS-RVND, the current gold standard in metaheuristic algorithms, performs well on small and medium instances but struggles to scale due to the exhaustive neighborhood search in the RVND phase. To address this limitation, we introduce Restricted 2-Opt And Ruin-and-recreate (ROAR), a Large Neighborhood Search-based method that integrates ruin-and-recreate with greedy insertion and a restricted, insertion-anchored 2-opt operator. Computational experiments demonstrate that ROAR produces high-quality solutions for large-scale instances and outperforms existing methods under strict time limits. We further introduce an O(1)-time, O(1)-space algorithm for evaluating 2-opt moves during a contiguous systematic sweep, which, to the best of our knowledge, is unprecedented. Finally, we evaluate ROAR on instances with up to 200,000 nodes, substantially exceeding the largest instances previously reported in the literature (11,849 nodes).",
+          "authors": [
+            "Khoa Hoang Dang Nguyen",
+            "Nam Khoa Pham",
+            "Khanh Dinh Nam Nguyen",
+            "Bac Ba Thanh Nguyen"
+          ],
+          "canonical_id": "2610.37128",
+          "categories": [
+            "math.OC"
+          ],
+          "comment": "Revised version of the RIVF 2026 accepted manuscript. This version adds information about relevant previous works. These findings were made after the final official version, so these changes may not be reflected in the official version",
+          "pdf_url": "https://arxiv.org/pdf/2610.37128",
+          "published_at": "2026-10-27T12:26:10Z",
+          "source": "arxiv",
+          "title": "ROAR: Restricted 2-Opt And Ruin-and-recreate Heuristic for Large and Extreme Scale Traveling Repairman Problem",
+          "updated_at": "2026-12-17T06:19:06Z",
+          "url": "https://arxiv.org/abs/2610.37128",
+          "version": 2
+        },
+        "rank": 16,
+        "score": {
+          "base_score": 0.4278137003571031,
+          "exploration": 0.42053084433270177,
+          "matched_terms": [
+            "traveling salesman",
+            "neighborhood search"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.4904472064332213,
+          "topic": 0.4119992289137553
+        }
+      },
+      "tier": "browse"
+    },
+    {
+      "analysis": {
+        "analysis": "作者先分析将成本累加值与模型预测 cost-to-go 相加的排序形式的偏差来源，指出松弛节点值的语义问题；随后对比精确目标模仿与直接以界为目标的策略训练，发现后者更优，从而将问题重构为对排序策略参数直接针对编译下界进行优化。摘要未说明具体的优化算法、梯度估计方式或搜索过程。",
+        "challenges": [
+          "松弛决策图的后向值目标存在系统性偏差，其来源是松弛节点对最乐观完成代价的聚合机制",
+          "增加同类数据无法消除上述偏差，而精确目标也不足以弥补差距",
+          "需要在不求解实例的情况下获得可用于策略优化的有效下界目标",
+          "需要在不同客户规模与独立分布上保持策略的泛化能力",
+          "需要在公平的弧数/宽度预算下与根距离规则和无模型自引导基线比较"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文研究的学习对象是松弛决策图中的状态排序",
+            "location": "abstract",
+            "quote": "Bound quality depends on which states remain separate, a decision made by hand-designed ranking rules. We study learning this ranking for the traveling salesman problem with a drone."
+          },
+          {
+            "claim": "作者识别出以松弛后向值为目标存在系统性偏差",
+            "location": "abstract",
+            "quote": "We show these targets are systematically biased: a relaxed node inherits the most optimistic completion of every state it represents, so its value reflects the relaxation beneath the node rather than the quality of the state, and more data of the same kind does not remove the bias."
+          },
+          {
+            "claim": "直接以界为目标的策略优于精确目标模仿",
+            "location": "abstract",
+            "quote": "Exact targets do not close the gap either: a policy of the same form, trained directly on the bound, beats exact-target imitation by $1.88$ and $3.27$ points at the size where exact targets are computable and at a larger one."
+          },
+          {
+            "claim": "最终方法丢弃目标值并直接优化编译产生的界",
+            "location": "abstract",
+            "quote": "We therefore discard targets and optimize a $22$-parameter ranking policy against the bound compilation produces, which needs no solved instances and preserves validity for every policy."
+          },
+          {
+            "claim": "实验在 15 至 25 个客户配置上报告了相对基线的差距点提升",
+            "location": "abstract",
+            "quote": "Averaged over optimizer seeds, it improves over the model fitted to relaxed targets by $4.4$--$5.8$ gap points and over the hand-designed $f{+}h$ rule it corrects by $6.1$--$8.8$, on at least $99$ of $100$ test instances in every configuration from $15$ to $25$ customers, and by $11.8$--$15.7$ over root distance."
+          },
+          {
+            "claim": "无模型自引导基线需要约三倍弧数才能匹配",
+            "location": "abstract",
+            "quote": "A model-free self-guided baseline needs about three times the arcs to match it."
+          },
+          {
+            "claim": "冻结策略在独立分布上仍具备一定泛化优势",
+            "location": "abstract",
+            "quote": "Frozen and applied to an independently defined distribution, it is not overtaken by root distance at five times its arcs in three of four configurations."
+          }
+        ],
+        "experiments": [
+          "与精确目标模仿相比，直接以界为目标的同形式策略在精确目标可计算规模与更大规模上分别优 1.88 和 3.27 个差距点",
+          "在优化器随机种子平均下，相比拟合松弛目标的模型提升 4.4–5.8 个差距点，相比其修正的人工 f+h 规则提升 6.1–8.8 个差距点（15 至 25 个客户、每种配置 100 个测试实例中至少 99 个优于比较对象）",
+          "相比根距离规则提升 11.8–15.7 个差距点",
+          "无模型自引导基线需要约三倍弧数才能达到同等水平",
+          "策略冻结后应用于独立定义分布，在四个配置中的三个里，根距离规则用五倍弧数也未能超过它",
+          "摘要未报告运行时间、训练开销或精度-预算权衡的详细数据"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "核心洞察是：松弛节点的值继承其所代表所有状态中最乐观的完成代价，因此该值反映的是节点之下的松弛程度，而非所代表状态本身的质量；这使以松弛后向值为目标的回归/模仿学习存在不可通过增加同类数据消除的偏差。作者进一步指出，即使使用精确目标也不能消除差距，因此应当放弃拟合目标值，直接把编译产生的下界作为排序策略的优化目标；该目标不需要已求解实例，且对任意策略都能保持下界有效性。",
+        "limitations": [
+          "材料未说明"
+        ],
+        "method": [
+          "以每层宽度上限的松弛决策图编译过程为求解环境，状态排序决定状态合并与保留",
+          "采用形如“累积成本加 cost-to-go 预测”的排序策略形式",
+          "对来自更宽松弛决策图的后向值进行模型拟合，作为自然基线",
+          "诊断松弛后向值目标的系统性偏差：节点值继承最乐观完成代价",
+          "与精确目标模仿学习进行比较，说明直接以界为目标的策略更优",
+          "最终丢弃目标值，直接以编译产生的界为优化目标训练一个 22 参数排序策略",
+          "该优化无需已求解实例，并保持对任意策略的下界有效性"
+        ],
+        "motivation": "下界质量取决于状态的保留与合并选择，而这一排序通常由人工设计的规则完成。自然的机器学习思路是拟合来自更宽松弛决策图的后向值作为 cost-to-go 预测，但作者发现这类目标存在系统性偏差，因此需要研究能否直接以编译产生的界为优化目标来学习排序策略。",
+        "primary_topic": "松弛决策图宽度编译中的状态排序学习与下界优化",
+        "relation_to_research": "论文事实：该工作研究松弛决策图编译宽度约束下的状态排序学习，直接以有效下界为目标训练一个极小参数策略，属于学习辅助精确/近似求解与下界生成的机制。与生产调度的连接属于推测：松弛决策图与下界编译可用于车间调度等问题的分支定界或松弛求解，但其状态排序策略依赖于具体问题的层结构与代价语义，迁移到柔性作业车间、流水车间或生产运输协同问题需要重新定义层宽约束、合并一致性与下界有效性条件，并验证在调度动态扰动和公平计算预算下的泛化；摘要未涉及调度问题本身。",
+        "relevance_score": 6,
+        "setting": "论文研究离散优化下界的生成问题：松弛决策图通过按层宽度上限合并状态来证明下界，决策对象是在每层决定哪些状态保持独立，目标是在宽度约束下最大化编译所得下界质量。应用实例为带无人机的旅行商问题（traveling salesman problem with a drone）。摘要未说明该问题的具体约束形式、状态定义、层宽度上限取值或环境是否静态。",
+        "tags": [
+          "松弛决策图",
+          "下界",
+          "离散优化",
+          "状态排序",
+          "策略优化",
+          "旅行商问题",
+          "强化学习式目标优化",
+          "无模型自引导基线"
+        ],
+        "title_zh": "通过优化界来学习编译松弛决策图",
+        "uncertainty": "仅依据标题与摘要，未提供全文，因此排序策略的具体参数化、策略优化的算法细节、带无人机 TSP 的状态与约束定义、实验的计算预算与运行时间均无法确认；相关性评为 6，因为其问题域是带无人机 TSP 的下界编译，与生产调度无直接问题关联，但学习机制有明确迁移路径。",
+        "why_recommended": "该文提出的“当学习目标存在结构性偏差时，改为直接优化求解器输出的有效性指标”的思路，对学习辅助搜索和下界设计具有可迁移价值；其对目标偏差机制的诊断、对无需已求解实例的训练目标以及宽度/弧数预算下的公平比较，也符合 AI4OR 研究对约束可行性、解质量和计算预算的关注。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-19T10:57:50.783869+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2612.28741v1",
+        "status": "not_found"
+      },
+      "final_score": 0.474484783937155,
+      "provenance": {
+        "analyzed_at": "2026-12-19T03:02:15.056671Z",
+        "input_hash": "d9168683354ac25a85f85dabbbbd7be3ae5ce0199ab85a0b79bfbe02c14bdb58",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Relaxed decision diagrams certify lower bounds for discrete optimization by merging states under a per-layer width cap. Bound quality depends on which states remain separate, a decision made by hand-designed ranking rules. We study learning this ranking for the traveling salesman problem with a drone. The natural approach ranks states by accumulated cost plus a cost-to-go predicted by a model fitted to backward values from a wider relaxed diagram. We show these targets are systematically biased: a relaxed node inherits the most optimistic completion of every state it represents, so its value reflects the relaxation beneath the node rather than the quality of the state, and more data of the same kind does not remove the bias. Exact targets do not close the gap either: a policy of the same form, trained directly on the bound, beats exact-target imitation by $1.88$ and $3.27$ points at the size where exact targets are computable and at a larger one. We therefore discard targets and optimize a $22$-parameter ranking policy against the bound compilation produces, which needs no solved instances and preserves validity for every policy. Averaged over optimizer seeds, it improves over the model fitted to relaxed targets by $4.4$--$5.8$ gap points and over the hand-designed $f{+}h$ rule it corrects by $6.1$--$8.8$, on at least $99$ of $100$ test instances in every configuration from $15$ to $25$ customers, and by $11.8$--$15.7$ over root distance. A model-free self-guided baseline needs about three times the arcs to match it. Frozen and applied to an independently defined distribution, it is not overtaken by root distance at five times its arcs in three of four configurations.",
+          "authors": [
+            "Abdelouahed Ben Mhamed",
+            "Hanane Ajaoud",
+            "Assia Kamal-Idrissi",
+            "Amal El Fallah-Seghrouchni"
+          ],
+          "canonical_id": "2612.28741",
+          "categories": [
+            "math.OC"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2612.28741",
+          "published_at": "2026-12-17T14:12:43Z",
+          "source": "arxiv",
+          "title": "Learning to compile relaxed decision diagrams by optimizing the bound",
+          "updated_at": "2026-12-17T14:12:43Z",
+          "url": "https://arxiv.org/abs/2612.28741",
+          "version": 1
+        },
+        "rank": 21,
+        "score": {
+          "base_score": 0.3717905162493726,
+          "exploration": 0.3283205642703075,
+          "matched_terms": [
+            "traveling salesman"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.5324786254665898,
+          "topic": 0.33829961418132914
+        }
+      },
+      "tier": "browse"
+    }
+  ],
+  "schema_version": 1,
+  "stats": {
+    "cache_hits": 11,
+    "deduplicated": 841,
+    "failed": 2,
+    "fetched": 841,
+    "figure_available": 3,
+    "figure_cache_hits": 7,
+    "figure_failed": 0,
+    "figure_panel_failed": 0,
+    "figure_requests": 5,
+    "full_text_reads": 9,
+    "input_tokens": 72836,
+    "model_calls": 11,
+    "output_tokens": 40015,
+    "preselected": 22,
+    "published": 7,
+    "source_lookback_days": 3
+  }
+}
