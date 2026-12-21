@@ -1,0 +1,642 @@
+{
+  "dry_run": false,
+  "generated_at": "2026-12-21T10:58:11.442958+08:00",
+  "papers": [
+    {
+      "analysis": {
+        "analysis": "作者利用问题的析取图结构，将状态压缩为紧凑文本表示（作业进度、操作依赖、机器可用性、加工顺序、剩余操作，并加入工作量估计、操作路线与关键路径信息以支撑具有下游影响的决策），并按问题类型调整表示重点：JSP强调操作优先级、剩余作业工作量、机器争用与下游前驱链；FJSP因决策为操作与机器的联合选择而在提示中纳入时间与负载信息（该部分正文节选被截断）；DFJSP进一步涉及工厂分配。分析上的关键处理是区分“动作概率是局部偏好”与“完整调度质量”，因此引入Top-K候选+启发式后缀完成+容差过滤将偏好映射到完整调度评估，再以反馈引导迭代搜索和局部化MCTS在选定分支点上探索替代续接。",
+        "challenges": [
+          "Sys-1动作概率是局部偏好，不能直接保证完整调度（makespan）质量",
+          "复杂优先级与资源约束下的可行性保证与长时域序贯决策",
+          "JSP、FJSP、DFJSP三类异构问题的统一表示与统一决策接口",
+          "生成式LLM在调度中的高推理成本、可行性失败与输出不可靠问题",
+          "在固定模拟预算下将搜索与预训练模型偏好结合而不显著增加模型调用"
+        ],
+        "corresponding_authors": [
+          "Rongkai Wang（rk_wang@fzu.edu.cn）"
+        ],
+        "evidence": [
+          {
+            "claim": "论文提出统一框架JevSched，将析取图状态转为结构化提示，使预训练Sys-1模型评估可行操作、机器指派与工厂分配，覆盖JSP、FJSP、DFJSP。",
+            "location": "abstract",
+            "quote": "It converts disjunctive graph states into structured prompts, enabling a pre-trained Sys-1 model to evaluate feasible operations, machine assignments, and factory allocations."
+          },
+          {
+            "claim": "核心挑战是Sys-1动作概率只反映每步局部偏好而非完整调度质量。",
+            "location": "supplied_full_text",
+            "quote": "The central challenge is that Sys-1 action probabilities reflect local preferences at each decision step, not the quality of the resulting complete schedule."
+          },
+          {
+            "claim": "Top-K候选评估通过启发式后缀完成与容差过滤，将模型偏好与最终makespan关联。",
+            "location": "supplied_full_text",
+            "quote": "Top-K candidate evaluation links these preferences to final makespan by completing each top-ranked action with a heuristic suffix and applying a tolerance filter that retains model preferences among candidates with comparable rollout quality"
+          },
+          {
+            "claim": "树搜索被限制在选定分支点与固定模拟预算内，树内不额外调用模型。",
+            "location": "supplied_full_text",
+            "quote": "tree search is restricted to selected branching points under a fixed simulation budget, avoiding extra model calls inside the search tree"
+          },
+          {
+            "claim": "JevSched在比较的启发式、学习型与LLM型方法中取得最低平均SOTA gap。",
+            "location": "abstract",
+            "quote": "Across standard benchmarks, JevSched achieves the lowest average gaps to state-of-the-art (SOTA) solutions among the compared heuristic, learning-based, and LLM-based methods."
+          },
+          {
+            "claim": "在八个Sys-1模型上评估表明框架兼容不同主干且推理成本低。",
+            "location": "abstract",
+            "quote": "Evaluations with eight Sys-1 models on JSP further demonstrate the framework’s compatibility with different model backbones at low inference costs."
+          },
+          {
+            "claim": "JevSched完成240/240次JSP运行，而四个生成式LLM完成80/120次。",
+            "location": "supplied_full_text",
+            "quote": "sfully complete 240 of 240 JSP runs, whereas the four generative LLMs complete 80 of 120 runs."
+          },
+          {
+            "claim": "未来工作包括构建调度决策数据集以支持轻量领域适配与偏好微调，并扩展到更大规模与多目标调度。",
+            "location": "supplied_full_text",
+            "quote": "in future work, we plan to construct structured scheduling decision datasets from high-quality trajectories to support lightweight domain adaptation and preference fine-tuning, compact locally deployed models, and to extend the framework toward larger-scale instances and multi-objective scheduling settings."
+          }
+        ],
+        "experiments": [
+          "标准基准比较：在JSP（Lawrence基准，按10×5、10×10、15×5、15×10、20×5、20×10六组、每组五个实例报告平均makespan与平均gap%）、FJSP（Brandimarte基准，如表2列出的mk01等实例）上进行与启发式（SPT、FIFO、MWKR、MOR及其GT变体）、学习型（L2D、HGNN）和LLM型（LLMCoSolver）方法的比较；摘要称JevSched在比较方法中取得与SOTA解的最低平均gap。",
+          "JSP具体结果（表1）：JevSched总体平均makespan 1046.23（平均gap 8.17%），低于表中列出的LLMCoSolver 1068.23（9.86%）及全部启发式与L2D；但在10×5（668.40/7.82%）与15×5（932.60/1.70%）两组上数值略差于LLMCoSolver（659.40/6.22%、928.20/1.15%）。",
+          "模型兼容性与推理成本：在JSP上用八个Sys-1模型评估，表明框架可适配不同决策主干且推理成本低。",
+          "运行可靠性：JevSched完成240/240次JSP运行，而四个生成式LLM完成80/120次；简化的S8配置将LLM完成次数提高到112/120，但调度质量普遍下降。",
+          "消融：结论称消融结果支持结构化调度信息与概率引导候选评估的价值；具体消融数字未在节选中给出。",
+          "实验缺失项：全文节选未展示DFJSP的详细结果表、运行时间/训练开销与公平计算预算的具体对比数据，多个基线与HGNN在Brandimarte表的完整数值被截断。"
+        ],
+        "first_affiliation": "福州大学电气工程与自动化学院，中国福建福州350108",
+        "insight": "核心洞察在于：Sys-1模型的逐步动作概率只反映局部偏好，并不直接等价于完整调度质量，因此贡献不是模块堆叠，而是建立“局部模型偏好—完整调度评估”的桥梁。具体做法是把析取图编码为包含作业进度、机器可用性、关键路径界与资源冲突的结构化提示，让模型具备形成有意义偏好的调度上下文；再通过Top-K候选的动作概率排序配合启发式后缀完成与容差过滤，把模型偏好保留在rollout质量可比的候选范围内，从而将概率与最终makespan关联；最后用完成调度结果作为反馈回填提示，并结合局部化MCTS在选定分支点细化，形成长时域优化的闭环。模型参数保持固定、树搜索限制在选定分支点且不额外调用模型，使其在低推理成本下兼顾解质与可靠性。",
+        "limitations": [
+          "作者在结论中提出的未来工作包括：从高质量轨迹构建结构化调度决策数据集以支持轻量领域适配与偏好微调、紧凑本地部署模型、以及向更大规模实例与多目标调度扩展，暗示当前版本尚未覆盖这些方面。",
+          "影响声明指出实际部署需要可靠透明的决策、人工监督与对工人福祉的考虑，并需要在真实制造环境中进一步验证，暗示当前验证主要基于标准基准。"
+        ],
+        "method": [
+          "状态与决策构造：将析取图转换为包含作业进度、操作依赖、机器可用性、加工序列、剩余操作及工作量估计、操作路线、关键路径信息的紧凑文本提示，并按JSP/FJSP/DFJSP各自决策要求（操作排序、操作-机器联合选择、工厂分配）适配表示。",
+          "预训练Sys-1模型评估：以自然语言状态与可行动作作为输入，直接输出候选操作的选取概率，模型参数保持固定，不做任务特定训练。",
+          "Top-K候选评估：按模型概率排序取Top-K候选动作，对每个候选以启发式后缀完成完整调度，并施加容差过滤（tolerance filter），使模型偏好仅在rollout质量可比的候选之间起作用，从而把局部概率与最终调度质量连接。",
+          "反馈引导迭代搜索（FGIS）：在多轮中把已完成调度的结果嵌入提示上下文（插入调度状态与候选选择之间），引导后续轮次的决策改进。",
+          "局部化蒙特卡洛树搜索（MCTS）：在选定分支位置探索不同可行续接，搜索限制在固定模拟预算内的选定分支点，树内不进行额外模型调用，保持Sys-1模型作为主要调度构造者。",
+          "统一决策接口：关注搜索重访已有部分调度并探索不同可行续接的场景，用统一接口兼容首次构造与搜索细化。"
+        ],
+        "motivation": "既有车间调度方法依赖手工优先级规则或问题特定搜索程序，学习型策略通常需要任务特定数据与训练；生成式LLM虽可用于调度，但存在自回归生成带来的高推理成本、可行性与输出可靠性问题。预训练System One模型可直接接收自然语言状态与可行动作并输出概率，但“无需任务特定训练即可获得高质量调度”的潜力尚未被充分探索，作者据此提出问题：如何在不进行昂贵文本生成和任务特定训练的前提下，直接利用预训练模型进行序贯调度。",
+        "primary_topic": "预训练概率决策模型驱动的车间调度统一求解框架（JSP/FJSP/DFJSP）",
+        "relation_to_research": "论文直接研究生产调度核心问题（JSP/FJSP/DFJSP，覆盖作业排序、机器指派与分布式工厂分配），并以预训练概率决策模型（Sys-1）+结构化提示+Top-K启发式完成+FGIS+局部MCTS构成求解机制，属于AI4OR与学习辅助搜索的结合，与当前研究画像中的柔性作业车间、分布式制造、神经网络与搜索结合等主题高度对应；其推理成本与可靠性讨论也回应了公平计算预算关切。迁移设想（推测）：将该“局部概率偏好—rollout完成—反馈迭代/局部搜索”范式迁移到动态扰动或生产运输协同问题，需要重新设计状态提示以编码扰动后的机器与运输资源状态，并验证在约束更强时的可行性与计算预算分配。",
+        "relevance_score": 9,
+        "setting": "论文面向车间调度中的序贯决策问题，目标是确定作业操作的加工顺序及相应资源分配以优化调度目标（摘要中的最终比较对象为makespan及与SOTA解的差距），约束包括复杂的前驱/工作流优先级约束和机器/资源约束；具体决策对象覆盖JSP的操作排序、FJSP的操作与机器联合指派、DFJSP的操作排序、机器指派与工厂间作业分配。信息假设是以析取图状态作为调度状态输入，经结构化自然语言提示交给预训练Sys-1模型输出可行候选动作的选取概率；静态或动态环境：材料主要描述静态基准实例，未明确讨论动态扰动或在线到达场景。",
+        "tags": [
+          "车间调度",
+          "柔性作业车间调度",
+          "分布式柔性作业车间调度",
+          "System One模型",
+          "析取图",
+          "结构化提示",
+          "蒙特卡洛树搜索",
+          "反馈引导迭代搜索",
+          "启发式完成",
+          "无需任务微调"
+        ],
+        "title_zh": "JevSched：赋能预训练System One模型求解车间调度问题",
+        "uncertainty": "证据为摘要与带截断的全文节选：FJSP/DFJSP详细结果表与部分表2数据缺失，DFJSP基准与消融数字未完整呈现；容差过滤与FGIS的具体公式未在节选中给出；“第一统一框架”的表述为避免遗漏相关工作的作者陈述，本次解读未独立核实；相关作者与单位取自提供的全文节选，通讯作者依据节选中“Correspondence to”标注。",
+        "why_recommended": "该文紧贴柔性作业车间与分布式制造调度主题，提出了无需任务特定训练的预训练概率模型调度框架，其“局部概率不等于全局质量”的问题分解、Top-K启发式完成与容差过滤、反馈引导迭代与受限树搜索的低调用结合方式，对研究学习辅助搜索与LLM/概率模型用于约束优化的博士生具有直接的机制参考价值；同时在Lawrence基准上与SOTA的平均gap、运行完成率与生成式LLM的对比给出了可靠性维度的可借鉴证据。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-21T10:58:11.442958+08:00",
+        "figures": [
+          {
+            "caption": "Comparison of scheduling methods and decision interfaces.",
+            "label": "Figure 1",
+            "number": 1,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2612.30503/v1/fig1-panel1.png",
+                "original_url": "https://arxiv.org/html/2612.30503v1/fig-overview.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2612.30503v1#S1.F1"
+          },
+          {
+            "caption": "The core decision-making architecture of JevSched.",
+            "label": "Figure 2",
+            "number": 2,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2612.30503/v1/fig2-panel1.png",
+                "original_url": "https://arxiv.org/html/2612.30503v1/fig-framework.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2612.30503v1#S4.F2"
+          }
+        ],
+        "html_url": "https://arxiv.org/html/2612.30503v1",
+        "status": "available"
+      },
+      "final_score": 0.7650100064981665,
+      "provenance": {
+        "analyzed_at": "2026-12-21T02:58:41.716937Z",
+        "input_hash": "9e9b8ceba51f48362a7d1b7bb6d1c84dc16d0212e87b745b4a48d351af5c0ccc",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "full_text"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Shop scheduling involves sequential decisions under complex precedence and resource constraints. Pre-trained System One (Sys-1) models assign probabilities to candidate actions, yet their potential for high-quality scheduling without task-specific training remains underexplored. We propose JevSched, a unified framework for job shop scheduling (JSP), flexible job shop scheduling (FJSP), and distributed flexible job shop scheduling (DFJSP). It converts disjunctive graph states into structured prompts, enabling a pre-trained Sys-1 model to evaluate feasible operations, machine assignments, and factory allocations. Top-K candidate evaluation links model preferences to final schedule quality through heuristic completion, while feedback-guided iterative search (FGIS) and localized Monte Carlo tree search (MCTS) further refine scheduling decisions. Across standard benchmarks, JevSched achieves the lowest average gaps to state-of-the-art (SOTA) solutions among the compared heuristic, learning-based, and LLM-based methods. Evaluations with eight Sys-1 models on JSP further demonstrate the framework's compatibility with different model backbones at low inference costs. Our code will be available at https://github.com/wobudaoa/JevSched-release.",
+          "authors": [
+            "Litao Zhang",
+            "Rongkai Wang",
+            "Ziyi Lu",
+            "Ruinan Xia",
+            "Hanlin Cai",
+            "Zhezhuang Xu",
+            "Shibo He"
+          ],
+          "canonical_id": "2612.30503",
+          "categories": [
+            "cs.LG"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2612.30503",
+          "published_at": "2026-12-18T10:53:31Z",
+          "source": "arxiv",
+          "title": "JevSched: Empowering Pre-trained System One Models to Solve Shop Scheduling Problems",
+          "updated_at": "2026-12-18T10:53:31Z",
+          "url": "https://arxiv.org/abs/2612.30503",
+          "version": 1
+        },
+        "rank": 1,
+        "score": {
+          "base_score": 0.6545636481784844,
+          "exploration": 0.72459939795178,
+          "matched_terms": [
+            "job shop",
+            "job-shop"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.513000667029884,
+          "topic": 0.675
+        }
+      },
+      "tier": "deep_read"
+    },
+    {
+      "analysis": {
+        "analysis": "材料未说明作者如何从理论上分析问题结构。从全文节选可见，作者将道路网络表示为图，并用注意力状态编码器把路网结构和包裹信息转换为状态表示；实验对比显示精确优化在Sangam地图因时间限制无法求解，而所提方法虽为次优但优于启发式方法，据此分析所提编码在更大规模问题上仍具有表达能力和可扩展性。关于问题分解或下界材料未说明。",
+        "challenges": [
+          "路网图规模较大、状态空间离散且维度高，探索与利用权衡困难",
+          "多车协同配送需要车辆间协调，但仅使用个体化奖励",
+          "需同时兼顾makespan解质量与实时推理速度",
+          "大规模地图下精确优化方法可能超时，启发式方法解质量不足"
+        ],
+        "corresponding_authors": [
+          "Songhwai Oh"
+        ],
+        "evidence": [
+          {
+            "claim": "论文研究多车辆路网配送问题，并使用道路图表示城市路网",
+            "location": "abstract",
+            "quote": "We introduce the multi-vehicle road graph delivery problem, aimed at solving real-time delivery tasks using autonomous vehicle fleets. Our approach utilizes road graph representations to accurately capture the characteristics of urban road networks."
+          },
+          {
+            "claim": "方法采用带注意力状态编码器的多智能体强化学习框架",
+            "location": "abstract",
+            "quote": "we propose a multi-agent reinforcement learning (MARL) framework incorporating an attention-based state encoder, which effectively encodes the road network structure and package information."
+          },
+          {
+            "claim": "方法使用改进的多智能体Tsallis actor-critic并结合个体化奖励以最小化makespan",
+            "location": "abstract",
+            "quote": "Our modified implementation of a multi-agent Tsallis actor-critic (MATAC) algorithm, combined with the state encoder, is trained to collaboratively minimize delivery makespan using individualized rewards that encourage cooperative vehicle routing behaviors."
+          },
+          {
+            "claim": "实验显示算法显著降低makespan且推理快于精确优化方法",
+            "location": "abstract",
+            "quote": "Experimental results on multiple benchmark maps demonstrate that our algorithm significantly reduces the makespan more than heuristic approaches, while achieving inference times much faster than an exact optimization method with competitive solution quality."
+          },
+          {
+            "claim": "在Sangam地图上精确优化因时间限制无法求解，而所提方法优于启发式方法",
+            "location": "supplied_full_text",
+            "quote": "Furthermore, for the Sangam map, BIP was unable to solve the problem due to a time limit, whereas our method, although suboptimal, outperformed the heuristic methods."
+          },
+          {
+            "claim": "作者将动态交通和道路约束列为未来工作",
+            "location": "supplied_full_text",
+            "quote": "Future research aims to improve the MARL approach to generate high-quality plans under dynamic traffic conditions and road constraints."
+          }
+        ],
+        "experiments": [
+          "在多个基准地图上进行实验，比较对象包括启发式方法与精确优化方法",
+          "摘要报告所提算法相比启发式方法显著降低makespan",
+          "摘要报告推理时间远快于精确优化方法且解质量具有竞争力",
+          "全文节选提到在Sangam地图上精确优化因时间限制未能求解，而所提方法为次优解但优于启发式方法",
+          "具体基线名称、实例规模、数值结果、训练开销、消融和公平计算预算在材料中未说明"
+        ],
+        "first_affiliation": "首尔国立大学人工智能跨学科项目与ASRI",
+        "insight": "论文的核心贡献在于把道路网络拓扑与包裹信息编码进注意力状态表示，使各车辆智能体能够在共享路网结构上依据全局状态做协同路由决策，并通过个体化奖励引导合作。相比精确优化方法，训练阶段探索得到的泛化策略减少了推理时每步的大规模搜索，从而在可接受解质量下实现更快实时推理。",
+        "limitations": [
+          "作者明确表示未来研究将改进方法以在动态交通条件和道路约束下生成高质量计划，表明当前方法尚未处理动态交通与道路约束",
+          "全文节选指出MATAC-RG在部分场景下为次优解"
+        ],
+        "method": [
+          "将城市道路网络表示为路网图，以保留道路网络结构特征",
+          "构建多智能体强化学习环境，环境具体状态、动作与奖励定义在材料中未完整给出",
+          "设计基于注意力的状态编码器，将路网图结构与包裹信息编码为丰富状态表示",
+          "采用改进的多智能体Tsallis actor-critic（MATAC）算法，与状态编码器结合训练多车辆智能体协同路由",
+          "使用个体化奖励鼓励车辆协同路由行为，以最小化配送makespan",
+          "结合目标熵调度管理大离散状态空间中的探索与利用权衡"
+        ],
+        "motivation": "现有单智能体或多智能体车辆路径问题研究多采用客户完全图，难以刻画城市道路网络结构、多包裹与仓库等特征，且AMoD方法不完全适配自移动车辆配送与反馈调度需求。作者希望利用路网图表示与多智能体强化学习，在保持解质量的同时降低推理时间，以支持大规模实时配送。",
+        "primary_topic": "多智能体强化学习与图注意力状态编码用于多车路网配送协同调度",
+        "relation_to_research": "论文直接涉及强化学习、多智能体协同、图注意力状态编码和车辆路径/makespan调度，其路网图编码与多智能体actor-critic框架对生产调度中的多智能体协同和路由调度具有方法参考价值。将其迁移到柔性作业车间、分布式制造或生产运输协同问题属于推测，需要重新定义状态图、动作空间以及工期目标奖励，并验证约束可行性与动态扰动下的泛化能力。",
+        "relevance_score": 8,
+        "setting": "论文研究多车辆路网配送问题：在由道路图表示的城市路网上，多辆自动驾驶车队协同完成包裹配送任务，决策对象为各车辆的配送路由行为，目标是最小化整体配送makespan。约束和车辆容量、包裹服务关系及道路通行细节在材料中未完整说明；环境为静态路网图上的任务规划设定，作者将动态交通与道路约束列为未来工作，因此信息假设与动态性细节材料未说明。",
+        "tags": [
+          "多智能体强化学习",
+          "图注意力编码",
+          "路网图",
+          "车队协同配送",
+          "Tsallis Actor-Critic",
+          "makespan最小化"
+        ],
+        "title_zh": "基于路网图的多智能体Tsallis Actor-Critic自动驾驶车队协同",
+        "uncertainty": "全文仅提供摘要和节选，缺少完整状态动作奖励定义、基线与数值实验细节、复杂度分析及公平计算预算信息；交通动态性与约束处理未说明，因此迁移到生产调度场景的有效性需谨慎评估。",
+        "why_recommended": "该工作展示了图结构编码与多智能体强化学习结合处理车队协同路径调度，在makespan目标和实时推理上给出与启发式及精确优化的对比，可为多智能体调度、路网图建模和图注意力状态表示提供可迁移的机制参考。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-21T10:58:11.442958+08:00",
+        "figures": [
+          {
+            "caption": "The overall structure of the proposed state encoder. The base embedding (left), the node encoder (mid-left), the agent context encoder (mid-right), and the process of creating agent context embedding are illustrated using an example scenario.",
+            "label": "Figure 1",
+            "number": 1,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2612.30298/v1/fig1-panel1.jpg",
+                "original_url": "https://arxiv.org/html/2612.30298v1/image/overview.jpg"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2612.30298v1#S2.F1"
+          }
+        ],
+        "html_url": "https://arxiv.org/html/2612.30298v1",
+        "status": "available"
+      },
+      "final_score": 0.6434311017533039,
+      "provenance": {
+        "analyzed_at": "2026-12-21T02:58:36.007756Z",
+        "input_hash": "377ad39bef8f284b90b14142a058610bce8efa065e9c0e19139294fa06c4a65f",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "full_text"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "We introduce the multi-vehicle road graph delivery problem, aimed at solving real-time delivery tasks using autonomous vehicle fleets. Our approach utilizes road graph representations to accurately capture the characteristics of urban road networks. To address this problem efficiently, we propose a multi-agent reinforcement learning (MARL) framework incorporating an attention-based state encoder, which effectively encodes the road network structure and package information. Our modified implementation of a multi-agent Tsallis actor-critic (MATAC) algorithm, combined with the state encoder, is trained to collaboratively minimize delivery makespan using individualized rewards that encourage cooperative vehicle routing behaviors. Experimental results on multiple benchmark maps demonstrate that our algorithm significantly reduces the makespan more than heuristic approaches, while achieving inference times much faster than an exact optimization method with competitive solution quality. These results highlight the applicability of our method for large-scale real-time delivery scenarios involving autonomous vehicles.",
+          "authors": [
+            "Geunje Cheon",
+            "Junseok Kim",
+            "Gunmin Lee",
+            "Subin Shin",
+            "Jeongho Park",
+            "Jaewon Lee",
+            "Hyeokjin Kwon",
+            "Songhwai Oh"
+          ],
+          "canonical_id": "2612.30298",
+          "categories": [
+            "cs.RO",
+            "cs.MA"
+          ],
+          "comment": "6 pages, 5 figures; conference paper",
+          "pdf_url": "https://arxiv.org/pdf/2612.30298",
+          "published_at": "2026-12-18T08:31:23Z",
+          "source": "arxiv",
+          "title": "Multi-Agent Tsallis Actor-Critic for Autonomous Vehicle Fleet Coordination on Road Graph Networks",
+          "updated_at": "2026-12-18T08:31:23Z",
+          "url": "https://arxiv.org/abs/2612.30298",
+          "version": 1
+        },
+        "rank": 3,
+        "score": {
+          "base_score": 0.5153292759150978,
+          "exploration": 0.5769779408321806,
+          "matched_terms": [
+            "vehicle routing",
+            "reinforcement learning",
+            "multi-agent"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.5004968071915089,
+          "topic": 0.5019532198598138
+        }
+      },
+      "tier": "deep_read"
+    },
+    {
+      "analysis": {
+        "analysis": "作者利用 ℓ1 度量下轴对齐盒的乘积结构，将支配集 magnitude 展开为对各坐标子集投影的超体积的线性组合（全维投影公式），再借助尺度变换 tA 上的插值识别最高维项，从而把 magnitude 归约为若干低维超体积计算；在此结构上证明锚定盒有限并集的弱与严格集合单调性，得到帕累托相容性；并进一步推导投影集合梯度以用于二目标与三维单纯形算例的分布分析，比较 magnitude 与超体积诱导的点分布差异及计算复杂度。",
+        "challenges": [
+          "将源自丰富范畴论与度量几何的 magnitude 概念转化为支配集这一具体几何对象上的可计算指标，并给出全维投影公式",
+          "证明有限锚定盒并集上的弱/严格集合单调性，从而获得弱/严格帕累托相容性",
+          "处理 magnitude 与超体积的耦合：既要保留重复计算风险，又要避免计算量按 2^d-1 倍膨胀",
+          "指标对边界点赋予正贡献可能带来不希望的边界偏好；额外低维投影项也带来计算负担"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文研究 magnitude 作为有限帕累托前沿近似集的单值、严格帕累托相容质量指标",
+            "location": "abstract",
+            "quote": "We investigate \\emph{magnitude} as a new unary and strictly Pareto-compliant quality indicator for finite approximation sets to the Pareto front in multiobjective optimization."
+          },
+          {
+            "claim": "在 ℓ1 盒设定下，支配区域的 magnitude 近似但不等同于超体积，包含最高维超体积项及正的低维投影与边界贡献",
+            "location": "abstract",
+            "quote": "For dominated regions in the \\(\\ell_1\\) box setting, magnitude is close to hypervolume but not identical: it contains the top-dimensional hypervolume term together with positive lower-dimensional projection and boundary contributions."
+          },
+          {
+            "claim": "作者推导全维投影公式并在有限锚定盒并集上证明弱与严格集合单调性，从而得到弱与严格帕累托相容性",
+            "location": "abstract",
+            "quote": "we derive an all-dimensional projection formula, prove weak and strict set monotonicity on finite unions of anchored boxes, and thereby obtain weak and strict Pareto compliance"
+          },
+          {
+            "claim": "与超体积不同，magnitude 对与锚点共享一个或多个坐标的边界点给出正贡献",
+            "location": "abstract",
+            "quote": "Unlike hypervolume, magnitude assigns positive value to boundary points sharing one or more coordinates with the anchor point"
+          },
+          {
+            "claim": "作者提出投影集合梯度方法，并在二目标与三维单纯形算例上比较 magnitude 与超体积",
+            "location": "abstract",
+            "quote": "We then formulate projected set-gradient methods and compare hypervolume and magnitude on biobjective and three-dimensional simplex examples."
+          },
+          {
+            "claim": "九点与十点单纯形实验中，magnitude 得到的种群比超体积包含更多边界点",
+            "location": "abstract",
+            "quote": "In the nine- and ten-point simplex experiments, the populations obtained with magnitude contain more boundary points than those obtained with hypervolume."
+          },
+          {
+            "claim": "复杂度方面 magnitude 归约为坐标投影上的超体积，固定维数时同阶，相差因子 2^d-1；二三维为 Θ(n log n)",
+            "location": "abstract",
+            "quote": "Computationally, magnitude reduces to hypervolume on coordinate projections; for fixed dimension this yields the same asymptotic complexity up to a factor \\(2^d-1\\), and in dimensions two and three \\(\\Theta(n\\log n)\\) time."
+          },
+          {
+            "claim": "作者指出边界敏感性可能带来不希望的边界偏好，且额外项增加计算负担",
+            "location": "supplied_full_text",
+            "quote": "If the aim is solely to maximize full-dimensional dominated volume, this sensitivity can introduce an unwanted boundary bias. Moreover, these extra terms entail an additional computational burden"
+          }
+        ],
+        "experiments": [
+          "退化二目标算例：比较 magnitude 与超体积在共同锚点下的支配区差异，magnitude 通过额外的阴影项覆盖前沿两端极值点，而超体积在极端点处留下间隙",
+          "非退化二目标对称二次问题：给出有效集与帕累托前沿的解析形式（有效集为线段、前沿为对应像），并使用共同锚点 r=(-4,-4) 与集合梯度拉回方向",
+          "九点与十点的三维单纯形实验：与超体积相比，magnitude 得到的种群包含更多边界点",
+          "复杂度结果：固定维数时 magnitude 与超体积同阶，相差因子 2^d-1；二、三维为 Θ(n log n)",
+          "材料未说明：与其它指标的统计性对比、运行时间实测数值、多次独立运行的方差、以及严格限定计算预算的公平性比较"
+        ],
+        "first_affiliation": "芬兰于韦斯屈莱大学信息技术学院（Faculty of Information Technology, University of Jyväskylä, Finland）",
+        "insight": "核心洞察是：在 ℓ1 盒支配集上，magnitude 并不等同于超体积，而是等于最高维超体积项加上正的下维坐标投影与边界贡献的加权和（系数含 1/2^k 等）。因此它保留了超体积的体量信息，同时天然给与锚点共享一个或多个坐标的边界点正贡献，从而使严格帕累托相容性和集合单调性得以成立；代价是需要额外计算各低维投影支配集，且可能引入边界偏好。",
+        "limitations": [
+          "边界敏感性在目标仅为最大化全维支配体积时可能引入不希望的边界偏好",
+          "额外项带来计算负担，因为 magnitude 除最高维外还需评估低维投影支配集",
+          "作者陈述该工作是对 magnitude 作为指标的首个理论研究，并明确其并非自动优于超体积的替代"
+        ],
+        "method": [
+          "以有限集诱导的支配集（锚定盒的有限并）为对象，在 ℓ1 度量下定义 magnitude 作为度量空间大小，并写出有限空间上的矩阵构造直觉（相互作用随距离指数衰减）",
+          "针对多目标最大化与共同锚点，推导全维投影公式：magnitude 等于 1 加上各维投影支配集超体积按系数 k 的加权和",
+          "证明有限锚定盒并集上的弱单调性与严格单调性，由此得到弱/严格帕累托相容性",
+          "构造投影集合梯度方法，将指标梯度经目标映射雅可比拉回到决策空间，形成上升方向",
+          "用尺度变换 tA 的插值在若干尺度处评估指标，以固定线性组合恢复最高维超体积项，归约计算",
+          "在二目标与三维单纯形算例上比较 magnitude 与超体积诱导的点分布与边界点数量",
+          "分析复杂度：维度固定时 magnitude 归约为坐标投影上的超体积，复杂度至多相差 2^d-1 倍；d=2,3 时保持 Θ(n log n)"
+        ],
+        "motivation": "多目标优化中有限点集近似帕累托前沿时，需要单值指标比较不同近似集；超体积是最知名的指标，但其对与锚点共享某些坐标的边界点不给出贡献。作者希望从丰富范畴论与度量几何中的 magnitude（基数/点内容的推广）出发，构造一个数学自然、严格帕累托相容、且计算上可行的超体积替代指标，并澄清其与超体积的差异及代价。",
+        "primary_topic": "多目标优化中帕累托前沿近似集的单值（一元）质量指标理论：支配集 magnitude 的度量几何定义、帕累托相容性与计算复杂度",
+        "relation_to_research": "论文属于多目标优化指标理论与集合导向进化/多目标搜索的相邻方向：它不涉及生产调度建模、神经网络或强化学习求解器，但为基于指标的搜索、归档与选择提供了严格帕累托相容、对边界更敏感的一元指标及配套的集合梯度机制。推测：若把该指标作为多目标进化/学习辅助搜索中的选择或归档准则（如柔性作业车间、流水车间或能效—拖期多目标调度），需要解决决策空间到目标空间的映射评估成本、低维投影超体积的计算开销与预算控制，并验证边界偏好是否符合调度边界的实际需求；这些迁移属于推测，并非作者结论。",
+        "relevance_score": 6,
+        "setting": "论文考虑多目标最大化问题，目标是评价有限近似集所诱导的支配区域的“大小”，研究给定共同锚点下 ℓ1 盒支配集的 magnitude 指标。决策对象为有限近似集（点集），关键假设是共同锚点且目标向量位于 ℝ^d 的轴对齐盒并集内；静态设定，不含动态扰动、生产资源约束或离散调度决策；具体实例规模由二目标和三维单纯形算例给出，约束形式为锚点支配的盒并集结构。",
+        "tags": [
+          "多目标优化",
+          "帕累托前沿近似",
+          "质量指标",
+          "超体积指标",
+          "度量几何",
+          "帕累托相容性",
+          "集合梯度法"
+        ],
+        "title_zh": "支配集的量级：一种根植于度量几何的帕累托相容指标",
+        "uncertainty": "仅有摘要与部分正文节选，未提供完整实验设置、参数配置、运行时间数值与实现细节；作者单位来自节选文本中的 Affiliation 字段。相关性定为 6 是基于其为多目标指标/搜索理论而非直接调度或学习求解方法；若后续全文显示有与学习辅助搜索或约束处理的紧密耦合，相关性可能上调，但当前材料不支持更高评分。",
+        "why_recommended": "对从事多目标生产调度与智能优化的研究者而言，该文提供了关于质量指标可公理化性质的清晰范例：严格帕累托相容需要怎样的结构、指标对边界点的响应如何改变点分布、以及指标计算与超体积的归约关系与复杂度。这有助于在选择/归档准则、指标驱动搜索和指标计算预算分配上做机制性判断，而不是仅把指标当黑箱；但由于缺少调度实例与学习求解器结合，迁移前需自行设计实验。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-21T10:58:11.442958+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2604.18147v2",
+        "status": "not_found"
+      },
+      "final_score": 0.48436871239103746,
+      "provenance": {
+        "analyzed_at": "2026-12-21T02:59:02.129029Z",
+        "input_hash": "13c9c0d8de857154462662ebf94ac8669755223c8d8355c8b6c0cf4a007cd997",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "full_text"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "We investigate \\emph{magnitude} as a new unary and strictly Pareto-compliant quality indicator for finite approximation sets to the Pareto front in multiobjective optimization. Magnitude originates in enriched category theory and metric geometry, where it is a notion of size or point content for compact metric spaces and a generalization of cardinality. For dominated regions in the \\(\\ell_1\\) box setting, magnitude is close to hypervolume but not identical: it contains the top-dimensional hypervolume term together with positive lower-dimensional projection and boundary contributions. This paper gives a first theoretical study of magnitude as an indicator. We consider multiobjective maximization with a common anchor point. For dominated sets generated by finite approximation sets, we derive an all-dimensional projection formula, prove weak and strict set monotonicity on finite unions of anchored boxes, and thereby obtain weak and strict Pareto compliance. Unlike hypervolume, magnitude assigns positive value to boundary points sharing one or more coordinates with the anchor point, even when their top-dimensional hypervolume contribution vanishes. We then formulate projected set-gradient methods and compare hypervolume and magnitude on biobjective and three-dimensional simplex examples. In the nine- and ten-point simplex experiments, the populations obtained with magnitude contain more boundary points than those obtained with hypervolume. Computationally, magnitude reduces to hypervolume on coordinate projections; for fixed dimension this yields the same asymptotic complexity up to a factor \\(2^d-1\\), and in dimensions two and three \\(\\Theta(n\\log n)\\) time. These results identify magnitude as a mathematically natural and computationally viable alternative to hypervolume for finite Pareto front approximations.",
+          "authors": [
+            "Michael T.M. Emmerich"
+          ],
+          "canonical_id": "2604.18147",
+          "categories": [
+            "math.OC",
+            "cs.CG",
+            "cs.NE"
+          ],
+          "comment": "Expanded the proof of the all-dimensional magnitude formula and supplied explicit lower-bound reductions for the computational complexity results. The main results remain unchanged",
+          "pdf_url": "https://arxiv.org/pdf/2604.18147",
+          "published_at": "2026-04-20T12:10:12Z",
+          "source": "arxiv",
+          "title": "The Magnitude of Dominated Sets: A Pareto Compliant Indicator Grounded in Metric Geometry",
+          "updated_at": "2026-12-18T11:09:49Z",
+          "url": "https://arxiv.org/abs/2604.18147",
+          "version": 2
+        },
+        "rank": 6,
+        "score": {
+          "base_score": 0.38976129525643166,
+          "exploration": 0.617693449898609,
+          "matched_terms": [
+            "multiobjective optimization"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.5144544436903364,
+          "topic": 0.2890112086632653
+        }
+      },
+      "tier": "deep_read"
+    },
+    {
+      "analysis": {
+        "analysis": "作者将早期走廊运营形式化为事件驱动的多智能体决策问题，把车辆、司机工时、站点库存、时变补给、加注能力与排队纳入同一决策框架；在方法设计上借助HAPPO的异构智能体策略优化框架，并通过引入“库存恢复边际信用”机制，把每个车辆决策对站点预计压力的边际影响作为信用信号，从而引导分散策略走向协同。材料未说明是否使用分解、下界或图表示等其他结构化分析手段。",
+        "challenges": [
+          "车辆路径、司机工时合规与加注决策强耦合，难以解耦求解",
+          "站点库存有限且补给时变，早到车辆的加注会改变后续车辆可用库存",
+          "加注能力与排队产生跨车辆、跨站点的时空间外部性",
+          "多智能体环境中信用分配困难：单个车辆的决策只对整体站点压力产生局部边际影响",
+          "需在分阶段部署、容量尚未充分扩展的条件下保持任务全部完成"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文将早期走廊运营形式化为事件驱动的多智能体决策问题，并耦合路径、工时、库存、时变补给、加注能力与排队",
+            "location": "abstract",
+            "quote": "This study formulates early corridor operation as an event-driven multi-agent decision problem that couples vehicle routing, driver-hours compliance, finite station inventory, time-varying hydrogen replenishment, refueling capacity, and queueing."
+          },
+          {
+            "claim": "HIRM-HAPPO让车辆响应更早预订，并按车辆决策对站点预计压力造成的边际变化分配信用",
+            "location": "abstract",
+            "quote": "We propose Hydrogen Inventory-Recovery Marginal-credit Heterogeneous-Agent Proximal Policy Optimization (HIRM-HAPPO), which lets trucks respond to earlier bookings and assigns each truck credit for the change its decision makes to projected station pressure."
+          },
+          {
+            "claim": "在三种补给条件与五个配对种子上，HIRM-HAPPO完成全部15个车队任务",
+            "location": "abstract",
+            "quote": "Across three hydrogen-supply conditions and five paired seeds, HIRM-HAPPO completed all 15 fleet tasks."
+          },
+          {
+            "claim": "相对HAPPO，平均车队完成时间降低37.8%，P95累计排队时间降低69.5%，且未增加加注停靠次数",
+            "location": "abstract",
+            "quote": "Relative to HAPPO, the strongest standard learning baseline, it reduced mean fleet completion time by 37.8% and P95 cumulative queueing time by 69.5%, without increasing hydrogen refueling stops."
+          },
+          {
+            "claim": "在所测试补给水平中，HAPPO在每站每天250 kg补给时首次达到HIRM-HAPPO在每站每天1000 kg下的表现",
+            "location": "abstract",
+            "quote": "Among the tested supply levels, HAPPO first matched the completion rate, fleet completion time, and queueing performance of HIRM-HAPPO at 250 kg per day per station when supplied with 1000 kg per day per station."
+          },
+          {
+            "claim": "作者将协调控制定位为试点部署与成熟氢能基础设施之间的运营桥梁",
+            "location": "abstract",
+            "quote": "These results establish coordinated control as an operational bridge between pilot deployment and mature hydrogen infrastructure, allowing long-haul fuel-cell freight services to begin before corridor capacity is fully expanded."
+          }
+        ],
+        "experiments": [
+          "在三种氢气补给条件与五个配对随机种子下进行测试，HIRM-HAPPO完成了全部15个车队任务",
+          "与最强标准学习基线HAPPO相比，平均车队完成时间降低37.8%，P95累计排队时间降低69.5%，且未增加加注停靠次数",
+          "在所测试的补给水平中，HAPPO在每站每天250 kg补给时首次达到HIRM-HAPPO的表现，而HIRM-HAPPO对应每站每天1000 kg补给，表明协调控制可降低对补给水平的依赖",
+          "材料未说明调度规模、运行时间、训练开销、公平计算预算与消融实验的具体设置"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "贡献的关键不在于简单堆叠强化学习模块，而在于把站点的“预计压力”作为协调信号：车辆依据更早的预订做出响应，每个车辆只按自身决策对站点预计压力造成的边际变化获得信用分配。这样把分散的加注决策与有限的站点库存、补给能力与排队外部性对齐，使有限的氢气补给规模在多个站点、多个车队任务之间被更有效地分担，从而在没有扩容基础设施的情况下也能完成全部运输任务。",
+        "limitations": [
+          "材料未说明"
+        ],
+        "method": [
+          "将早期走廊运营建模为事件驱动的多智能体决策问题，决策对象为车队中各车辆的路径、工时合规与加注/预订行为",
+          "引入异构智能体策略优化HAPPO作为基础学习框架，处理不同车辆角色的策略优化",
+          "让车辆可以响应更早的预订，形成基于历史预订信息的协调",
+          "为每辆车按其决策对站点预计压力的边际变化分配信用，形成库存恢复边际信用机制",
+          "将库存恢复、时变补给、加注能力与排队纳入环境与信用设计，使车辆在有限容量下协同安排加注时机"
+        ],
+        "motivation": "氢能走廊将分阶段部署，但如果加注网络密集、容量充足后才开展运营，货运服务难以启动；因此需要一种在走廊容量尚未完全扩展时就能协调库存、补给节奏与加注排队的运营控制机制，作为试点部署到成熟基础设施之间的运营桥梁。",
+        "primary_topic": "氢能走廊中燃料电池重型货车的多智能体协调加注与路径决策",
+        "relation_to_research": "该论文属于AI4OR中的多智能体强化学习与组合决策耦合方向，虽然问题域是氢能走廊的加注与路径协调，而非柔性作业车间或流水车间调度，但其核心机制——在资源库存有限且存在排队与跨车辆外部性的条件下，用边际信用分配引导分散智能体协同——与生产运输协同、能效与多目标约束优化有结构相似性。推测可迁移到生产调度中的共享资源分配与设备维护/补货协调问题，但需要满足条件：存在可量化的资源压力或排队信号、车辆/机器决策可分解为事件驱动形式，并能定义清晰的边际信用度量与可行的合规约束表示。材料未提供生产调度场景的验证。",
+        "relevance_score": 7,
+        "setting": "研究在氢能补给走廊分阶段建设、加注网络尚未密集且容量有限的背景下，如何为一个燃料电池重型货车车队做出事件驱动的多智能体决策，同时耦合车辆路径、司机工时合规、有限站点库存、时变氢气补给、加注能力与排队；目标是完成全部车队的运输任务并改善车队完成时间与累计排队时间；信息假设为车辆可对先前预订作出响应，其余如需求发布方式与预测信息在材料中未说明。",
+        "tags": [
+          "多智能体强化学习",
+          "车辆路径",
+          "加注协调",
+          "库存约束",
+          "排队",
+          "异构智能体HAPPO",
+          "氢能补给网络"
+        ],
+        "title_zh": "容量受限氢能走廊中燃料电池重型货车的库存恢复感知加注协调",
+        "uncertainty": "仅基于摘要，无法确认多智能体设置的具体状态、动作与奖励定义，HAPPO与HIRM的具体结构差异，实验规模、计算预算、训练开销与消融实验细节；摘要中的百分比数字为作者陈述，未提供实现细节与代码，复现性未知。研究设定中的信息假设（如需求与库存信息是否先知或在线可得）材料未说明。相关性判断基于方法机制的可迁移性，而非问题域的直接对应。",
+        "why_recommended": "对关注分布式制造、生产运输协同与动态约束下多智能体协调的研究者具有参考价值：它提供了一个把库存恢复、时变补给与排队外部性纳入多智能体信用分配的完整案例，且报告了相对于标准学习基线的完成时间与P95排队改善、在多种补给条件下保持任务完成，并在配对种子上进行了比较。其“按策略决策对系统压力的边际影响分配信用”的思路，可为生产调度中跨智能体、跨资源的协调学习提供可迁移的机制设计参考；同时论文未说明计算预算、训练开销与消融细节，阅读时应进一步核查其可复现性与公平比较。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-21T10:58:11.442958+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2612.30491v1",
+        "status": "html_unavailable"
+      },
+      "final_score": 0.5651891456205379,
+      "provenance": {
+        "analyzed_at": "2026-12-21T02:58:50.619921Z",
+        "input_hash": "d7ae0c9fafb929dd6623098b8806b1b3832fc75f9e151b300c26ff2f8e751386",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Hydrogen corridors for fuel-cell electric heavy goods vehicles will be deployed in stages, yet freight services cannot wait for a dense, high-capacity refueling network. This study formulates early corridor operation as an event-driven multi-agent decision problem that couples vehicle routing, driver-hours compliance, finite station inventory, time-varying hydrogen replenishment, refueling capacity, and queueing. We propose Hydrogen Inventory-Recovery Marginal-credit Heterogeneous-Agent Proximal Policy Optimization (HIRM-HAPPO), which lets trucks respond to earlier bookings and assigns each truck credit for the change its decision makes to projected station pressure. Across three hydrogen-supply conditions and five paired seeds, HIRM-HAPPO completed all 15 fleet tasks. Relative to HAPPO, the strongest standard learning baseline, it reduced mean fleet completion time by 37.8% and P95 cumulative queueing time by 69.5%, without increasing hydrogen refueling stops. Among the tested supply levels, HAPPO first matched the completion rate, fleet completion time, and queueing performance of HIRM-HAPPO at 250 kg per day per station when supplied with 1000 kg per day per station. These results establish coordinated control as an operational bridge between pilot deployment and mature hydrogen infrastructure, allowing long-haul fuel-cell freight services to begin before corridor capacity is fully expanded.",
+          "authors": [
+            "Yiming Xu",
+            "Fulong Yao",
+            "Ruiyang He",
+            "Wentao Huang",
+            "Kecheng He",
+            "Maurizio Albano",
+            "Liana Cipcigan"
+          ],
+          "canonical_id": "2612.30491",
+          "categories": [
+            "eess.SY",
+            "cs.SY"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2612.30491",
+          "published_at": "2026-12-18T10:49:16Z",
+          "source": "arxiv",
+          "title": "Inventory-Recovery-Aware Refueling Coordination of Fuel-Cell Heavy Goods Vehicles in Capacity-Constrained Hydrogen Corridors",
+          "updated_at": "2026-12-18T10:49:16Z",
+          "url": "https://arxiv.org/abs/2612.30491",
+          "version": 1
+        },
+        "rank": 4,
+        "score": {
+          "base_score": 0.45488935567370525,
+          "exploration": 0.47640399905068753,
+          "matched_terms": [
+            "vehicle routing",
+            "multi-agent",
+            "policy optimization"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.5126222905219118,
+          "topic": 0.4322471904665083
+        }
+      },
+      "tier": "browse"
+    }
+  ],
+  "schema_version": 1,
+  "stats": {
+    "cache_hits": 0,
+    "deduplicated": 341,
+    "failed": 1,
+    "fetched": 341,
+    "figure_available": 2,
+    "figure_cache_hits": 0,
+    "figure_failed": 0,
+    "figure_panel_failed": 0,
+    "figure_requests": 7,
+    "full_text_reads": 5,
+    "input_tokens": 42437,
+    "model_calls": 7,
+    "output_tokens": 26618,
+    "preselected": 7,
+    "published": 4,
+    "source_lookback_days": 3
+  }
+}

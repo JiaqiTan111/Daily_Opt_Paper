@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JevSched：赋能预训练System One模型求解车间调度问题</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --ink:#16211b; --muted:#5d6a62; --paper:#f3efe6; --card:#fffdfa;
+      --green:#1f5c42; --green-soft:#e8f0e9; --line:#d8d2c5; --accent:#b44d2f;
+      --shadow:0 16px 42px rgba(34,42,36,.07);
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.7 system-ui,-apple-system,"Noto Sans SC",sans-serif; }
+    button,input,select { font:inherit; }
+    button { color:inherit; }
+    a { color:var(--green); }
+    [hidden] { display:none !important; }
+    main { width:min(1440px,94vw); margin:0 auto; padding:34px 0 96px; }
+
+    .page-header { border-bottom:1px solid var(--line); padding-bottom:30px; }
+    .masthead { display:flex; justify-content:space-between; gap:20px; align-items:center; color:var(--muted); font-size:.83rem; letter-spacing:.03em; }
+    .masthead nav { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px 16px; }
+    .masthead nav a { color:var(--muted); text-decoration:none; }
+    .masthead nav a:hover { color:var(--green); text-decoration:underline; }
+    h1 { max-width:1100px; margin:42px 0 20px; font:700 clamp(2.35rem,6vw,5.3rem)/1.04 Georgia,"Noto Serif SC",serif; overflow-wrap:anywhere; }
+    .lede { max-width:920px; color:var(--muted); font-size:1.08rem; }
+    .stats { display:grid; grid-template-columns:repeat(5,minmax(120px,1fr)); gap:12px; margin-top:30px; }
+    .stat { padding:14px 16px; border:1px solid var(--line); background:rgba(255,255,255,.45); }
+    .stat strong { display:block; color:var(--green); font-size:1.6rem; line-height:1.2; }
+
+    .gallery-intro { display:flex; justify-content:space-between; gap:30px; align-items:end; margin:50px 0 20px; }
+    .eyebrow { margin:0 0 5px; color:var(--accent); font-size:.78rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    .gallery-intro h2 { margin:0; font:700 clamp(1.8rem,3vw,2.8rem)/1.15 Georgia,"Noto Serif SC",serif; }
+    .gallery-intro > p { max-width:620px; margin:0; color:var(--muted); }
+
+    .portal-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:14px; }
+    .portal-card { min-height:178px; display:flex; flex-direction:column; padding:20px; color:var(--ink); border:1px solid var(--line); background:var(--card); text-decoration:none; box-shadow:var(--shadow); transition:.18s ease; }
+    .portal-card:hover { transform:translateY(-3px); border-color:var(--green); }
+    .portal-card strong { font:700 1.28rem/1.35 Georgia,"Noto Serif SC",serif; }
+    .portal-card p { margin:10px 0 18px; color:var(--muted); font-size:.9rem; }
+    .portal-card span { margin-top:auto; color:var(--green); font-weight:800; font-size:.84rem; }
+    .portal-section { margin-top:58px; padding-top:34px; border-top:1px solid var(--line); }
+    .portal-section h2 { margin:0 0 8px; font:700 2rem/1.2 Georgia,"Noto Serif SC",serif; }
+    .portal-section > p { margin:0 0 20px; color:var(--muted); }
+    .portal-subtitle { margin:28px 0 12px; font-size:1rem; }
+
+    .topic-shelves { display:grid; grid-template-columns:repeat(auto-fit,minmax(185px,1fr)); gap:10px; margin-bottom:18px; }
+    .topic-filter { min-height:96px; padding:14px 16px; text-align:left; border:1px solid var(--line); background:rgba(255,253,250,.7); cursor:pointer; transition:.18s ease; }
+    .topic-filter:hover { transform:translateY(-2px); border-color:var(--green); }
+    .topic-filter[aria-pressed="true"] { color:#fff; border-color:var(--green); background:var(--green); box-shadow:0 8px 18px rgba(31,92,66,.18); }
+    .topic-filter strong { display:block; line-height:1.35; }
+    .topic-filter span { display:block; margin-top:6px; color:var(--muted); font-size:.82rem; }
+    .topic-filter[aria-pressed="true"] span { color:rgba(255,255,255,.78); }
+
+    .explorer-controls { position:sticky; top:0; z-index:20; display:grid; grid-template-columns:minmax(220px,2fr) repeat(4,minmax(125px,1fr)) auto; gap:10px; padding:14px; border:1px solid var(--line); background:rgba(243,239,230,.95); box-shadow:0 10px 25px rgba(34,42,36,.06); backdrop-filter:blur(12px); }
+    .control { display:grid; gap:4px; color:var(--muted); font-size:.76rem; font-weight:700; }
+    .control input,.control select { width:100%; min-height:42px; padding:8px 10px; color:var(--ink); border:1px solid var(--line); border-radius:0; background:var(--card); }
+    .explorer-actions { display:flex; gap:6px; align-items:end; }
+    .explorer-actions button { min-height:42px; padding:8px 12px; border:1px solid var(--line); background:var(--card); cursor:pointer; white-space:nowrap; }
+    .explorer-actions button:hover { border-color:var(--green); color:var(--green); }
+    .explorer-status { display:flex; justify-content:space-between; gap:20px; align-items:center; margin:18px 0 10px; color:var(--muted); }
+    .explorer-status strong { color:var(--green); font-size:1.2rem; }
+    .active-tag { color:var(--green); font-weight:800; }
+    .noscript-notice,.empty-state { padding:20px; border:1px solid var(--line); background:var(--card); }
+
+    .tier-section { margin-top:36px; }
+    .tier-heading { display:flex; justify-content:space-between; align-items:end; gap:20px; margin-bottom:14px; border-bottom:1px solid var(--line); }
+    .tier-heading h2 { margin:0 0 8px; font-size:1.45rem; }
+    .tier-heading p { margin:0 0 8px; color:var(--muted); }
+    .paper-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); gap:18px; align-items:start; }
+
+    .paper-card { min-width:0; overflow:hidden; border:1px solid var(--line); background:var(--card); box-shadow:var(--shadow); }
+    .paper-card__cover { position:relative; height:230px; display:grid; place-items:center; overflow:hidden; border-bottom:1px solid var(--line); background:#f7f7f2; }
+    .paper-card__cover > img { width:100%; height:100%; display:block; object-fit:contain; background:#fff; }
+    .paper-card__cover-caption { position:absolute; left:0; right:0; bottom:0; max-height:58px; overflow:hidden; margin:0; padding:9px 12px; color:#fff; background:linear-gradient(transparent,rgba(12,20,16,.88)); font-size:.76rem; line-height:1.35; }
+    .paper-card__placeholder { width:100%; height:100%; display:flex; flex-direction:column; justify-content:space-between; padding:22px; color:var(--green); background:linear-gradient(145deg,#edf3ed,#faf7ef 62%,#e8eee8); }
+    .paper-card__placeholder span { font-weight:800; }
+    .paper-card__placeholder strong { font:700 1.45rem/1.2 Georgia,serif; overflow-wrap:anywhere; }
+    .paper-card__placeholder small { color:var(--muted); }
+    .paper-card__body { display:flex; flex-direction:column; min-height:520px; padding:22px; }
+    .paper-card--compact .paper-card__body { min-height:285px; }
+    .paper-card__rubric { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:12px; color:var(--muted); font-size:.74rem; }
+    .paper-card__rubric span { padding:2px 7px; border:1px solid var(--line); }
+    .paper-card__rubric .topic-badge { color:var(--green); border-color:var(--green); font-weight:800; }
+    .paper-card h3 { margin:0 0 8px; font-size:1.3rem; line-height:1.38; }
+    .paper-card h3 a { color:var(--ink); text-decoration:none; }
+    .paper-card h3 a:hover { color:var(--green); text-decoration:underline; }
+    .original-title { display:-webkit-box; overflow:hidden; margin:0 0 8px; color:var(--muted); font:italic .88rem/1.45 Georgia,serif; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+    .authors { overflow:hidden; margin:0 0 18px; color:var(--muted); font-size:.82rem; text-overflow:ellipsis; white-space:nowrap; }
+    .paper-card__takeaway { padding:14px; border-left:3px solid var(--green); background:var(--green-soft); }
+    .paper-card__takeaway p { margin:0; }
+    .paper-card__takeaway p:last-child { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:4; }
+    .field-label { margin-bottom:4px !important; color:var(--green); font-size:.75rem; font-weight:800; letter-spacing:.08em; }
+    .paper-card__recommendation { display:-webkit-box; overflow:hidden; margin:14px 0; color:var(--muted); font-size:.9rem; -webkit-box-orient:vertical; -webkit-line-clamp:3; }
+    .paper-card__recommendation strong { color:var(--ink); }
+    .paper-tags { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 16px; padding:0; list-style:none; }
+    .paper-tags a { display:block; padding:3px 8px; color:var(--green); background:#edf3ed; font-size:.75rem; text-decoration:none; }
+    .paper-tags a:hover { text-decoration:underline; }
+
+    .paper-details { margin-top:auto; border-top:1px solid var(--line); }
+    .paper-details summary { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:14px 0 0; color:var(--green); font-weight:800; cursor:pointer; list-style:none; }
+    .paper-details summary::-webkit-details-marker { display:none; }
+    .summary-close { display:none; }
+    .paper-details[open] .summary-open { display:none; }
+    .paper-details[open] .summary-close { display:inline; }
+    .paper-details[open] .summary-arrow { transform:rotate(180deg); }
+    .summary-arrow { transition:transform .2s ease; }
+    .paper-details__meta { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 18px; margin:22px 0; padding:16px; background:#f6f3ec; font-size:.9rem; }
+    .paper-details__meta p { margin:0; }
+    .paper-links { display:flex; flex-wrap:wrap; gap:14px; }
+    .research-note { display:grid; grid-template-columns:minmax(150px,210px) minmax(0,1fr); gap:10px 20px; margin:22px 0 0; }
+    .research-note dt { color:var(--muted); font-weight:800; }
+    .research-note dd { min-width:0; margin:0; }
+    .research-note ul { margin:0; padding-left:1.25rem; }
+    blockquote { margin:10px 0; padding:10px 14px; border-left:3px solid var(--green); background:#f2f5ef; }
+    .paper-figures { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:14px; margin:22px 0 8px; }
+    .paper-figure { margin:0; border:1px solid var(--line); background:#f7f7f2; }
+    .paper-figure__media { min-height:180px; display:grid; place-items:center; background:#fff; overflow:hidden; }
+    .paper-figure img { display:block; width:100%; max-height:480px; object-fit:contain; }
+    .paper-figure figcaption { padding:11px 13px; color:var(--muted); font-size:.84rem; line-height:1.5; }
+    .figure-source { display:block; margin-top:5px; font-size:.8rem; }
+    .figure-error { padding:26px; color:var(--muted); text-align:center; }
+    .copyright,.analysis-scope { color:var(--muted); font-size:.78rem; }
+    .analysis-scope { margin-top:22px; padding-top:12px; border-top:1px solid var(--line); }
+    .detail-layout { margin-top:42px; }
+    .detail-layout .paper-card { width:min(1120px,100%); margin:0 auto; }
+    .detail-layout .paper-card__cover { height:min(520px,55vw); }
+    .detail-layout .paper-card__body { min-height:0; padding:clamp(24px,4vw,44px); }
+
+    .paper-card:has(.paper-details[open]) { grid-column:1/-1; }
+    .paper-card:has(.paper-details[open]) .paper-card__cover { display:none; }
+    .paper-card:has(.paper-details[open]) .paper-card__body { width:min(1120px,100%); min-height:0; margin:0 auto; padding:clamp(24px,4vw,44px); }
+    .paper-card:has(.paper-details[open]) .paper-card__takeaway p:last-child,
+    .paper-card:has(.paper-details[open]) .paper-card__recommendation { display:block; overflow:visible; }
+
+    @media (max-width:1100px) {
+      .stats { grid-template-columns:repeat(3,1fr); }
+      .explorer-controls { grid-template-columns:repeat(3,1fr); }
+      .control--query { grid-column:span 2; }
+    }
+    @media (max-width:760px) {
+      main { width:min(94vw,680px); padding-top:24px; }
+      .masthead,.gallery-intro,.explorer-status { align-items:flex-start; flex-direction:column; }
+      .masthead nav { justify-content:flex-start; }
+      h1 { margin-top:28px; font-size:clamp(1.85rem,9vw,2.5rem); }
+      .stats { grid-template-columns:repeat(2,1fr); }
+      .topic-shelves { display:flex; overflow-x:auto; padding-bottom:6px; scroll-snap-type:x proximity; }
+      .topic-filter { min-width:190px; scroll-snap-align:start; }
+      .explorer-controls { position:static; grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .control--query,.explorer-actions { grid-column:1/-1; }
+      .explorer-actions { flex-wrap:wrap; }
+      .paper-details__meta,.research-note { grid-template-columns:1fr; }
+      .research-note dt { margin-top:10px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="page-header">
+    <div class="masthead">
+      <span>PAPERDAILY · 智能优化与生产调度 · 2026-12-21 10:58</span>
+      <nav aria-label="站点导航">
+        <a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/">今日</a><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/daily/">每日日报</a>
+        <a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/library/">长期论文库</a><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/topics/">主题</a>
+        <a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/tags/">标签</a><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/archive/">发表归档</a>
+        <a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/search/">搜索</a><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/feed.xml">订阅</a>
+      </nav>
+    </div>
+    <h1>JevSched：赋能预训练System One模型求解车间调度问题</h1>
+<p class="lede">本次检索最近 3 天的论文版本，首次发表日期见各篇详情。</p><p class="lede">JevSched: Empowering Pre-trained System One Models to Solve Shop Scheduling Problems</p>  </header>
+
+  <section class="detail-layout" aria-label="论文完整解读"><article
+  class="paper-card"
+  data-paper-card
+  data-paper-id="arxiv:2612.30503:v1"
+  data-topic="scheduling"
+>
+<div class="paper-card__cover">
+      <img
+        src="https://JiaqiTan111.github.io/Daily_Opt_Paper/figures/arxiv/2612.30503/v1/fig1-panel1.png"
+        alt="Figure 1：Comparison of scheduling methods and decision interfaces."
+        loading="lazy"
+        decoding="async"
+        referrerpolicy="no-referrer"
+        data-paper-figure
+        data-original-url="https://arxiv.org/html/2612.30503v1/fig-overview.png"
+      >
+      <div class="figure-error" hidden data-figure-error>论文图暂时无法加载，可从原文查看。</div>
+      <p class="paper-card__cover-caption"><strong>Figure 1</strong> Comparison of scheduling methods and decision interfaces.</p>
+  </div>
+  <div class="paper-card__body">
+    <div class="paper-card__rubric">
+      <span class="topic-badge">生产调度</span>
+      <span>正文节选</span>
+      <span>相关性 9/10</span>
+      <span>v1</span>
+    </div>
+
+    <h3><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/papers/arxiv/2612.30503/">JevSched：赋能预训练System One模型求解车间调度问题</a></h3>
+    <p class="original-title" lang="en">JevSched: Empowering Pre-trained System One Models to Solve Shop Scheduling Problems</p>
+    <p class="authors">Litao Zhang · Rongkai Wang · Ziyi Lu · Ruinan Xia · Hanlin Cai · Zhezhuang Xu · Shibo He</p>
+
+<div class="paper-card__takeaway">
+      <p class="field-label">核心洞察</p>
+      <p>核心洞察在于：Sys-1模型的逐步动作概率只反映局部偏好，并不直接等价于完整调度质量，因此贡献不是模块堆叠，而是建立“局部模型偏好—完整调度评估”的桥梁。具体做法是把析取图编码为包含作业进度、机器可用性、关键路径界与资源冲突的结构化提示，让模型具备形成有意义偏好的调度上下文；再通过Top-K候选的动作概率排序配合启发式后缀完成与容差过滤，把模型偏好保留在rollout质量可比的候选范围内，从而将概率与最终makespan关联；最后用完成调度结果作为反馈回填提示，并结合局部化MCTS在选定分支点细化，形成长时域优化的闭环。模型参数保持固定、树搜索限制在选定分支点且不额外调用模型，使其在低推理成本下兼顾解质与可靠性。</p>
+    </div>
+    <p class="paper-card__recommendation"><strong>为什么值得看：</strong>该文紧贴柔性作业车间与分布式制造调度主题，提出了无需任务特定训练的预训练概率模型调度框架，其“局部概率不等于全局质量”的问题分解、Top-K启发式完成与容差过滤、反馈引导迭代与受限树搜索的低调用结合方式，对研究学习辅助搜索与LLM/概率模型用于约束优化的博士生具有直接的机制参考价值；同时在Lawrence基准上与SOTA的平均gap、运行完成率与生成式LLM的对比给出了可靠性维度的可借鉴证据。</p>
+    <ul class="paper-tags" aria-label="研究标签">
+      <li><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/tags/job-shop/" data-tag-filter="job-shop">作业车间</a></li>
+      <li><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/tags/distributed/" data-tag-filter="distributed">分布式制造</a></li>
+      <li><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/tags/benchmark/" data-tag-filter="benchmark">基准与泛化</a></li>
+    </ul>
+
+<details class="paper-details" open>
+      <summary>
+        <span class="summary-open">展开完整解读</span>
+        <span class="summary-close">收起完整解读</span>
+        <span aria-hidden="true" class="summary-arrow">↓</span>
+      </summary>
+
+      <div class="paper-details__meta">
+        <p><strong>模型细分主题：</strong>预训练概率决策模型驱动的车间调度统一求解框架（JSP/FJSP/DFJSP）</p>
+        <p><strong>模型原始标签：</strong>车间调度、柔性作业车间调度、分布式柔性作业车间调度、System One模型、析取图、结构化提示、蒙特卡洛树搜索、反馈引导迭代搜索、启发式完成、无需任务微调</p>
+        <p><strong>第一单位：</strong>福州大学电气工程与自动化学院，中国福建福州350108</p>
+        <p><strong>通讯作者：</strong>Rongkai Wang（rk_wang@fzu.edu.cn）</p>
+        <p><strong>首次上传：</strong>2026-12</p>
+        <p class="paper-links">
+          <a href="https://arxiv.org/abs/2612.30503">arXiv 摘要 ↗</a>
+<a href="https://arxiv.org/pdf/2612.30503">PDF ↗</a><a href="https://arxiv.org/html/2612.30503v1">官方 HTML ↗</a>        </p>
+      </div>
+
+      <div class="paper-figures">
+        <figure class="paper-figure">
+          <div class="paper-figure__media">
+            <img
+              src="https://JiaqiTan111.github.io/Daily_Opt_Paper/figures/arxiv/2612.30503/v1/fig1-panel1.png"
+              alt="Figure 1：Comparison of scheduling methods and decision interfaces."
+              loading="lazy"
+              decoding="async"
+              referrerpolicy="no-referrer"
+              data-paper-figure
+              data-original-url="https://arxiv.org/html/2612.30503v1/fig-overview.png"
+            >
+            <div class="figure-error" hidden data-figure-error>该论文图暂时无法加载，可从原文查看。</div>
+          </div>
+          <figcaption>
+            <strong>Figure 1.</strong> Comparison of scheduling methods and decision interfaces.
+            <a class="figure-source" href="https://arxiv.org/html/2612.30503v1#S1.F1">来源：论文官方 arXiv HTML ↗</a>
+          </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <div class="paper-figure__media">
+            <img
+              src="https://JiaqiTan111.github.io/Daily_Opt_Paper/figures/arxiv/2612.30503/v1/fig2-panel1.png"
+              alt="Figure 2：The core decision-making architecture of JevSched."
+              loading="lazy"
+              decoding="async"
+              referrerpolicy="no-referrer"
+              data-paper-figure
+              data-original-url="https://arxiv.org/html/2612.30503v1/fig-framework.png"
+            >
+            <div class="figure-error" hidden data-figure-error>该论文图暂时无法加载，可从原文查看。</div>
+          </div>
+          <figcaption>
+            <strong>Figure 2.</strong> The core decision-making architecture of JevSched.
+            <a class="figure-source" href="https://arxiv.org/html/2612.30503v1#S4.F2">来源：论文官方 arXiv HTML ↗</a>
+          </figcaption>
+        </figure>
+      </div>
+      <p class="copyright">图片来自论文官方 arXiv 页面，仅用于论文导航与学术阅读；版权归论文作者或相关权利人所有。</p>
+
+      <dl class="research-note">
+        <dt>研究设定</dt><dd>论文面向车间调度中的序贯决策问题，目标是确定作业操作的加工顺序及相应资源分配以优化调度目标（摘要中的最终比较对象为makespan及与SOTA解的差距），约束包括复杂的前驱/工作流优先级约束和机器/资源约束；具体决策对象覆盖JSP的操作排序、FJSP的操作与机器联合指派、DFJSP的操作排序、机器指派与工厂间作业分配。信息假设是以析取图状态作为调度状态输入，经结构化自然语言提示交给预训练Sys-1模型输出可行候选动作的选取概率；静态或动态环境：材料主要描述静态基准实例，未明确讨论动态扰动或在线到达场景。</dd>
+        <dt>研究动机</dt><dd>既有车间调度方法依赖手工优先级规则或问题特定搜索程序，学习型策略通常需要任务特定数据与训练；生成式LLM虽可用于调度，但存在自回归生成带来的高推理成本、可行性与输出可靠性问题。预训练System One模型可直接接收自然语言状态与可行动作并输出概率，但“无需任务特定训练即可获得高质量调度”的潜力尚未被充分探索，作者据此提出问题：如何在不进行昂贵文本生成和任务特定训练的前提下，直接利用预训练模型进行序贯调度。</dd>
+        <dt>核心洞察</dt><dd>核心洞察在于：Sys-1模型的逐步动作概率只反映局部偏好，并不直接等价于完整调度质量，因此贡献不是模块堆叠，而是建立“局部模型偏好—完整调度评估”的桥梁。具体做法是把析取图编码为包含作业进度、机器可用性、关键路径界与资源冲突的结构化提示，让模型具备形成有意义偏好的调度上下文；再通过Top-K候选的动作概率排序配合启发式后缀完成与容差过滤，把模型偏好保留在rollout质量可比的候选范围内，从而将概率与最终makespan关联；最后用完成调度结果作为反馈回填提示，并结合局部化MCTS在选定分支点细化，形成长时域优化的闭环。模型参数保持固定、树搜索限制在选定分支点且不额外调用模型，使其在低推理成本下兼顾解质与可靠性。</dd>
+        <dt>技术挑战</dt><dd><ul><li>Sys-1动作概率是局部偏好，不能直接保证完整调度（makespan）质量</li><li>复杂优先级与资源约束下的可行性保证与长时域序贯决策</li><li>JSP、FJSP、DFJSP三类异构问题的统一表示与统一决策接口</li><li>生成式LLM在调度中的高推理成本、可行性失败与输出不可靠问题</li><li>在固定模拟预算下将搜索与预训练模型偏好结合而不显著增加模型调用</li></ul></dd>
+        <dt>问题分析</dt><dd>作者利用问题的析取图结构，将状态压缩为紧凑文本表示（作业进度、操作依赖、机器可用性、加工顺序、剩余操作，并加入工作量估计、操作路线与关键路径信息以支撑具有下游影响的决策），并按问题类型调整表示重点：JSP强调操作优先级、剩余作业工作量、机器争用与下游前驱链；FJSP因决策为操作与机器的联合选择而在提示中纳入时间与负载信息（该部分正文节选被截断）；DFJSP进一步涉及工厂分配。分析上的关键处理是区分“动作概率是局部偏好”与“完整调度质量”，因此引入Top-K候选+启发式后缀完成+容差过滤将偏好映射到完整调度评估，再以反馈引导迭代搜索和局部化MCTS在选定分支点上探索替代续接。</dd>
+        <dt>方法</dt><dd><ul><li>状态与决策构造：将析取图转换为包含作业进度、操作依赖、机器可用性、加工序列、剩余操作及工作量估计、操作路线、关键路径信息的紧凑文本提示，并按JSP/FJSP/DFJSP各自决策要求（操作排序、操作-机器联合选择、工厂分配）适配表示。</li><li>预训练Sys-1模型评估：以自然语言状态与可行动作作为输入，直接输出候选操作的选取概率，模型参数保持固定，不做任务特定训练。</li><li>Top-K候选评估：按模型概率排序取Top-K候选动作，对每个候选以启发式后缀完成完整调度，并施加容差过滤（tolerance filter），使模型偏好仅在rollout质量可比的候选之间起作用，从而把局部概率与最终调度质量连接。</li><li>反馈引导迭代搜索（FGIS）：在多轮中把已完成调度的结果嵌入提示上下文（插入调度状态与候选选择之间），引导后续轮次的决策改进。</li><li>局部化蒙特卡洛树搜索（MCTS）：在选定分支位置探索不同可行续接，搜索限制在固定模拟预算内的选定分支点，树内不进行额外模型调用，保持Sys-1模型作为主要调度构造者。</li><li>统一决策接口：关注搜索重访已有部分调度并探索不同可行续接的场景，用统一接口兼容首次构造与搜索细化。</li></ul></dd>
+        <dt>实验</dt><dd><ul><li>标准基准比较：在JSP（Lawrence基准，按10×5、10×10、15×5、15×10、20×5、20×10六组、每组五个实例报告平均makespan与平均gap%）、FJSP（Brandimarte基准，如表2列出的mk01等实例）上进行与启发式（SPT、FIFO、MWKR、MOR及其GT变体）、学习型（L2D、HGNN）和LLM型（LLMCoSolver）方法的比较；摘要称JevSched在比较方法中取得与SOTA解的最低平均gap。</li><li>JSP具体结果（表1）：JevSched总体平均makespan 1046.23（平均gap 8.17%），低于表中列出的LLMCoSolver 1068.23（9.86%）及全部启发式与L2D；但在10×5（668.40/7.82%）与15×5（932.60/1.70%）两组上数值略差于LLMCoSolver（659.40/6.22%、928.20/1.15%）。</li><li>模型兼容性与推理成本：在JSP上用八个Sys-1模型评估，表明框架可适配不同决策主干且推理成本低。</li><li>运行可靠性：JevSched完成240/240次JSP运行，而四个生成式LLM完成80/120次；简化的S8配置将LLM完成次数提高到112/120，但调度质量普遍下降。</li><li>消融：结论称消融结果支持结构化调度信息与概率引导候选评估的价值；具体消融数字未在节选中给出。</li><li>实验缺失项：全文节选未展示DFJSP的详细结果表、运行时间/训练开销与公平计算预算的具体对比数据，多个基线与HGNN在Brandimarte表的完整数值被截断。</li></ul></dd>
+        <dt>局限</dt><dd><ul><li>作者在结论中提出的未来工作包括：从高质量轨迹构建结构化调度决策数据集以支持轻量领域适配与偏好微调、紧凑本地部署模型、以及向更大规模实例与多目标调度扩展，暗示当前版本尚未覆盖这些方面。</li><li>影响声明指出实际部署需要可靠透明的决策、人工监督与对工人福祉的考虑，并需要在真实制造环境中进一步验证，暗示当前验证主要基于标准基准。</li></ul></dd>
+        <dt>与你的研究关系</dt><dd>论文直接研究生产调度核心问题（JSP/FJSP/DFJSP，覆盖作业排序、机器指派与分布式工厂分配），并以预训练概率决策模型（Sys-1）+结构化提示+Top-K启发式完成+FGIS+局部MCTS构成求解机制，属于AI4OR与学习辅助搜索的结合，与当前研究画像中的柔性作业车间、分布式制造、神经网络与搜索结合等主题高度对应；其推理成本与可靠性讨论也回应了公平计算预算关切。迁移设想（推测）：将该“局部概率偏好—rollout完成—反馈迭代/局部搜索”范式迁移到动态扰动或生产运输协同问题，需要重新设计状态提示以编码扰动后的机器与运输资源状态，并验证在约束更强时的可行性与计算预算分配。</dd>
+        <dt>证据与不确定性</dt>
+        <dd>
+          <p>证据为摘要与带截断的全文节选：FJSP/DFJSP详细结果表与部分表2数据缺失，DFJSP基准与消融数字未完整呈现；容差过滤与FGIS的具体公式未在节选中给出；“第一统一框架”的表述为避免遗漏相关工作的作者陈述，本次解读未独立核实；相关作者与单位取自提供的全文节选，通讯作者依据节选中“Correspondence to”标注。</p>
+          <blockquote><strong>论文提出统一框架JevSched，将析取图状态转为结构化提示，使预训练Sys-1模型评估可行操作、机器指派与工厂分配，覆盖JSP、FJSP、DFJSP。：</strong>It converts disjunctive graph states into structured prompts, enabling a pre-trained Sys-1 model to evaluate feasible operations, machine assignments, and factory allocations.</blockquote>
+          <blockquote><strong>核心挑战是Sys-1动作概率只反映每步局部偏好而非完整调度质量。：</strong>The central challenge is that Sys-1 action probabilities reflect local preferences at each decision step, not the quality of the resulting complete schedule.</blockquote>
+          <blockquote><strong>Top-K候选评估通过启发式后缀完成与容差过滤，将模型偏好与最终makespan关联。：</strong>Top-K candidate evaluation links these preferences to final makespan by completing each top-ranked action with a heuristic suffix and applying a tolerance filter that retains model preferences among candidates with comparable rollout quality</blockquote>
+          <blockquote><strong>树搜索被限制在选定分支点与固定模拟预算内，树内不额外调用模型。：</strong>tree search is restricted to selected branching points under a fixed simulation budget, avoiding extra model calls inside the search tree</blockquote>
+          <blockquote><strong>JevSched在比较的启发式、学习型与LLM型方法中取得最低平均SOTA gap。：</strong>Across standard benchmarks, JevSched achieves the lowest average gaps to state-of-the-art (SOTA) solutions among the compared heuristic, learning-based, and LLM-based methods.</blockquote>
+          <blockquote><strong>在八个Sys-1模型上评估表明框架兼容不同主干且推理成本低。：</strong>Evaluations with eight Sys-1 models on JSP further demonstrate the framework’s compatibility with different model backbones at low inference costs.</blockquote>
+          <blockquote><strong>JevSched完成240/240次JSP运行，而四个生成式LLM完成80/120次。：</strong>sfully complete 240 of 240 JSP runs, whereas the four generative LLMs complete 80 of 120 runs.</blockquote>
+          <blockquote><strong>未来工作包括构建调度决策数据集以支持轻量领域适配与偏好微调，并扩展到更大规模与多目标调度。：</strong>in future work, we plan to construct structured scheduling decision datasets from high-quality trajectories to support lightweight domain adaptation and preference fine-tuning, compact locally deployed models, and to extend the framework toward larger-scale instances and multi-objective scheduling settings.</blockquote>
+        </dd>
+      </dl>
+      <p class="analysis-scope">本条由 deepseek-v4-flash 分析；读取了全文节选。证据范围不足的内容不应视为全文结论。</p>
+    </details>  </div>
+</article></section>
+</main>
+<script>
+(() => {
+  const explorer = document.querySelector('[data-explorer]');
+  if (!explorer) return;
+  const source = explorer.querySelector('[data-paper-json]');
+  let records = [];
+  try { records = JSON.parse(source?.textContent || '[]'); } catch { return; }
+  const byId = new Map(records.map((record) => [record.id, record]));
+  const validTopics = new Set(records.map((record) => record.topic));
+  const validTags = new Set(records.flatMap((record) => record.tags || []));
+  const validTiers = new Set(['deep_read', 'browse', 'explore']);
+  const validScopes = new Set(['full_text', 'abstract']);
+  const validFigures = new Set(['yes', 'no']);
+  const validScores = new Set([0, 8, 9]);
+  const form = explorer.querySelector('[data-filter-form]');
+  const queryInput = explorer.querySelector('[data-filter-query]');
+  const tierInput = explorer.querySelector('[data-filter-tier]');
+  const scopeInput = explorer.querySelector('[data-filter-scope]');
+  const scoreInput = explorer.querySelector('[data-filter-score]');
+  const figureInput = explorer.querySelector('[data-filter-figure]');
+  const topicButtons = [...explorer.querySelectorAll('[data-topic-choice]')];
+  const normalize = (value) => value.normalize('NFKC').toLocaleLowerCase('zh-CN').replace(/\s+/gu, ' ').trim();
+  let state = { query:'', topic:'', tag:'', tier:'', scope:'', score:0, figure:'' };
+
+  const canonicalState = (candidate) => ({
+    query: candidate.query.trim().length <= 200 ? candidate.query.trim() : '',
+    topic: validTopics.has(candidate.topic) ? candidate.topic : '',
+    tag: validTags.has(candidate.tag) ? candidate.tag : '',
+    tier: validTiers.has(candidate.tier) ? candidate.tier : '',
+    scope: validScopes.has(candidate.scope) ? candidate.scope : '',
+    score: validScores.has(Number(candidate.score)) ? Number(candidate.score) : 0,
+    figure: validFigures.has(candidate.figure) ? candidate.figure : '',
+  });
+  const readUrl = () => {
+    const params = new URLSearchParams(location.search);
+    return canonicalState({ query:params.get('q') || '', topic:params.get('topic') || '', tag:params.get('tag') || '', tier:params.get('tier') || '', scope:params.get('scope') || '', score:params.get('score') || 0, figure:params.get('figure') || '' });
+  };
+  const writeUrl = () => {
+    const params = new URLSearchParams();
+    if (state.query) params.set('q', state.query);
+    if (state.topic) params.set('topic', state.topic);
+    if (state.tag) params.set('tag', state.tag);
+    if (state.tier) params.set('tier', state.tier);
+    if (state.scope) params.set('scope', state.scope);
+    if (state.score) params.set('score', String(state.score));
+    if (state.figure) params.set('figure', state.figure);
+    const query = params.toString();
+    history.replaceState(null, '', `${location.pathname}${query ? `?${query}` : ''}${location.hash}`);
+  };
+  const syncControls = () => {
+    queryInput.value = state.query; tierInput.value = state.tier; scopeInput.value = state.scope;
+    scoreInput.value = String(state.score); figureInput.value = state.figure;
+    topicButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.topicChoice === state.topic)));
+    const activeTag = explorer.querySelector('[data-active-tag]');
+    if (activeTag) {
+      const label = explorer.querySelector(`[data-tag-filter="${CSS.escape(state.tag)}"]`)?.textContent?.trim();
+      activeTag.textContent = state.tag ? `· 标签：${label || state.tag}` : '';
+    }
+  };
+  const render = () => {
+    state = canonicalState(state);
+    const query = normalize(state.query);
+    let visibleCount = 0;
+    explorer.querySelectorAll('[data-paper-card]').forEach((card) => {
+      const record = byId.get(card.dataset.paperId);
+      const visible = Boolean(record) && (!query || normalize(record.searchText).includes(query)) && (!state.topic || record.topic === state.topic) && (!state.tag || record.tags.includes(state.tag)) && (!state.tier || record.tier === state.tier) && (!state.scope || record.scope === state.scope) && record.score >= state.score && (!state.figure || (record.hasFigure ? 'yes' : 'no') === state.figure);
+      card.hidden = !visible;
+      if (visible) visibleCount += 1;
+    });
+    explorer.querySelectorAll('[data-tier-section]').forEach((section) => {
+      const count = [...section.querySelectorAll('[data-paper-card]')].filter((card) => !card.hidden).length;
+      section.hidden = count === 0;
+      const counter = section.querySelector('[data-tier-count]');
+      if (counter) counter.textContent = String(count);
+    });
+    explorer.querySelector('[data-result-count]').textContent = String(visibleCount);
+    explorer.querySelector('[data-no-results]').hidden = visibleCount !== 0;
+    syncControls(); writeUrl();
+  };
+
+  state = readUrl(); syncControls(); render();
+  form?.addEventListener('input', () => { state = { ...state, query:queryInput.value, tier:tierInput.value, scope:scopeInput.value, score:Number(scoreInput.value), figure:figureInput.value }; render(); });
+  form?.addEventListener('submit', (event) => event.preventDefault());
+  form?.addEventListener('reset', () => queueMicrotask(() => { state = canonicalState({ query:'', topic:'', tag:'', tier:'', scope:'', score:0, figure:'' }); render(); }));
+  topicButtons.forEach((button) => button.addEventListener('click', () => { state.topic = button.dataset.topicChoice || ''; render(); }));
+  explorer.querySelectorAll('[data-tag-filter]').forEach((link) => link.addEventListener('click', (event) => { event.preventDefault(); state.tag = link.dataset.tagFilter || ''; render(); form?.scrollIntoView({ behavior:'smooth', block:'start' }); }));
+  explorer.querySelector('[data-expand-visible]')?.addEventListener('click', () => { explorer.querySelectorAll('[data-paper-card]:not([hidden]) .paper-details').forEach((details) => { details.open = true; }); });
+  explorer.querySelector('[data-collapse-visible]')?.addEventListener('click', () => { explorer.querySelectorAll('.paper-details[open]').forEach((details) => { details.open = false; }); });
+})();
+
+document.querySelectorAll('[data-paper-figure]').forEach((image) => {
+  const fail = () => {
+    const original = image.dataset.originalUrl;
+    if (original && image.dataset.remoteFallback !== 'used' && image.src !== original) { image.dataset.remoteFallback = 'used'; image.src = original; return; }
+    image.hidden = true; image.parentElement?.querySelector('[data-figure-error]')?.removeAttribute('hidden');
+  };
+  image.addEventListener('error', fail);
+  if (image.complete && image.naturalWidth === 0) fail();
+});
+</script>
+</body>
+</html>
