@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SchedAgent：以大语言模型智能体弥合作业车间调度长期未决实例的差距</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --ink:#16211b; --muted:#5d6a62; --paper:#f3efe6; --card:#fffdfa;
+      --green:#1f5c42; --green-soft:#e8f0e9; --line:#d8d2c5; --accent:#b44d2f;
+      --shadow:0 16px 42px rgba(34,42,36,.07);
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.7 system-ui,-apple-system,"Noto Sans SC",sans-serif; }
+    button,input,select { font:inherit; }
+    button { color:inherit; }
+    a { color:var(--green); }
+    [hidden] { display:none !important; }
+    main { width:min(1440px,94vw); margin:0 auto; padding:34px 0 96px; }
+
+    .page-header { border-bottom:1px solid var(--line); padding-bottom:30px; }
+    .masthead { display:flex; justify-content:space-between; gap:20px; align-items:center; color:var(--muted); font-size:.83rem; letter-spacing:.03em; }
+    .masthead nav { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px 16px; }
+    .masthead nav a { color:var(--muted); text-decoration:none; }
+    .masthead nav a:hover { color:var(--green); text-decoration:underline; }
+    h1 { max-width:1100px; margin:42px 0 20px; font:700 clamp(2.35rem,6vw,5.3rem)/1.04 Georgia,"Noto Serif SC",serif; overflow-wrap:anywhere; }
+    .lede { max-width:920px; color:var(--muted); font-size:1.08rem; }
+    .stats { display:grid; grid-template-columns:repeat(5,minmax(120px,1fr)); gap:12px; margin-top:30px; }
+    .stat { padding:14px 16px; border:1px solid var(--line); background:rgba(255,255,255,.45); }
+    .stat strong { display:block; color:var(--green); font-size:1.6rem; line-height:1.2; }
+
+    .gallery-intro { display:flex; justify-content:space-between; gap:30px; align-items:end; margin:50px 0 20px; }
+    .eyebrow { margin:0 0 5px; color:var(--accent); font-size:.78rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    .gallery-intro h2 { margin:0; font:700 clamp(1.8rem,3vw,2.8rem)/1.15 Georgia,"Noto Serif SC",serif; }
+    .gallery-intro > p { max-width:620px; margin:0; color:var(--muted); }
+
+    .portal-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:14px; }
+    .portal-card { min-height:178px; display:flex; flex-direction:column; padding:20px; color:var(--ink); border:1px solid var(--line); background:var(--card); text-decoration:none; box-shadow:var(--shadow); transition:.18s ease; }
+    .portal-card:hover { transform:translateY(-3px); border-color:var(--green); }
+    .portal-card strong { font:700 1.28rem/1.35 Georgia,"Noto Serif SC",serif; }
+    .portal-card p { margin:10px 0 18px; color:var(--muted); font-size:.9rem; }
+    .portal-card span { margin-top:auto; color:var(--green); font-weight:800; font-size:.84rem; }
+    .portal-section { margin-top:58px; padding-top:34px; border-top:1px solid var(--line); }
+    .portal-section h2 { margin:0 0 8px; font:700 2rem/1.2 Georgia,"Noto Serif SC",serif; }
+    .portal-section > p { margin:0 0 20px; color:var(--muted); }
+    .portal-subtitle { margin:28px 0 12px; font-size:1rem; }
+
+    .topic-shelves { display:grid; grid-template-columns:repeat(auto-fit,minmax(185px,1fr)); gap:10px; margin-bottom:18px; }
+    .topic-filter { min-height:96px; padding:14px 16px; text-align:left; border:1px solid var(--line); background:rgba(255,253,250,.7); cursor:pointer; transition:.18s ease; }
+    .topic-filter:hover { transform:translateY(-2px); border-color:var(--green); }
+    .topic-filter[aria-pressed="true"] { color:#fff; border-color:var(--green); background:var(--green); box-shadow:0 8px 18px rgba(31,92,66,.18); }
+    .topic-filter strong { display:block; line-height:1.35; }
+    .topic-filter span { display:block; margin-top:6px; color:var(--muted); font-size:.82rem; }
+    .topic-filter[aria-pressed="true"] span { color:rgba(255,255,255,.78); }
+
+    .explorer-controls { position:sticky; top:0; z-index:20; display:grid; grid-template-columns:minmax(220px,2fr) repeat(4,minmax(125px,1fr)) auto; gap:10px; padding:14px; border:1px solid var(--line); background:rgba(243,239,230,.95); box-shadow:0 10px 25px rgba(34,42,36,.06); backdrop-filter:blur(12px); }
+    .control { display:grid; gap:4px; color:var(--muted); font-size:.76rem; font-weight:700; }
+    .control input,.control select { width:100%; min-height:42px; padding:8px 10px; color:var(--ink); border:1px solid var(--line); border-radius:0; background:var(--card); }
+    .explorer-actions { display:flex; gap:6px; align-items:end; }
+    .explorer-actions button { min-height:42px; padding:8px 12px; border:1px solid var(--line); background:var(--card); cursor:pointer; white-space:nowrap; }
+    .explorer-actions button:hover { border-color:var(--green); color:var(--green); }
+    .explorer-status { display:flex; justify-content:space-between; gap:20px; align-items:center; margin:18px 0 10px; color:var(--muted); }
+    .explorer-status strong { color:var(--green); font-size:1.2rem; }
+    .active-tag { color:var(--green); font-weight:800; }
+    .noscript-notice,.empty-state { padding:20px; border:1px solid var(--line); background:var(--card); }
+
+    .tier-section { margin-top:36px; }
+    .tier-heading { display:flex; justify-content:space-between; align-items:end; gap:20px; margin-bottom:14px; border-bottom:1px solid var(--line); }
+    .tier-heading h2 { margin:0 0 8px; font-size:1.45rem; }
+    .tier-heading p { margin:0 0 8px; color:var(--muted); }
+    .paper-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); gap:18px; align-items:start; }
+
+    .paper-card { min-width:0; overflow:hidden; border:1px solid var(--line); background:var(--card); box-shadow:var(--shadow); }
+    .paper-card__cover { position:relative; height:230px; display:grid; place-items:center; overflow:hidden; border-bottom:1px solid var(--line); background:#f7f7f2; }
+    .paper-card__cover > img { width:100%; height:100%; display:block; object-fit:contain; background:#fff; }
+    .paper-card__cover-caption { position:absolute; left:0; right:0; bottom:0; max-height:58px; overflow:hidden; margin:0; padding:9px 12px; color:#fff; background:linear-gradient(transparent,rgba(12,20,16,.88)); font-size:.76rem; line-height:1.35; }
+    .paper-card__placeholder { width:100%; height:100%; display:flex; flex-direction:column; justify-content:space-between; padding:22px; color:var(--green); background:linear-gradient(145deg,#edf3ed,#faf7ef 62%,#e8eee8); }
+    .paper-card__placeholder span { font-weight:800; }
+    .paper-card__placeholder strong { font:700 1.45rem/1.2 Georgia,serif; overflow-wrap:anywhere; }
+    .paper-card__placeholder small { color:var(--muted); }
+    .paper-card__body { display:flex; flex-direction:column; min-height:520px; padding:22px; }
+    .paper-card--compact .paper-card__body { min-height:285px; }
+    .paper-card__rubric { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:12px; color:var(--muted); font-size:.74rem; }
+    .paper-card__rubric span { padding:2px 7px; border:1px solid var(--line); }
+    .paper-card__rubric .topic-badge { color:var(--green); border-color:var(--green); font-weight:800; }
+    .paper-card h3 { margin:0 0 8px; font-size:1.3rem; line-height:1.38; }
+    .paper-card h3 a { color:var(--ink); text-decoration:none; }
+    .paper-card h3 a:hover { color:var(--green); text-decoration:underline; }
+    .original-title { display:-webkit-box; overflow:hidden; margin:0 0 8px; color:var(--muted); font:italic .88rem/1.45 Georgia,serif; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+    .authors { overflow:hidden; margin:0 0 18px; color:var(--muted); font-size:.82rem; text-overflow:ellipsis; white-space:nowrap; }
+    .paper-card__takeaway { padding:14px; border-left:3px solid var(--green); background:var(--green-soft); }
+    .paper-card__takeaway p { margin:0; }
+    .paper-card__takeaway p:last-child { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:4; }
+    .field-label { margin-bottom:4px !important; color:var(--green); font-size:.75rem; font-weight:800; letter-spacing:.08em; }
+    .paper-card__recommendation { display:-webkit-box; overflow:hidden; margin:14px 0; color:var(--muted); font-size:.9rem; -webkit-box-orient:vertical; -webkit-line-clamp:3; }
+    .paper-card__recommendation strong { color:var(--ink); }
+    .paper-tags { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 16px; padding:0; list-style:none; }
+    .paper-tags a { display:block; padding:3px 8px; color:var(--green); background:#edf3ed; font-size:.75rem; text-decoration:none; }
+    .paper-tags a:hover { text-decoration:underline; }
+
+    .paper-details { margin-top:auto; border-top:1px solid var(--line); }
+    .paper-details summary { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:14px 0 0; color:var(--green); font-weight:800; cursor:pointer; list-style:none; }
+    .paper-details summary::-webkit-details-marker { display:none; }
+    .summary-close { display:none; }
+    .paper-details[open] .summary-open { display:none; }
+    .paper-details[open] .summary-close { display:inline; }
+    .paper-details[open] .summary-arrow { transform:rotate(180deg); }
+    .summary-arrow { transition:transform .2s ease; }
+    .paper-details__meta { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 18px; margin:22px 0; padding:16px; background:#f6f3ec; font-size:.9rem; }
+    .paper-details__meta p { margin:0; }
+    .paper-links { display:flex; flex-wrap:wrap; gap:14px; }
+    .research-note { display:grid; grid-template-columns:minmax(150px,210px) minmax(0,1fr); gap:10px 20px; margin:22px 0 0; }
+    .research-note dt { color:var(--muted); font-weight:800; }
+    .research-note dd { min-width:0; margin:0; }
+    .research-note ul { margin:0; padding-left:1.25rem; }
+    blockquote { margin:10px 0; padding:10px 14px; border-left:3px solid var(--green); background:#f2f5ef; }
+    .paper-figures { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:14px; margin:22px 0 8px; }
+    .paper-figure { margin:0; border:1px solid var(--line); background:#f7f7f2; }
+    .paper-figure__media { min-height:180px; display:grid; place-items:center; background:#fff; overflow:hidden; }
+    .paper-figure img { display:block; width:100%; max-height:480px; object-fit:contain; }
+    .paper-figure figcaption { padding:11px 13px; color:var(--muted); font-size:.84rem; line-height:1.5; }
+    .figure-source { display:block; margin-top:5px; font-size:.8rem; }
+    .figure-error { padding:26px; color:var(--muted); text-align:center; }
+    .copyright,.analysis-scope { color:var(--muted); font-size:.78rem; }
+    .analysis-scope { margin-top:22px; padding-top:12px; border-top:1px solid var(--line); }
+    .detail-layout { margin-top:42px; }
+    .detail-layout .paper-card { width:min(1120px,100%); margin:0 auto; }
+    .detail-layout .paper-card__cover { height:min(520px,55vw); }
+    .detail-layout .paper-card__body { min-height:0; padding:clamp(24px,4vw,44px); }
+
+    .paper-card:has(.paper-details[open]) { grid-column:1/-1; }
+    .paper-card:has(.paper-details[open]) .paper-card__cover { display:none; }
+    .paper-card:has(.paper-details[open]) .paper-card__body { width:min(1120px,100%); min-height:0; margin:0 auto; padding:clamp(24px,4vw,44px); }
+    .paper-card:has(.paper-details[open]) .paper-card__takeaway p:last-child,
+    .paper-card:has(.paper-details[open]) .paper-card__recommendation { display:block; overflow:visible; }
+
+    @media (max-width:1100px) {
+      .stats { grid-template-columns:repeat(3,1fr); }
+      .explorer-controls { grid-template-columns:repeat(3,1fr); }
+      .control--query { grid-column:span 2; }
+    }
+    @media (max-width:760px) {
+      main { width:min(94vw,680px); padding-top:24px; }
+      .masthead,.gallery-intro,.explorer-status { align-items:flex-start; flex-direction:column; }
+      .masthead nav { justify-content:flex-start; }
+      h1 { margin-top:28px; font-size:clamp(1.85rem,9vw,2.5rem); }
+      .stats { grid-template-columns:repeat(2,1fr); }
+      .topic-shelves { display:flex; overflow-x:auto; padding-bottom:6px; scroll-snap-type:x proximity; }
+      .topic-filter { min-width:190px; scroll-snap-align:start; }
+      .explorer-controls { position:static; grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .control--query,.explorer-actions { grid-column:1/-1; }
+      .explorer-actions { flex-wrap:wrap; }
+      .paper-details__meta,.research-note { grid-template-columns:1fr; }
+      .research-note dt { margin-top:10px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="page-header">
+    <div class="masthead">
+      <span>PAPERDAILY · 智能优化与生产调度 · 2026-12-24 11:58</span>
+      <nav aria-label="站点导航">
+        <a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/">今日</a><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/daily/">每日日报</a>
+        <a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/library/">长期论文库</a><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/topics/">主题</a>
+        <a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/tags/">标签</a><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/archive/">发表归档</a>
+        <a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/search/">搜索</a><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/feed.xml">订阅</a>
+      </nav>
+    </div>
+    <h1>SchedAgent：以大语言模型智能体弥合作业车间调度长期未决实例的差距</h1>
+<p class="lede">本次检索最近 3 天的论文版本，首次发表日期见各篇详情。</p><p class="lede">SchedAgent: Towards Closing Long-Standing Open Instances in Job Shop Scheduling with LLM Agents</p>  </header>
+
+  <section class="detail-layout" aria-label="论文完整解读"><article
+  class="paper-card"
+  data-paper-card
+  data-paper-id="arxiv:2612.38480:v1"
+  data-topic="scheduling"
+>
+<div class="paper-card__cover">
+      <img
+        src="https://JiaqiTan111.github.io/Daily_Opt_Paper/figures/arxiv/2612.38480/v1/fig1-panel1.png"
+        alt="Figure 1：The SchedAgent framework. (a) Agents for the two bound directions. (b) Outcome types of a run; hatching marks excluded schedules. (c) Certification and shared records. (d) Worked example on Vdata abz8 (Section VII-A ); gold marks idle time, widened on M10 for visibility."
+        loading="lazy"
+        decoding="async"
+        referrerpolicy="no-referrer"
+        data-paper-figure
+        data-original-url="https://arxiv.org/html/2612.38480v1/framework.png"
+      >
+      <div class="figure-error" hidden data-figure-error>论文图暂时无法加载，可从原文查看。</div>
+      <p class="paper-card__cover-caption"><strong>Figure 1</strong> The SchedAgent framework. (a) Agents for the two bound directions. (b) Outcome types of a run; hatching marks excluded schedules. (c) Certification and shared records. (d) Worked example on Vdata abz8 (Section VII-A ); gold marks idle time, widened on M10 for visibility.</p>
+  </div>
+  <div class="paper-card__body">
+    <div class="paper-card__rubric">
+      <span class="topic-badge">生产调度</span>
+      <span>正文节选</span>
+      <span>相关性 8/10</span>
+      <span>v1</span>
+    </div>
+
+    <h3><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/papers/arxiv/2612.38480/">SchedAgent：以大语言模型智能体弥合作业车间调度长期未决实例的差距</a></h3>
+    <p class="original-title" lang="en">SchedAgent: Towards Closing Long-Standing Open Instances in Job Shop Scheduling with LLM Agents</p>
+    <p class="authors">Kuan Xu · Ni Zhang · Zhiguang Cao</p>
+
+<div class="paper-card__takeaway">
+      <p class="field-label">核心洞察</p>
+      <p>贡献的有效性来自“证据范围决定结论边界”这一机制：每次运行除记录结果外，还记录其固定下来的决策范围，据此把结果归入可行调度/完整排除/局部排除/超时等类型，只有能宣称界的类型才允许改变界记录，并由独立认证层核验后再入账。这使智能体能区分“已排除什么、还需要重新打开什么”，从而既避免重复无望实验，又能把已有可行调度、部分分配、数值证书作为新搜索的初始化材料，形成上下界从两侧同步收窄差距的累积式搜索，而非一次性生成即评估的程序搜索。</p>
+    </div>
+    <p class="paper-card__recommendation"><strong>为什么值得看：</strong>对关注可复现性、约束可行性、求解质量与公平计算预算的研究者，该文展示了一种把大语言模型智能体的程序生成能力与严格证据管理、独立认证层结合的完整工作流：它以明确的结果分类区分“能宣称什么”，并把上下界两侧的搜索组织成累积过程；实验同时报告了闭合实例数、百万工序实例上的差距缩小幅度以及单轨迹、多种子受限等复现细节。其证据范围管理与证书核验设计可迁移到其他调度优化问题的求解可信度评估，而其对静态确定性假设与动态真实车间的差距也有清晰说明，便于判断迁移边界。</p>
+    <ul class="paper-tags" aria-label="研究标签">
+      <li><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/tags/job-shop/" data-tag-filter="job-shop">作业车间</a></li>
+      <li><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/tags/agents/" data-tag-filter="agents">多智能体</a></li>
+      <li><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/tags/llm/" data-tag-filter="llm">大模型辅助优化</a></li>
+      <li><a href="https://JiaqiTan111.github.io/Daily_Opt_Paper/tags/benchmark/" data-tag-filter="benchmark">基准与泛化</a></li>
+    </ul>
+
+<details class="paper-details" open>
+      <summary>
+        <span class="summary-open">展开完整解读</span>
+        <span class="summary-close">收起完整解读</span>
+        <span aria-hidden="true" class="summary-arrow">↓</span>
+      </summary>
+
+      <div class="paper-details__meta">
+        <p><strong>模型细分主题：</strong>以大语言模型智能体自动化设计调度求解程序，联合改进作业车间与柔性作业车间调度的上界（可行调度）与下界（最优性证明）</p>
+        <p><strong>模型原始标签：</strong>作业车间调度、柔性作业车间调度、大语言模型智能体、自动算法设计、上下界优化、最优性证明、证据管理、独立认证</p>
+        <p><strong>第一单位：</strong>新加坡管理大学计算与信息系统学院</p>
+        <p><strong>通讯作者：</strong>证据未提供</p>
+        <p><strong>首次上传：</strong>2026-12</p>
+        <p class="paper-links">
+          <a href="https://arxiv.org/abs/2612.38480">arXiv 摘要 ↗</a>
+<a href="https://arxiv.org/pdf/2612.38480">PDF ↗</a><a href="https://arxiv.org/html/2612.38480v1">官方 HTML ↗</a>        </p>
+      </div>
+
+      <div class="paper-figures">
+        <figure class="paper-figure">
+          <div class="paper-figure__media">
+            <img
+              src="https://JiaqiTan111.github.io/Daily_Opt_Paper/figures/arxiv/2612.38480/v1/fig1-panel1.png"
+              alt="Figure 1：The SchedAgent framework. (a) Agents for the two bound directions. (b) Outcome types of a run; hatching marks excluded schedules. (c) Certification and shared records. (d) Worked example on Vdata abz8 (Section VII-A ); gold marks idle time, widened on M10 for visibility."
+              loading="lazy"
+              decoding="async"
+              referrerpolicy="no-referrer"
+              data-paper-figure
+              data-original-url="https://arxiv.org/html/2612.38480v1/framework.png"
+            >
+            <div class="figure-error" hidden data-figure-error>该论文图暂时无法加载，可从原文查看。</div>
+          </div>
+          <figcaption>
+            <strong>Figure 1.</strong> The SchedAgent framework. (a) Agents for the two bound directions. (b) Outcome types of a run; hatching marks excluded schedules. (c) Certification and shared records. (d) Worked example on Vdata abz8 (Section VII-A ); gold marks idle time, widened on M10 for visibility.
+            <a class="figure-source" href="https://arxiv.org/html/2612.38480v1#S2.F1">来源：论文官方 arXiv HTML ↗</a>
+          </figcaption>
+        </figure>
+      </div>
+      <p class="copyright">图片来自论文官方 arXiv 页面，仅用于论文导航与学术阅读；版权归论文作者或相关权利人所有。</p>
+
+      <dl class="research-note">
+        <dt>研究设定</dt><dd>论文研究作业车间调度（JSP）与柔性作业车间调度（FJSP）基准实例上最佳已知调度与有效下界之间长期存在的差距，决策对象是为上界方向构造可行调度、为下界方向构造排除全部可行调度的证明，目标是在人工指定的目标与计算预算内缩小最优性差距；关键约束包括：所提调度必须满足车间全部约束、最优性声明必须覆盖所有可行调度，且每个程序运行结果须经独立认证层核验后才能进入共享界记录。信息假设为静态、确定性的基准实例，并额外考察序列相关准备时间（SDST）变体，其中 SDST-HUdata 的准备时间为各机器上相同的循环时间；动态到达、机器故障等真实生产特征材料未说明为论文所覆盖。</dd>
+        <dt>研究动机</dt><dd>即便被大量研究的调度基准实例，其最佳已知调度与已证明下界之间仍存在数十年未闭合的差距，这限制了工业调度软件最优性损失的量化精度，也使经过认证的最优解成为测试商业与自研求解器的关键参照。大语言模型智能体可以通过编写并运行程序来缩小这些差距，但大量运行失败，且失败的含义各不相同：一次失败的搜索可能只排除一种机器分配、可能排除目标时域下的全部调度，也可能完全未排除任何情况。若智能体混淆这些情形，就会重复无望实验或声称未经证明的界。</dd>
+        <dt>核心洞察</dt><dd>贡献的有效性来自“证据范围决定结论边界”这一机制：每次运行除记录结果外，还记录其固定下来的决策范围，据此把结果归入可行调度/完整排除/局部排除/超时等类型，只有能宣称界的类型才允许改变界记录，并由独立认证层核验后再入账。这使智能体能区分“已排除什么、还需要重新打开什么”，从而既避免重复无望实验，又能把已有可行调度、部分分配、数值证书作为新搜索的初始化材料，形成上下界从两侧同步收窄差距的累积式搜索，而非一次性生成即评估的程序搜索。</dd>
+        <dt>技术挑战</dt><dd><ul><li>开放基准实例规模大、组合爆炸，上界构造与下界证明所需算法差异显著</li><li>大语言模型智能体生成的程序运行大量失败，且失败在语义上不可混同</li><li>最优性声明必须覆盖全部可行调度，自动生成证明的可靠性难以保证</li><li>需要在人工给定的计算预算内组织多轮实验，避免无意义重复</li><li>调度约束（含序列相关准备时间）的可行性核验与证明范围核验需要独立检查</li><li>引入新问题结构（准备时间）时，指令与检查器需相应变更</li></ul></dd>
+        <dt>问题分析</dt><dd>作者从问题结构出发，把同一目标完工时间下的两个方向视为互补任务：上界方向尝试构造在目标时域 H 内完成的调度，下界方向尝试证明不存在这样的调度，两者从相反一侧逼近最优性差距。分析核心在于对运行结果做语义化分层：依据结果类型及其固定决策集合判断该结果能排除的范围以及下次实验应重新打开的决策；同时利用证据库中的可行调度提供搜索顺序、部分分配提供构造起点、数值证书初始化更激进时域的尝试。此外，作者通过将上界与下界方向分别指派给独立智能体，并在二者之间设置空闲预算（idle budget）建立联系，使有限的失败预算优先投向有望改变界的方向。</dd>
+        <dt>方法</dt><dd><ul><li>系统架构：对每个“问题类别 × 界方向”组合配置一个大语言模型智能体，主研究中共四个（JSP 上界、JSP 下界、FJSP 上界、FJSP 下界）；上界智能体构造在目标时域 H 内完成的调度，下界智能体证明不存在这样的调度。</li><li>智能体从基准实例与公开界的冻结快照出发，自行确定目标、编写并执行求解器代码。</li><li>证据记录：每次运行连同其结果及所固定的决策一并记录，结果分为四种类型，类型决定界是否允许改变；可行调度与完整排除可以宣称界，局部排除与超时不能。</li><li>共享证据库既用于排除已覆盖的情形以避免重复实验，也作为新实验的素材来源（可行调度提供搜索顺序、部分分配提供构造起点、数值证书初始化更激进时域的尝试）。</li><li>认证层：对每个声称的界进行独立核验——对求解器结果检查模型是否覆盖完整实例以及求解器是否以不可行状态终止；对证书检查数值不等式与从实例到松弛的映射；若核验自身超时，界保持待定状态，只有通过核验后共享界记录才更新。</li><li>上界与下界智能体通过空闲预算相联系，以在预算内协调两侧的探索。</li><li>方法迁移到序列相关准备时间时，修改的是指令与检查器，工作流本身保持不变。</li></ul></dd>
+        <dt>实验</dt><dd><ul><li>以上界/下界两个方向的程序运行为实验单元，记录每次运行的结果类型与所固定决策，用于后续实验目标选择。</li><li>采用冻结快照的 150 个开放基准实例作为起点，由智能体自行选择目标。</li><li>结果：产生 70 个严格更优调度、25 个严格更强下界，并闭合 10 个柔性作业车间实例（其调度与有效下界相等）。</li><li>在 10 个含一百万道工序的 Taillard 实例上同时改进了上下界，最优性差距降低 10.3% 至 13.0%。</li><li>迁移到序列相关准备时间后，两个智能体闭合了 SDST-HUdata 基准的全部 9 个开放实例。</li><li>与 JSPLib 所记载的 OptalCP 结果作了对比：例如一个开放 DCT 实例上 OptalCP 运行 24 小时结束于 600,019，而本文调度长度为 600,000；文中强调所比较的运行时长不到 20 秒，因此差异同时反映计算预算与方法。</li><li>材料明确说明的公平性与复现条件：目标由智能体自选，改进计数不能估计随机抽取实例上的成功率；Vdata abz8 与 DMU75 的配对比较是单条轨迹而非多次种子平均；只有 FJSP-SDST 在用于开发程序的实例上以三个种子重复；未与拥有人类专家且给定相同代码、调度与 CPU 预算的基线比较。</li></ul></dd>
+        <dt>局限</dt><dd><ul><li>智能体自行选择目标，因此改进计数不构成对随机抽取实例成功率的估计。</li><li>Vdata abz8 与 DMU75 的配对比较为单轨迹，而非多种子平均；只有 FJSP-SDST 以三个种子重复，且所用实例为程序开发时所用实例。</li><li>所有基准实例均为静态、确定性；SDST-HUdata 的准备时间为循环且在各机器上相同，而真实车间存在任意准备时间、动态到达与机器故障。</li><li>FJSP-SDST 的证书检查器由智能体编写，作者审阅了源码并在无效证书上测试过，但该检查器与搜索共享证明格式。</li><li>未与在相同代码、调度与 CPU 预算下的人类专家进行比较。</li></ul></dd>
+        <dt>与你的研究关系</dt><dd>论文事实：SchedAgent 属于以大语言模型智能体自动设计调度求解程序的 AI4OR 工作流，直接处理作业车间与柔性作业车间调度，通过上下界联合搜索和独立认证改进调度质量下界，并迁移到序列相关准备时间。与生产调度研究的关系在于其“记录运行结果与所固定决策、按结论范围决定可宣称内容、独立核验证书后入账”的机制，这一机制对约束可行性核验与求解可信度的处理具有可借鉴之处。迁移设想（推测）：若把该工作流用于生产运输协同、分布式制造或含能效与多目标约束的调度，需要重新定义目标时域或目标函数、重写问题陈述与约束检查器，并补充相应实例与下界来源；由于证明确认需覆盖全部可行调度，多目标情形下的“完整排除”语义与证书格式需要重新设计。论文未涉及动态扰动环境与学习型调度策略的协同，相关迁移尚需条件验证。</dd>
+        <dt>证据与不确定性</dt>
+        <dd>
+          <p>输入材料为摘要加部分全文节选，方法细节（如四种结果类型的完整定义、空闲预算的具体规则、证据库与界记录的交互过程、完整实验表格）在节选中不完整，因此方法的算法化描述可能不全面；相关性评分基于其方法机制可直接迁移到调度优化求解与可信度评估的判断，而非基于完整实验细节。</p>
+          <blockquote><strong>论文针对作业车间与柔性作业车间调度基准中长期存在的已知调度与已证明下界之间的差距。：</strong>Job shop and flexible job shop scheduling underlie production planning in discrete manufacturing, yet even extensively studied benchmarks retain long-standing gaps between the best known schedules and proven lower bounds.</blockquote>
+          <blockquote><strong>SchedAgent 让智能体在人工指定目标与计算预算下开发用于更好调度与更强下界的程序，并记录每次运行的结果及其固定的决策。：</strong>This article presents SchedAgent, an industrial informatics workflow in which agents develop programs for better schedules and stronger lower bounds under human-defined objectives and computing budgets. Each run is recorded with its outcome and the decisions that it held fixed, which together determine what the next experiment must reopen and whether a bound may change.</blockquote>
+          <blockquote><strong>独立认证层在调度与证明进入记录之前对二者进行核验。：</strong>An independent certification layer checks every schedule and proof before it enters the record.</blockquote>
+          <blockquote><strong>在 150 个开放基准实例的冻结快照上，工作流产出 70 个严格更优调度、25 个严格更强下界，并闭合 10 个柔性作业车间实例。：</strong>Starting from a frozen snapshot of 150 open benchmark instances, SchedAgent produced 70 strictly better schedules and 25 strictly stronger lower bounds and closed 10 flexible job shop instances, whose schedules now match a valid lower bound.</blockquote>
+          <blockquote><strong>在 10 个百万工序 Taillard 实例上同时改进了上下界并缩小了最优性差距。：</strong>On all 10 Taillard instances with one million operations, it improved both bounds and reduced the optimality gap by 10.3\% to 13.0\%.</blockquote>
+          <blockquote><strong>工作流迁移到序列相关准备时间，并在 SDST-HUdata 基准上闭合全部 9 个开放实例。：</strong>The workflow also carried over to sequence-dependent setup times, where two agents closed all 9 open instances of the SDST-HUdata benchmark.</blockquote>
+          <blockquote><strong>作者明确说明智能体自选目标使改进计数不能估计随机抽取实例上的成功率，且基准为静态确定性、真实车间存在任意准备时间、动态到达与机器故障。：</strong>The agents selected their own targets, so the improvement counts do not estimate success rates on randomly drawn instances.</blockquote>
+        </dd>
+      </dl>
+      <p class="analysis-scope">本条由 deepseek-v4-flash 分析；读取了全文节选。证据范围不足的内容不应视为全文结论。</p>
+    </details>  </div>
+</article></section>
+</main>
+<script>
+(() => {
+  const explorer = document.querySelector('[data-explorer]');
+  if (!explorer) return;
+  const source = explorer.querySelector('[data-paper-json]');
+  let records = [];
+  try { records = JSON.parse(source?.textContent || '[]'); } catch { return; }
+  const byId = new Map(records.map((record) => [record.id, record]));
+  const validTopics = new Set(records.map((record) => record.topic));
+  const validTags = new Set(records.flatMap((record) => record.tags || []));
+  const validTiers = new Set(['deep_read', 'browse', 'explore']);
+  const validScopes = new Set(['full_text', 'abstract']);
+  const validFigures = new Set(['yes', 'no']);
+  const validScores = new Set([0, 8, 9]);
+  const form = explorer.querySelector('[data-filter-form]');
+  const queryInput = explorer.querySelector('[data-filter-query]');
+  const tierInput = explorer.querySelector('[data-filter-tier]');
+  const scopeInput = explorer.querySelector('[data-filter-scope]');
+  const scoreInput = explorer.querySelector('[data-filter-score]');
+  const figureInput = explorer.querySelector('[data-filter-figure]');
+  const topicButtons = [...explorer.querySelectorAll('[data-topic-choice]')];
+  const normalize = (value) => value.normalize('NFKC').toLocaleLowerCase('zh-CN').replace(/\s+/gu, ' ').trim();
+  let state = { query:'', topic:'', tag:'', tier:'', scope:'', score:0, figure:'' };
+
+  const canonicalState = (candidate) => ({
+    query: candidate.query.trim().length <= 200 ? candidate.query.trim() : '',
+    topic: validTopics.has(candidate.topic) ? candidate.topic : '',
+    tag: validTags.has(candidate.tag) ? candidate.tag : '',
+    tier: validTiers.has(candidate.tier) ? candidate.tier : '',
+    scope: validScopes.has(candidate.scope) ? candidate.scope : '',
+    score: validScores.has(Number(candidate.score)) ? Number(candidate.score) : 0,
+    figure: validFigures.has(candidate.figure) ? candidate.figure : '',
+  });
+  const readUrl = () => {
+    const params = new URLSearchParams(location.search);
+    return canonicalState({ query:params.get('q') || '', topic:params.get('topic') || '', tag:params.get('tag') || '', tier:params.get('tier') || '', scope:params.get('scope') || '', score:params.get('score') || 0, figure:params.get('figure') || '' });
+  };
+  const writeUrl = () => {
+    const params = new URLSearchParams();
+    if (state.query) params.set('q', state.query);
+    if (state.topic) params.set('topic', state.topic);
+    if (state.tag) params.set('tag', state.tag);
+    if (state.tier) params.set('tier', state.tier);
+    if (state.scope) params.set('scope', state.scope);
+    if (state.score) params.set('score', String(state.score));
+    if (state.figure) params.set('figure', state.figure);
+    const query = params.toString();
+    history.replaceState(null, '', `${location.pathname}${query ? `?${query}` : ''}${location.hash}`);
+  };
+  const syncControls = () => {
+    queryInput.value = state.query; tierInput.value = state.tier; scopeInput.value = state.scope;
+    scoreInput.value = String(state.score); figureInput.value = state.figure;
+    topicButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.topicChoice === state.topic)));
+    const activeTag = explorer.querySelector('[data-active-tag]');
+    if (activeTag) {
+      const label = explorer.querySelector(`[data-tag-filter="${CSS.escape(state.tag)}"]`)?.textContent?.trim();
+      activeTag.textContent = state.tag ? `· 标签：${label || state.tag}` : '';
+    }
+  };
+  const render = () => {
+    state = canonicalState(state);
+    const query = normalize(state.query);
+    let visibleCount = 0;
+    explorer.querySelectorAll('[data-paper-card]').forEach((card) => {
+      const record = byId.get(card.dataset.paperId);
+      const visible = Boolean(record) && (!query || normalize(record.searchText).includes(query)) && (!state.topic || record.topic === state.topic) && (!state.tag || record.tags.includes(state.tag)) && (!state.tier || record.tier === state.tier) && (!state.scope || record.scope === state.scope) && record.score >= state.score && (!state.figure || (record.hasFigure ? 'yes' : 'no') === state.figure);
+      card.hidden = !visible;
+      if (visible) visibleCount += 1;
+    });
+    explorer.querySelectorAll('[data-tier-section]').forEach((section) => {
+      const count = [...section.querySelectorAll('[data-paper-card]')].filter((card) => !card.hidden).length;
+      section.hidden = count === 0;
+      const counter = section.querySelector('[data-tier-count]');
+      if (counter) counter.textContent = String(count);
+    });
+    explorer.querySelector('[data-result-count]').textContent = String(visibleCount);
+    explorer.querySelector('[data-no-results]').hidden = visibleCount !== 0;
+    syncControls(); writeUrl();
+  };
+
+  state = readUrl(); syncControls(); render();
+  form?.addEventListener('input', () => { state = { ...state, query:queryInput.value, tier:tierInput.value, scope:scopeInput.value, score:Number(scoreInput.value), figure:figureInput.value }; render(); });
+  form?.addEventListener('submit', (event) => event.preventDefault());
+  form?.addEventListener('reset', () => queueMicrotask(() => { state = canonicalState({ query:'', topic:'', tag:'', tier:'', scope:'', score:0, figure:'' }); render(); }));
+  topicButtons.forEach((button) => button.addEventListener('click', () => { state.topic = button.dataset.topicChoice || ''; render(); }));
+  explorer.querySelectorAll('[data-tag-filter]').forEach((link) => link.addEventListener('click', (event) => { event.preventDefault(); state.tag = link.dataset.tagFilter || ''; render(); form?.scrollIntoView({ behavior:'smooth', block:'start' }); }));
+  explorer.querySelector('[data-expand-visible]')?.addEventListener('click', () => { explorer.querySelectorAll('[data-paper-card]:not([hidden]) .paper-details').forEach((details) => { details.open = true; }); });
+  explorer.querySelector('[data-collapse-visible]')?.addEventListener('click', () => { explorer.querySelectorAll('.paper-details[open]').forEach((details) => { details.open = false; }); });
+})();
+
+document.querySelectorAll('[data-paper-figure]').forEach((image) => {
+  const fail = () => {
+    const original = image.dataset.originalUrl;
+    if (original && image.dataset.remoteFallback !== 'used' && image.src !== original) { image.dataset.remoteFallback = 'used'; image.src = original; return; }
+    image.hidden = true; image.parentElement?.querySelector('[data-figure-error]')?.removeAttribute('hidden');
+  };
+  image.addEventListener('error', fail);
+  if (image.complete && image.naturalWidth === 0) fail();
+});
+</script>
+</body>
+</html>
