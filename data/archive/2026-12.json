@@ -1,82 +1,190 @@
 {
   "papers": {
-    "arxiv:2312.15127:v2": {
+    "arxiv:1909.05207:v4": {
       "analysis": {
-        "analysis": "作者从多目标优化视角构建统一框架，将不同拉格朗日类多约束安全强化学习方法的差异归结为约束梯度的处理策略；在此基础上分析冗余与冲突约束对梯度的影响，并通过理论分析给出方法收敛性的洞察；实验在由Bulle-Safety-Gym与Safety-Gymnasium修改得到的多约束任务上对方法进行评估。",
+        "analysis": "材料未说明作者如何具体分析问题结构、做分解或构造下界；摘要仅表明其采用“优化作为过程”的视角，并强调在线学习与后悔理论的形式化验证（Lean 4 证明与 LeanRegret 库），具体分析路径材料未说明。",
         "challenges": [
-          "多约束条件下拉格朗日乘子初始化与学习率敏感，超参数调优成本高",
-          "冗余约束与冲突约束同时存在时约束梯度难以协调",
-          "现有梯度整合方法局限于TRPO类方法，难以推广到一般算法",
-          "多约束安全强化学习的系统性分析仍不充分"
+          "实际环境复杂，难以事先建立全面理论模型",
+          "需要在信息逐步揭示、问题结构尚未完全已知的情况下保持求解稳健性",
+          "在线设定下的性能度量与后悔分析需要严格的理论保证（摘要提及机器校验证明）"
         ],
         "corresponding_authors": [
           "证据未提供"
         ],
         "evidence": [
           {
-            "claim": "论文研究多约束安全强化学习问题",
+            "claim": "论文将优化刻画为一个过程，强调环境复杂导致难以事先建立完整理论模型",
+            "location": "abstract",
+            "quote": "In many practical applications the environment is so complex that it is infeasible to lay out a comprehensive theoretical model and use classical algorithmic theory and mathematical optimization."
+          },
+          {
+            "claim": "论文主张采用边求解边从经验中学习的稳健优化方法",
+            "location": "abstract",
+            "quote": "It is necessary as well as beneficial to take a robust approach, by applying an optimization method that learns as one goes along, learning from experience as more aspects of the problem are observed."
+          },
+          {
+            "claim": "该版本包含机器校验的 Lean 4 证明并链接到共享 LeanRegret 库",
+            "location": "abstract",
+            "quote": "Substantially revised edition with machine-checked Lean 4 proofs. Clickable links to the shared LeanRegret library throughout."
+          }
+        ],
+        "experiments": [
+          "材料未说明实验、基线、实例规模、约束可行性、解质量、运行时间或训练开销；仅有形式化证明与代码库链接的说明"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "将优化从“先建模后求解”的一次性静态视角，转为“求解—观测—学习—调整”的持续过程视角；其有效性来自在模型信息不完整时仍能随新观测迭代修正决策，而不是依赖某个具体模块。摘要同时表明该视角已在多个领域产生影响，并通过 Lean 4 机器校验证明和 LeanRegret 库链接来支撑理论严谨性与可复用性。",
+        "limitations": [
+          "材料未说明"
+        ],
+        "method": [
+          "以“优化是过程”为总体框架，提出应用边求解边从经验中学习的优化方法",
+          "依赖在线学习与后悔分析的理论工具（摘要提及 LeanRegret 库与后悔相关形式化证明）",
+          "提供经机器校验的 Lean 4 证明，并以可点击链接关联共享 LeanRegret 库",
+          "网络结构、状态动作奖励、智能体分工、学习与搜索结合位置等具体算法机制材料未说明"
+        ],
+        "motivation": "作者认为，实际应用环境过于复杂，难以事先给出全面理论模型并直接套用经典算法理论与数学优化，因此需要一种在推进过程中持续学习、从新观测中调整的优化方式，以应对模型不完整与信息逐步揭示的现实。",
+        "primary_topic": "在线凸优化理论与后悔分析（含形式化验证）",
+        "relation_to_research": "论文事实：该工作系统阐述在线凸优化与“优化作为过程”的视角，并提供机器校验证明，属于在线学习与优化的理论基础设施，并非面向生产调度或柔性作业车间的具体求解器。迁移设想（推测）：其在线 regret 框架可为动态扰动、滚动重调度下“边观测边决策”的调度问题提供理论分析工具，但迁移需要对调度决策空间、反馈类型与后悔度量进行专门建模，且需补充约束可行性与整数决策的处理，材料未涉及这些内容。",
+        "relevance_score": 6,
+        "setting": "材料将优化刻画为一个过程：在许多实际应用中，环境过于复杂，无法先建立完整的理论模型再使用经典算法理论求解；因此需要采用稳健方法，在问题更多方面被观察到的过程中边求解边从经验中学习。决策对象、目标函数、约束、反馈信息假设与静态或动态环境的具体刻画材料未提供，仅能从摘要得知其关注问题结构随观测逐步显现的在线设定。",
+        "tags": [
+          "在线学习",
+          "凸优化",
+          "后悔界",
+          "Lean 4 形式化证���",
+          "动态环境优化",
+          "优化即过程"
+        ],
+        "title_zh": "在线凸优化导论",
+        "uncertainty": "仅有标题与摘要，未见正文；方法细节、后悔界形式、实验与局限均无法核实；“Lean 4 机器校验证明”与 LeanRegret 库的具体覆盖范围、以及作者声称成功影响的领域均无法从摘要进一步确认。",
+        "why_recommended": "对关注动态扰动、在线重优化与学习辅助搜索的研究者而言，该文可作为在线学习与后悔理论的标准参考，帮助界定“优化即过程”的问题表述与理论保证方式；其 Lean 4 机检证明也提供了理论结论可复现性的参考实践。但需注意它属于通用在线优化理论，与生产调度、神经网络辅助求解或智能体优化无直接算法联系，故相关性定为相邻方向的 6 分。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-25T11:44:36.289391+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/1909.05207v4",
+        "status": "not_found"
+      },
+      "final_score": 0.5085756601768165,
+      "provenance": {
+        "analyzed_at": "2026-12-25T03:46:31.652356Z",
+        "input_hash": "61b427c46800b3d60be0ad82a6fc770c29087a9f4e4f04dd8aef9743fbe1f5b9",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "This manuscript portrays optimization as a process. In many practical applications the environment is so complex that it is infeasible to lay out a comprehensive theoretical model and use classical algorithmic theory and mathematical optimization. It is necessary as well as beneficial to take a robust approach, by applying an optimization method that learns as one goes along, learning from experience as more aspects of the problem are observed. This view of optimization as a process has become prominent in varied fields and has led to some spectacular success in modeling and systems that are now part of our daily lives. Substantially revised edition with machine-checked Lean 4 proofs. Clickable links to the shared LeanRegret library throughout. https://www.ehazan.com/LeanRegret/",
+          "authors": [
+            "Elad Hazan"
+          ],
+          "canonical_id": "1909.05207",
+          "categories": [
+            "cs.LG",
+            "math.OC",
+            "stat.ML"
+          ],
+          "comment": "arXiv admin note: text overlap with arXiv:1909.03550",
+          "pdf_url": "https://arxiv.org/pdf/1909.05207",
+          "published_at": "2019-09-07T19:06:23Z",
+          "source": "arxiv",
+          "title": "Introduction to Online Convex Optimization",
+          "updated_at": "2026-12-22T14:59:29Z",
+          "url": "https://arxiv.org/abs/1909.05207",
+          "version": 4
+        },
+        "rank": 37,
+        "score": {
+          "base_score": 0.43377392759421174,
+          "exploration": 0.1191246484557099,
+          "matched_terms": [
+            "mathematical optimization"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.5310847892832906,
+          "topic": 0.49587061829404677
+        }
+      },
+      "tier": "browse"
+    },
+    "arxiv:2312.15127:v2": {
+      "analysis": {
+        "analysis": "作者从多目标优化视角建立统一框架，分析多约束安全RL算法中由约束产生的梯度及其操纵方式，并识别冗余和冲突约束条件的重要性，据此设计梯度塑形方法。材料未说明更具体的问题分解、下界或图表示分析。",
+        "challenges": [
+          "多约束条件下的训练效率与约束满足难以兼顾",
+          "约束条件之间存在冗余和冲突",
+          "约束数量增加时的可扩展性",
+          "在安全RL中鼓励有效探索"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文研究多约束安全强化学习问题并处理其复杂挑战",
             "location": "abstract",
             "quote": "In this paper, our focus lies in addressing the complex challenges associated with solving multi-constraint (MC) safe RL problems."
           },
           {
-            "claim": "作者从多目标优化视角提出统一框架并强调梯度操纵",
+            "claim": "论文从多目标优化视角提出统一框架并关注约束梯度操纵",
             "location": "abstract",
             "quote": "We approach the safe RL problem from the perspective of Multi-Objective Optimization (MOO) and propose a unified framework designed for MC safe RL algorithms. This framework highlights the manipulation of gradients derived from constraints."
           },
           {
-            "claim": "作者关注冗余与冲突约束并提出GradS方法",
+            "claim": "论文提出Gradient Shaping方法并强调冗余和冲突约束条件",
             "location": "abstract",
-            "quote": "Leveraging insights from this framework and recognizing the significance of \\textit{redundant} and \\textit{conflicting} constraint conditions, we introduce the Gradient Shaping (GradS) method for general Lagrangian-based safe RL algorithms"
+            "quote": "we introduce the Gradient Shaping (GradS) method for general Lagrangian-based safe RL algorithms"
           },
           {
-            "claim": "实验表明方法在安全与奖励表现及约束数量可扩展性上有效",
+            "claim": "摘要称方法在奖励和约束满足的训练效率上有所改进",
+            "location": "abstract",
+            "quote": "to improve the training efficiency in terms of both reward and constraint satisfaction"
+          },
+          {
+            "claim": "摘要称方法在多种多约束安全RL任务上有效且对约束数量具有可扩展性",
             "location": "abstract",
             "quote": "Our extensive experimentation demonstrates the effectiveness of our proposed method in encouraging exploration and learning a policy that improves both safety and reward performance across various challenging MC safe RL tasks as well as good scalability to the number of constraints."
-          },
-          {
-            "claim": "作者明确承认计算梯度相似性的额外计算负担并计划扩展到离线安全强化学习",
-            "location": "supplied_full_text",
-            "quote": "The limitation of this work is the additional computational burden when calculating the gradient similarity. The future work contains the extension to offline safe RL settings."
           }
         ],
         "experiments": [
-          "在由BULLET-Safety-Gym和Safety-Gymnasium修改得到的多约束安全强化学习任务上进行评估",
-          "在所测试的冗余与冲突约束设置下，GradS在安全性与奖励表现上优于基线方法",
-          "摘要声称对约束数量具有良好可扩展性",
-          "具体基线名称、实例规模、训练开销与公平计算预算材料未说明；摘要与节选未提供具体数值"
+          "摘要称在多种具有挑战性的多约束安全RL任务上验证方法有效性",
+          "摘要称方法能鼓励探索并同时改善安全与奖励表现",
+          "摘要称对约束数量具有良好可扩展性",
+          "摘要未给出基线、实例规模、约束可行性数值、运行时间、训练开销、公平计算预算或消融实验的具体信息"
         ],
-        "first_affiliation": "Carnegie Mellon University, Pittsburgh, PA, USA",
-        "insight": "作者将多约束安全强化学习视为多目标优化问题，指出各类基于拉格朗日方法的多约束安全强化学习算法的核心差异在于如何处理约束诱导的梯度；识别并操纵冗余约束与冲突约束对应的梯度，可以在奖励提升与约束满足之间取得更好的训练效率，而非简单平均或随机激活约束。",
+        "first_affiliation": "证据未提供",
+        "insight": "作者认为多约束安全RL中约束梯度之间的关系（冗余与冲突）会影响学习过程，因此显式操纵和塑形约束梯度，能够改善约束满足与奖励之间的权衡，并帮助策略探索，从而同时提升安全性和奖励表现。",
         "limitations": [
-          "计算梯度相似性带来额外计算负担",
-          "作者将扩展到离线安全强化学习列为未来工作"
+          "材料未说明"
         ],
         "method": [
-          "提出面向多约束安全强化学习的统一框架，强调对约束诱导梯度的操纵",
-          "提出Gradient Shaping（GradS）方法，用于一般拉格朗日类安全强化学习算法",
-          "利用梯度相似性识别并处理冗余与冲突的约束条件",
-          "通过理论分析讨论所提方法的收敛性",
-          "网络输入输出、状态动作奖励及具体梯度整形公式材料节选未完整给出，材料未说明"
+          "将多约束安全RL视为多目标优化问题并建立统一框架",
+          "聚焦对约束导数梯度的操纵",
+          "识别冗余和冲突约束条件并据此塑形梯度",
+          "将Gradient Shaping方法用于一般拉格朗日型安全RL算法以改善训练效率",
+          "材料未提供网络输入输出、状态动作奖励或学习与搜索结合的具体细节"
         ],
-        "motivation": "现有安全强化学习多只考虑单一约束；将拉格朗日方法扩展到多约束时对乘子初始化和学习率敏感、超参数调优成本高，而冗余与冲突约束条件会削弱训练效率和约束满足效果，因此需要统一的框架与通用方法处理多约束安全强化学习。",
-        "primary_topic": "多约束安全强化学习与多目标优化视角下的梯度操纵",
-        "relation_to_research": "论文直接研究多约束安全强化学习，属于强化学习与约束优化的交叉方向，与AI4OR中带多约束的决策优化相关。其多目标优化视角和约束梯度整形机制在概念上可迁移到生产调度中多目标、多硬约束的在线学习场景，但这属于推测：需要将调度约束映射为可微或可估计的代价信号，并验证约束可行性与解质量在调度问题上的表现。",
-        "relevance_score": 6,
-        "setting": "论文研究在线安全强化学习中的多约束问题：智能体通过与环境交互学习策略，目标是在满足多个安全约束的前提下最大化任务累积奖励；约束可能冗余或冲突，拉格朗日乘子的初始化和学习率敏感，环境、任务领域与约束数量等具体信息材料未说明。",
+        "motivation": "多约束安全强化学习同时面临安全约束满足与任务效率优化的挑战，约束之间可能存在冗余和冲突，作者希望从多目标优化视角统一分析与处理来自约束的梯度，以提升训练效率和探索效果。",
+        "primary_topic": "多约束安全强化学习中的梯度处理与多目标优化框架",
+        "relation_to_research": "该论文直接研究多约束安全强化学习的学习机制，与生产调度中强化学习辅助求解及其约束可行性问题具有方法层面的联系。其梯度塑形思想可能可迁移到带多个约束的调度策略学习，例如同时处理工期、能耗和扰动恢复约束；但这是推测，迁移需要将调度约束映射为RL约束信号，并验证梯度处理在调度训练中的可行性与公平计算预算下的效果。论文本身未涉及生产调度、神经网络辅助搜索或数学规划结合。",
+        "relevance_score": 7,
+        "setting": "在线安全强化学习设定下，智能体与环境交互训练策略，目标是在最大化任务效率的同时满足多个约束；决策对象是策略，关键约束为多个安全约束，信息假设与静态或动态环境的具体性质材料未说明。",
         "tags": [
           "安全强化学习",
-          "多约束",
+          "多约束优化",
           "多目标优化",
+          "梯度塑形",
           "拉格朗日方法",
-          "梯度整形",
-          "多任务学习"
+          "约束满足"
         ],
-        "title_zh": "面向多约束安全强化学习的梯度整形方法",
-        "uncertainty": "输入仅包含摘要与部分全文节选，方法的具体公式、实验基线、数值结果、约束数量规模及公平计算预算等信息缺失；作者单位信息在节选中格式混乱，第一单位依据出现频率最高的Carnegie Mellon University判断，通讯作者信息未提供。",
-        "why_recommended": "对于关注多目标约束优化与强化学习结合的研究者，该文提供了一个从多目标优化角度统一分析多约束安全强化学习的框架，并通过梯度整形处理冗余与冲突约束，这一思路对生产调度中的多目标多约束学习求解具有启发价值，可借鉴其约束梯度协调与可扩展性分析。"
+        "title_zh": "多约束安全强化学习的梯度塑形",
+        "uncertainty": "仅依据标题和摘要，无法确认具体算法细节、实验基线、约束规模、可行性指标和计算开销；相关性判断主要基于安全RL与多约束优化的一般方法联系，未获得与生产调度直接相关的证据。",
+        "why_recommended": "对关注强化学习处理多约束优化、约束可行性与训练效率的研究者具有参考价值；其从多目标优化视角处理约束梯度冗余和冲突的思路，可为生产调度中的多约束策略学习提供可借鉴的机制，尽管需要额外的领域迁移验证。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-24T11:58:22.104580+08:00",
+        "checked_at": "2026-12-25T11:44:36.289391+08:00",
         "figures": [
           {
             "caption": "Illustration of constraint types. c 1 c_{1} is the lane-keeping cost, c 2 c_{2} is the collision avoidance cost, and c 3 c_{3} is the low-speed cost.",
@@ -108,13 +216,13 @@
         "html_url": "https://arxiv.org/html/2312.15127v2",
         "status": "available"
       },
-      "final_score": 0.6195419277362998,
+      "final_score": 0.5867102990804606,
       "provenance": {
-        "analyzed_at": "2026-12-24T03:59:44.044507Z",
-        "input_hash": "fd7925fe733ee10a7d4afc9dc2bf2ec0d866210b002b19edc9e9cdae2620da7e",
+        "analyzed_at": "2026-12-25T03:45:58.288891Z",
+        "input_hash": "612a596b23f2fe90f41566a4c5c37d896dd3346e0d243acfc0213b9e65ba6e06",
         "model": "deepseek-v4-flash",
         "prompt_version": "optimization-analysis-v1",
-        "reading_scope": "full_text"
+        "reading_scope": "abstract"
       },
       "ranked": {
         "paper": {
@@ -141,10 +249,10 @@
           "url": "https://arxiv.org/abs/2312.15127",
           "version": 2
         },
-        "rank": 7,
+        "rank": 25,
         "score": {
-          "base_score": 0.6355307777023632,
-          "exploration": 0.706655765773318,
+          "base_score": 0.49401872560083737,
+          "exploration": 0.08340239546527989,
           "matched_terms": [
             "constraint satisfaction",
             "multi-objective optimization",
@@ -152,11 +260,11 @@
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.7069650634893138,
+          "recency": 0.5519021472389601,
           "topic": 0.5947995566001045
         }
       },
-      "tier": "deep_read"
+      "tier": "browse"
     },
     "arxiv:2403.09763:v2": {
       "analysis": {
@@ -374,7 +482,7 @@
         "html_url": "https://arxiv.org/html/2405.10999v2",
         "status": "not_found"
       },
-      "final_score": 0.5414551957213019,
+      "final_score": 0.5038837274305158,
       "provenance": {
         "analyzed_at": "2026-12-24T04:00:57.058104Z",
         "input_hash": "8f5ea587a0b3c99ab23d176a79c3acf809c4d14eac9c11ec4fd12742feaeb544",
@@ -403,20 +511,20 @@
           "url": "https://arxiv.org/abs/2405.10999",
           "version": 2
         },
-        "rank": 29,
+        "rank": 39,
         "score": {
-          "base_score": 0.49355490131145796,
-          "exploration": 0.7513729565080626,
+          "base_score": 0.425243140782756,
+          "exploration": 0.5700871609100151,
           "matched_terms": [
             "algorithm configuration"
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.8864429612507353,
+          "recency": 0.6920140739409228,
           "topic": 0.30763886841549143
         }
       },
-      "tier": "explore"
+      "tier": "browse"
     },
     "arxiv:2409.14848:v2": {
       "analysis": {
@@ -2573,7 +2681,7 @@
         "why_recommended": "对关注学习/大模型辅助优化求解的研究者有三点可借鉴：其一，提出并实践了“收敛感知评价”替代终点评价的算法筛选信号，这直接对应生产调度研究中公平计算预算与求解轨迹比较的核心难题；其二，把搜索机制与运行时调度作为一个耦合对象协同优化，与调度算法设计中的规则/邻域与时间分配协同思路一致；其三，PLR式的“专用求解器库+画像热启动”为分布式制造、动态扰动下的多场景复用与廉价再适配提供了可迁移的系统框架，并给出了效率>4倍与适配成本约90%的量化报告（尽管材料未说明细节，需谨慎对待）。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-24T11:58:22.104580+08:00",
+        "checked_at": "2026-12-25T11:44:36.289391+08:00",
         "figures": [
           {
             "caption": "Overview of the DASH framework. Offline evolution co-evolves the solver across MDL, MCL, and SSL using terminal log-residual and trajectory efficiency for selection. In parallel, PLR maintains group-wise archives from evaluated candidates. At test time, PLR retrieves a group-specific solver to warm-start evaluation.",
@@ -2592,7 +2700,7 @@
         "html_url": "https://arxiv.org/html/2601.20868v3",
         "status": "available"
       },
-      "final_score": 0.5957685331203426,
+      "final_score": 0.5795770590708135,
       "provenance": {
         "analyzed_at": "2026-12-24T04:00:30.163967Z",
         "input_hash": "7407fb33877644d84e6eb0a18dccdfaaeb51b68de355fbaa1e133d1b4974df35",
@@ -2629,16 +2737,16 @@
           "url": "https://arxiv.org/abs/2601.20868",
           "version": 3
         },
-        "rank": 18,
+        "rank": 20,
         "score": {
-          "base_score": 0.5104882420369866,
-          "exploration": 0.6362519900217137,
+          "base_score": 0.4810491983105699,
+          "exploration": 0.6174332235749175,
           "matched_terms": [
             "combinatorial optimization"
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.6524052096049076,
+          "recency": 0.5093092355564115,
           "topic": 0.4340080375933728
         }
       },
@@ -4240,82 +4348,99 @@
     },
     "arxiv:2605.08756:v3": {
       "analysis": {
-        "analysis": "作者将问题结构刻画为策略决策问题：在求解过程中依据求解环境反馈选择生成启发式或调用工具检索证据，而不是在固定工作流中用有限上下文一次性生成；进而用智能体强化学习系统结合环境合成流水线训练紧凑模型，使策略学习到何时获取证据与何时生成候选。具体如何利用问题结构、如何设计奖励与学习信号，材料未说明。",
+        "analysis": "作者从问题结构出发指出固定工作流+人工有限上下文的局限：上下文无法反映状态相关失败模式，导致低效试错；据此将AHD重新建模为多轮、工具集成的智能体决策过程——智能体可以生成启发式、调用工具检索求解环境的定向证据并进行评估，形成“生成—诊断—评估—修订”的闭环。作者进一步设计环境合成流水线与多域联合训练，利用强化学习优化这一动态决策策略，并通过消融（去除RL、用仅评估器替代完整诊断工具库）量化各组成部分的作用。",
         "challenges": [
-          "现有固定工作流中模型被动生成、上下文有限，难以捕捉状态相关信息和特定失败模式",
-          "试错探索效率低，需要反复评估候选启发式",
-          "需要让大语言模型自主决定生成还是调用工具，形成多轮动态决策",
-          "需要训练紧凑模型获得可泛化的自动启发式设计能力",
-          "需在较少求解器评估次数下保持与更大模型基线相当或更优的启发式质量",
-          "摘要未说明约束可行性保证与推理开销控制的具体机制"
+          "如何训练一个动态决策智能体，使其学会在生成启发式与调用工具之间主动权衡，而非依赖人工固定工作流",
+          "如何构建可扩展的合成环境，以支持多域、多轮智能体强化学习训练",
+          "如何在紧凑模型（4B参数）上获得可泛化到未见任务与不同评估协议的启发式设计能力",
+          "如何在显著减少评估次数的同时保持或超越大模型基线的启发式质量"
         ],
         "corresponding_authors": [
           "证据未提供"
         ],
         "evidence": [
           {
-            "claim": "现有LLM-AHD框架将大语言模型视为固定工作流中的被动生成器，上下文有限并可能导致低效试错探索",
+            "claim": "现有LLM-AHD框架把LLM当作固定工作流中的被动生成器，上下文有限，导致低效试错",
             "location": "abstract",
-            "quote": "existing LLM-AHD frameworks typically treat LLMs as passive generators within fixed workflows, where the model generates heuristics from manually designed, limited context."
+            "quote": "existing LLM-AHD frameworks typically treat LLMs as passive generators within fixed workflows, where the model generates heuristics from manually designed, limited context"
           },
           {
-            "claim": "所提框架让大语言模型主动决定生成启发式或调用工具检索求解环境中的证据",
+            "claim": "AHD Agent让LLM主动决定生成启发式或调用工具检索求解环境中的定向证据",
             "location": "abstract",
-            "quote": "we propose AHD Agent, a novel tool-integrated, multi-turn framework that empowers LLMs to proactively decide whether to generate heuristics or invoke tools to retrieve targeted evidence from the solving environment."
+            "quote": "we propose AHD Agent, a novel tool-integrated, multi-turn framework that empowers LLMs to proactively decide whether to generate heuristics or invoke tools to retrieve targeted evidence from the solving environment"
           },
           {
-            "claim": "提出智能体强化学习系统并利用环境合成流水线训练紧凑模型的通用自动启发式设计能力",
+            "claim": "引入智能体强化学习系统，并借助环境合成流水线优化紧凑模型的可泛化AHD能力",
             "location": "abstract",
-            "quote": "we introduce an agentic reinforcement learning (RL) system, which leverages a novel environment synthesis pipeline to optimize a compact model's generalizable AHD capabilities."
+            "quote": "we introduce an agentic reinforcement learning (RL) system, which leverages a novel environment synthesis pipeline to optimize a compact model's generalizable AHD capabilities"
           },
           {
-            "claim": "在八个领域含四个留出任务的实验中，四B参数智能体匹配或超过使用更大模型的基线且评估次数更少",
+            "claim": "4B参数智能体在八个领域（含四个留出任务）上匹配或超越使用更大模型的基线，且评估次数显著更少",
             "location": "abstract",
             "quote": "Experiments across eight diverse domains, including four held-out tasks, demonstrate that our 4B-parameter agent matches or surpasses state-of-the-art baselines using much larger models, while requiring significantly fewer evaluations."
           },
           {
-            "claim": "模型与推理规模扩展分析表明该方法为更自主的启发式设计提供了有前景路径",
-            "location": "abstract",
-            "quote": "Model and inference scaling analysis further suggest that AHD Agent provides a promising path toward more autonomous heuristic design."
+            "claim": "学习到的策略控制多轮设计过程本身：决定何时评估、调用哪些工具、如何依据反馈修订候选启发式",
+            "location": "supplied_full_text",
+            "quote": "The learned policy controls the multi-turn design process itself: it decides when to evaluate, which tools to invoke, and how to revise candidate heuristics based on feedback."
+          },
+          {
+            "claim": "去除RL后性能明显下降",
+            "location": "supplied_full_text",
+            "quote": "Removing RL while keeping the same multi-turn framework increases the mean gap from 21.20% to 37.59% on CVRP-Constructive, and from 30.00% to 125.81% on CVRP-ACO."
+          },
+          {
+            "claim": "用仅评估器替代完整诊断工具库会降低性能",
+            "location": "supplied_full_text",
+            "quote": "Replacing the full diagnostic tool library with the evaluator-only setting also degrades performance, increasing the mean gap from 21.20% to 22.90% on CVRP-Constructive and from 30.00% to 33.21% on CVRP-ACO."
+          },
+          {
+            "claim": "使用GRPO在跨域启发式设计任务上特化紧凑基座模型",
+            "location": "supplied_full_text",
+            "quote": "specializing a compact base model with GRPO on cross-domain heuristic-design tasks"
           }
         ],
         "experiments": [
-          "实验覆盖八个不同领域，其中四个为留出任务，用于检验泛化能力",
-          "四B参数智能体在多个任务上与使用更大模型的最先进基线相当或更优，且所需求解器评估次数显著更少",
-          "提供模型规模扩展与推理规模扩展分析，表明该路线有望实现更自主的启发式设计",
-          "摘要未给出具体基线名称、数值结果、评估次数、运行时间、训练开销、约束可行性与消融实验细节"
+          "在八个不同领域（含四个留出任务）上评估，覆盖不同问题域、实例规模和求解器后端",
+          "4B参数智能体与使用更大模型的先进基线相比达到或超越其性能，且所需评估次数显著更少",
+          "消融：去除RL但保留相同多轮框架，CVRP-Constructive平均差距从21.20%升至37.59%，CVRP-ACO从30.00%升至125.81%",
+          "消融：用仅评估器设置替代完整诊断工具库，CVRP-Constructive平均差距从21.20%升至22.90%，CVRP-ACO从30.00%升至33.21%",
+          "进行了模型规模与推理规模分析（model and inference scaling analysis）",
+          "结果表明学习到的策略能在有限评估反馈下修订启发式，泛化到未见领域，并跨评估协议迁移；具体运行时间、训练开销与各域详细数字材料未提供"
         ],
-        "first_affiliation": "证据未提供",
-        "insight": "贡献的有效性不在于堆叠模块，而在于把自动启发式设计从一次性上下文生成转化为多轮、工具集成的主动信息获取与决策过程：模型依据求解反馈自主选择生成或检索证据，从而用求解环境中状态相关的证据弥补被动生成上下文的不足；再通过智能体强化学习系统与环境合成流水线训练紧凑模型，使其在较少评估下具备可泛化的设计能力。",
+        "first_affiliation": "南方科技大学计算机科学与工程系，广东省类脑智能计算重点实验室",
+        "insight": "贡献的有效性不在于简单堆叠“智能体+R L”模块，而在于把启发式设计流程的控制权交给一个经跨域强化学习训练的策略：该策略学会根据求解环境反馈决定评估、调用哪些诊断工具以及如何修订候选启发式，从而用更少的评估获得更有针对性的修订信号；且多域联合训练与环境合成使这种设计策略可迁移到未见问题族与不同评估协议。",
         "limitations": [
-          "材料未说明作者明确陈述的局限；摘要仅给出未来展望措辞，未报告失败情形、具体约束可行性保证或训练成本等局限。"
+          "材料中作者未明确陈述局限；仅提到推理/模型规模分析“suggest a promising path”，属于展望而非局限性陈述，具体局限证据未提供"
         ],
         "method": [
-          "构建工具集成、多轮交互框架AHD Agent，由大语言模型主动决定生成启发式或调用工具从求解环境检索针对性证据",
-          "将启发式设计表述为动态决策过程，使模型可根据求解状态与失败模式选择信息获取动作",
-          "引入智能体强化学习系统训练上述动态决策智能体",
-          "使用新的环境合成流水线生成训练环境，优化紧凑模型的通用自动启发式设计能力",
-          "以四B参数模型作为被训练智能体，与更大模型基线对比"
+          "提出AHD Agent：工具集成、多轮框架，让LLM主动决定是生成启发式还是调用工具从求解环境检索定向证据",
+          "智能体可执行的动作包括：生成候选启发式、调用诊断/评估工具、执行评估、基于反馈修订候选启发式（原文：decide when to evaluate, which tools to invoke, and how to revise candidate heuristics based on feedback）",
+          "设计环境合成流水线，用于构建多域强化学习训练环境",
+          "采用智能体强化学习系统，通过多域联合训练（GRPO）优化紧凑基座模型（4B参数）的可泛化AHD能力",
+          "学习到的策略在多轮设计过程中控制工具调用、评估时机与候选修订，而不仅作为候选生成器"
         ],
-        "motivation": "现有LLM-AHD框架将大语言模型视为固定工作流中的被动生成器，只能基于人工设计且有限的上下文生成启发式，难以捕捉状态相关信息（如特定失败模式），导致低效的试错探索；因此需要让模型主动决定生成启发式还是调用工具检索求解环境中的针对性证据，并有效训练这种动态决策智能体。",
-        "primary_topic": "大语言模型智能体与强化学习驱动的自动启发式设计",
-        "relation_to_research": "论文核心是组合优化中的自动启发式设计，属于智能优化与人工智能驱动运筹优化的直接相邻方向：它把大语言模型从被动生成器升级为主动调用工具的多轮决策智能体，并以强化学习训练紧凑模型，这与学习辅助搜索、智能体优化和自动算法设计直接相关。推测可迁移至柔性作业车间、流水车间、分布式制造或生产运输协同调度：可将调度求解器、可行性检查器与仿真环境封装为工具，让智能体根据当前调度状态与失败模式生成调度规则或邻域算子，并用强化学习训练生成与检索决策；迁移需要额外的可行性检查机制、状态与失败模式表示、奖励设计与公平评估预算控制，这些均需另行验证，不属作者结论。",
-        "relevance_score": 8,
-        "setting": "研究面向NP难组合优化问题的自动启发式设计，决策对象是智能体在求解过程中何时生成新启发式、何时调用工具从求解环境检索证据；目标是自动发现高性能启发式并减少试错评估次数；关键约束包括有限上下文导致状态相关信息缺失、需要状态相关的失败模式信息，以及训练紧凑模型以形成可泛化能力；信息假设为可从求解环境主动获取目标证据；静态或动态环境、具体问题实例与求解预算细节材料未说明。",
+        "motivation": "现有LLM-AHD框架（如EOH、ReEvo）通常把LLM当作固定工作流中的被动生成器，仅依据人工设计的有限上下文生成启发式，这种上下文难以捕捉状态相关信息（例如具体失败模式），导致低效的试错式探索。作者希望让LLM主动决定何时生成启发式、何时调用工具检索求解环境中的定向证据。",
+        "primary_topic": "基于大模型智能体与强化学习的自动启发式设计（Automatic Heuristic Design, AHD），用于求解NP-hard组合优化问题",
+        "relation_to_research": "论文事实：该工作直接研究组合优化的自动启发式设计，用强化学习训练LLM智能体在生成启发式与调用诊断工具之间做多轮决策，并在八个领域含留出任务上验证跨域泛化与跨协议迁移，属于AI4OR/自动建模与学习辅助搜索方向的直接相关工作。迁移设想（推测）：若能接入生产调度求解器（如柔性作业车间、流水车间、分布式制造）的评估与诊断接口（例如约束违反、瓶颈工序、机器负载失衡等证据），该“主动诊断—生成/修订启发式”的智能体强化学习范式原则上可用于自动设计调度规则、解码启发式或局部搜索算子；但需要构造相应调度域的合成训练环境，并验证约束可行性、解质量与评估预算约束下的效果，材料未验证这一点。",
+        "relevance_score": 7,
+        "setting": "论文研究NP-hard组合优化问题中的自动启发式设计：决策对象是大模型智能体中“生成启发式代码”与“调用工具从求解环境检索定向证据（如特定失败模式）”之间的动态选择以及多轮设计流程；目标是在有限评估次数下发现高性能启发式，使其跨问题域、实例规模和求解器后端可泛化。关键约束包括评估预算（实验强调“significantly fewer evaluations”）、以求解环境反馈作为证据来源、紧凑模型（4B参数）的能力限制；信息假设是求解环境可提供诊断与评估反馈，但具体状态信息细节材料未完全说明；环境为多轮、与求解环境交互的动态设计过程，而非一次性生成。",
         "tags": [
           "自动启发式设计",
-          "组合优化",
-          "大语言模型智能体",
+          "大模型智能体",
           "强化学习",
+          "组合优化",
+          "GRPO",
           "工具调用",
-          "四B参数小模型"
+          "跨域泛化",
+          "启发式代码生成"
         ],
         "title_zh": "AHD Agent：面向自动启发式设计的智能体强化学习",
-        "uncertainty": "仅依据标题与摘要，未提供正文，因此无法核验具体基线、数值、奖励与训练细节、工具接口、环境合成流水线的实现方式、约束可行性处理与公平计算预算设置；评分8基于方法机制可直接迁移的邻近强度，而非作者在某具体调度问题上的结论。",
-        "why_recommended": "该工作给出了把大语言模型智能体、工具调用与强化学习结合用于启发式自动设计的明确范式，与当前关注的智能体优化、学习辅助搜索和自动建模高度契合；其在八个领域含四个留出任务上的泛化设定、以及小型模型在更少评估下匹配大模型基线的结论，为在调度问题中构建低成本、可泛化的启发式生成智能体提供了可借鉴的实验框架与迁移思路。"
+        "uncertainty": "仅依据摘要与部分正文节选：缺失实验细节（基线完整列表、实例规模、运行时间、训练开销、统计显著性）、工具库具体构成、环境合成流水线细节以及作者明确局限；通讯作者标注在节选中不清晰，故未填；相关性评分7基于其方法可直接迁移至调度启发式设计，但论文本身未以生产调度为主要实验对象。",
+        "why_recommended": "该文展示了“学习控制搜索/设计流程本身”的思路：RL训练的策略决定何时调用诊断工具、如何根据失败模式修订候选启发式，而非固定工作流；其消融显示RL与诊断工具均有实质贡献。这对研究学习辅助搜索、智能体优化与LLM自动设计启发式的研究者具有方法迁移价值，尤其其强调评估预算效率与跨域泛化的实验设计值得借鉴。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-24T11:58:22.104580+08:00",
+        "checked_at": "2026-12-25T11:44:36.289391+08:00",
         "figures": [
           {
             "caption": "Traditional LLM-based AHD vs. our AHD Agent. Traditional AHD places the LLM inside a fixed loop. AHD Agent enables the LLM to design heuristics by actively calling tools, generating candidates, and performing evaluations.",
@@ -4334,13 +4459,13 @@
         "html_url": "https://arxiv.org/html/2605.08756v3",
         "status": "available"
       },
-      "final_score": 0.6400416251847514,
+      "final_score": 0.6247098570537024,
       "provenance": {
-        "analyzed_at": "2026-12-24T04:00:36.685395Z",
-        "input_hash": "0806d62c4a35948377033a9d9d1d242554b4d6917b6969a94d670322212f2ef7",
+        "analyzed_at": "2026-12-25T03:45:31.343995Z",
+        "input_hash": "d0e5f2bc3fab2997cd1f0315b86913d1ef862f17e98b6b84a61b58b70dbf3a61",
         "model": "deepseek-v4-flash",
         "prompt_version": "optimization-analysis-v1",
-        "reading_scope": "abstract"
+        "reading_scope": "full_text"
       },
       "ranked": {
         "paper": {
@@ -4366,10 +4491,10 @@
           "url": "https://arxiv.org/abs/2605.08756",
           "version": 3
         },
-        "rank": 20,
+        "rank": 9,
         "score": {
-          "base_score": 0.5091665912450024,
-          "exploration": 0.045187666619839514,
+          "base_score": 0.5631088310067315,
+          "exploration": 0.5317317444038665,
           "matched_terms": [
             "combinatorial optimization",
             "reinforcement learning",
@@ -4377,11 +4502,11 @@
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.8656204450310764,
+          "recency": 0.6757586859365599,
           "topic": 0.5398880400561705
         }
       },
-      "tier": "browse"
+      "tier": "deep_read"
     },
     "arxiv:2605.19376:v6": {
       "analysis": {
@@ -6929,7 +7054,7 @@
         "why_recommended": "适合关注大模型自动建模与 AI4OR 的研究者：它给出了一条不依赖人工标注或教师数据、以求解器执行反馈驱动强化学习的自博弈训练路径，并明确提出数据依赖导致泛化天花板与能力锚定的问题框架。对于希望把大语言模型用于生产调度建模与求解代码生成的研究者，其“问题生成与求解能力共演化”的机制值得作为可迁移的训练设计参考，同时摘要中关于泛化能力的声称也提示在调度场景下需做公平预算与约束可行性的严格验证。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-24T11:58:22.104580+08:00",
+        "checked_at": "2026-12-25T11:44:36.289391+08:00",
         "figures": [
           {
             "caption": "The overall framework of OPT-Zero .",
@@ -6948,7 +7073,7 @@
         "html_url": "https://arxiv.org/html/2609.34205v2",
         "status": "available"
       },
-      "final_score": 0.5970769227282328,
+      "final_score": 0.6008055100407355,
       "provenance": {
         "analyzed_at": "2026-12-24T04:00:50.033971Z",
         "input_hash": "32e90da6d61e5c1a3766f20d62c71b6c1640a79ba1c67ec6120da58e9642fa9f",
@@ -6980,21 +7105,202 @@
           "url": "https://arxiv.org/abs/2609.34205",
           "version": 2
         },
-        "rank": 26,
+        "rank": 16,
         "score": {
-          "base_score": 0.5128671322331504,
-          "exploration": 0.1895823855005767,
+          "base_score": 0.5196463818922461,
+          "exploration": 0.4200030290407696,
           "matched_terms": [
             "optimization modeling",
             "reinforcement learning"
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.8805428050128068,
+          "recency": 0.6874080345976402,
           "topic": 0.5001840105054125
         }
       },
       "tier": "browse"
+    },
+    "arxiv:2609.34427:v3": {
+      "analysis": {
+        "analysis": "作者首先通过在 MIPLIB-NL 基准上按策略类别给出提示的实证分析，证明 solver-based、algorithmic 与 heuristic 三类方法的成功集合仅部分重叠，从而论证策略互补性与自适应路由的必要性。在此基础上，将大语言模型优化问题形式化为可验证强化学习问题（基于 GRPO），设计由正确性指示函数门控的分层多样性奖励 R_div，其中包含跨策略的宏观多样性 R_macro 与策略内部/运行模式的微观多样性 R_micro，并以 λ=0.7 权衡两者；同时在系统层面设计混合格式训练，将自包含文本实例与文件落地实例统一洗牌、共享响应格式与奖励，文件落地实例在隔离工作区中执行 rollout、提示仅暴露路径与列名。",
+        "challenges": [
+          "工业级实例规模大（数千至数百万变量与约束）且数据分散在外部文件，需要模型具备跨文件读取与数据处理的智能体能力",
+          "不同问题结构与规模偏好不同求解范式，单一策略类别存在系统性盲区",
+          "强化学习中易出现策略坍缩，导致模型只保留一种求解路径",
+          "如何在不奖励无意义文件读取的前提下，使文件读取成为获得正确解的必要环节",
+          "严格的正确性判定标准（目标值须在严格容差内与参考值匹配）可能低估高效近优启发式解的价值"
+        ],
+        "corresponding_authors": [
+          "Yitian Chen"
+        ],
+        "evidence": [
+          {
+            "claim": "既有方法多在小规模自包含文本问题上评估并绑定求解器集成范式，难以处理实际规模与结构多样性",
+            "location": "abstract",
+            "quote": "Existing approaches are predominantly evaluated on small, self-contained textual problems and often commit to a solver-integrated paradigm, limiting their ability to handle the scale and structural diversity of practical optimization workloads."
+          },
+          {
+            "claim": "求解器集成推理、精确组合算法与启发式搜索在不同问题结构和规模上具有互补优势",
+            "location": "abstract",
+            "quote": "We first show empirically that solver-integrated reasoning, exact combinatorial algorithm, and heuristic search exhibit complementary strengths across different problem structures and scales."
+          },
+          {
+            "claim": "SDRL 使用正确性门控的分层多样性奖励，同时鼓励跨策略与策略内探索，防止过早策略坍缩",
+            "location": "abstract",
+            "quote": "SDRL leverages this complementarity through a correctness-gated hierarchical diversity reward that promotes robust exploration across varying strategies and within each strategy, effectively preventing premature strategy collapse."
+          },
+          {
+            "claim": "混合格式训练同时支持自包含文本问题与文件落地实例",
+            "location": "abstract",
+            "quote": "We further introduce a mixed-format training scheme that jointly supports both self-contained textual problems and file-grounded instances."
+          },
+          {
+            "claim": "在平均指标与工业规模优化任务上优于现有微调方法和前沿模型并开源代码与训练数据",
+            "location": "abstract",
+            "quote": "our framework outperforms existing fine-tuned methods and frontier models including DeepSeek-V4-Pro and GPT-5.5, both on average across benchmarks and on industrial-scale optimization tasks. We release our code and training data to facilitate future research"
+          },
+          {
+            "claim": "文件落地实例的 rollout 在隔离工作区执行，提示仅暴露路径与列名，正确性只能通过真正读取文件达成",
+            "location": "supplied_full_text",
+            "quote": "Each rollout executes in an isolated workspace that contains the instance’s structured input files but not the reference optimum, and the prompt exposes only file paths and column names rather than table contents."
+          },
+          {
+            "claim": "论文明确指出的局限：严格容差判定可能低估高效近优启发式解的价值，未来可引入同时考虑解质量与计算成本的指标",
+            "location": "supplied_full_text",
+            "quote": "However, our current evaluation counts a solution as correct only when its objective value matches the reference within a strict tolerance. This may not fully reflect the value of heuristics that produce high-quality solutions at lower computational cost."
+          },
+          {
+            "claim": "分层多样性奖励 R_div 由正确性指示函数门控，并以 λ=0.7 权衡宏观与微观多样性",
+            "location": "supplied_full_text",
+            "quote": "Compared with conventional RLVR, which primarily rewards correctness, SDRL further differentiates successful trajectories by their contribution to strategy and runtime-mode diversity, promoting broader exploration and mitigating premature strategy collapse."
+          }
+        ],
+        "experiments": [
+          "基准：七个 NL-to-Opt 基准，包括 NL4Opt、MAMO-EasyLP、MAMO-ComplexLP、IndustryOR、OptMATH-Bench、OptiBench（自包含文本）与 MIPLIB-NL（文件落地工业规模）",
+          "基线：Qwen3 基础模型、前沿大模型以及代表性微调 NL-to-Opt 模型（如 OptMATH-Qwen2.5-32B、SIRL-Qwen2.5-32B）",
+          "主结果：SDRL-Qwen3-4B 在所有现有微调基线之上，包括更大的 32B 参数模型；SDRL-Qwen3-32B 在平均 Pass@1 上超过 DeepSeek-V4-Pro 与 GPT-5.5，并与其它前沿模型（如 Claude-Opus-4.8、Gemini-3.1-Pro-Preview、Qwen3.5-397B-A17B）具有竞争力；在最困难的 MIPLIB-NL 上提升尤为明显，文件落地智能体建模能力与前沿模型相当",
+          "消融：在固定纯文本训练实例与 GRPO 超参数下比较 Base model、SDRL w/o R_div（标准 RL）、SDRL w/o R_micro、SDRL w/o R_macro 与 Full SDRL 五个变体；标准 RL 已显著优于基模型，Full SDRL 在训练过程中保持最高的分层多样性得分",
+          "Pass@k 评估：SDRL 在多次采样的 Pass@k 下优势更明显，提示覆盖了更广的可行策略",
+          "可行性检查（Feasibility Check）章节存在，但正文节选未给出具体数值",
+          "论文开源代码与训练数据"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "贡献的核心在于：不同求解范式在不同问题结构与规模上的成功集合仅部分重叠，因此通过强化学习显式保留多条计算路径、而非收敛到单一范式，能在更广的问题分布上获得鲁棒性。正确性门控的分层多样性奖励只对正确且可执行的解给予多样性信用，并在跨策略与策略内部两个层级上鼓励被低估的策略与运行模式，从而避免过早的策略坍缩；同时混合格式训练让模型在自包含文本与文件落地实例之间共享响应格式与奖励，使文件读取成为取得正确解的必要条件而非单独奖励项。",
+        "limitations": [
+          "当前评估仅在目标值与参考值在严格容差内匹配时才判定解正确，可能无法充分体现以更低计算成本产生高质量解的启发式方法的价值",
+          "未来工作可发展同时考虑解质量与计算成本的评价指标，为高效近优解给予适当信用"
+        ],
+        "method": [
+          "经验分析：在 MIPLIB-NL 上以策略特定提示比较求解器集成、精确组合算法与启发式搜索三类范式，展示成功集合的部分重叠",
+          "策略多样性强化学习 SDRL：在可验证强化学习基础上增加正确性门控的分层多样性奖励 R_div(y_i, B(x)) = I[y_i∈B(x)]·[λ·R_macro(y_i) + (1−λ)·R_micro(y_i)]，仅对正确可执行解给予多样性信用",
+          "宏观多样性 R_macro 鼓励跨不同求解策略的探索，微观多样性 R_micro 鼓励同一策略内不同运行模式的探索，防止过早策略坍缩；主实验取 λ=0.7 并附敏感性分析",
+          "混合格式训练：自包含文本与文件落地实例合并、均匀洗牌，使用相同响应格式与同一奖励；文件落地实例的每个 rollout 在隔离工作区执行，工作区含结构化输入文件但不含参考最优值，提示仅暴露文件路径与列名",
+          "文件落地实例的正确性只能通过真正读取数据文件达成，读取文件本身不被额外奖励，rollout 按与自包含文本实例相同的可执行正确性标准评分",
+          "训练基于开源 Qwen3 模型（4B 与 32B）与 GRPO 超参数"
+        ],
+        "motivation": "既有大语言模型优化方法主要在小型自包含文本问题上评估，并普遍锁定单一的 solver-integrated 范式，难以应对实际优化工作负载的规模与结构多样性。论文通过实验发现求解器集成推理、精确组合算法与启发式搜索在不同问题结构和规模上呈现互补性，单一策略类别无法覆盖全部问题类别，因此需要让大语言模型在多个求解范式之间自适应路由。",
+        "primary_topic": "大语言模型驱动的优化求解：自适应策略选择与多样性强化学习",
+        "relation_to_research": "论文直接研究大语言模型作为优化元求解器，通过强化学习在求解器集成、精确组合算法与启发式搜索之间自适应选择，属于人工智能驱动运筹优化与学习辅助搜索的结合，与生产调度中的神经网络辅助求解、学习辅助搜索、强化学习调度等方向高度相邻。论文的多样性奖励设计（正确性门控、跨策略与策略内层级）以及文件落地实例的混合格式训练机制具有可迁移性；推测将 SDRL 迁移到柔性作业车间、流水车间或生产运输协同等问题，需要重新定义求解策略空间（如 MIP 求解器、精确调度算法、启发式/元启发式）、设计可验证的正确性与可行性判定（包括约束可行性检查），并构造对应结构的文件落地实例，因此不能把论文结论直接计为生产调度场景的已验证结论。论文本身关注的是 NL-to-Opt 问题求解而非生产调度建模，因此相关性评分为 8 而非 9-10。",
+        "relevance_score": 8,
+        "setting": "论文面向将大语言模型用于真实工业级优化求解的问题：既有工作多在小规模、自包含文本问题上评估并绑定单一求解器集成范式，而实际实例往往以外部文件形式给出、包含数千至数百万变量与约束，问题描述与实例数据分散在多个文件而非单一提示中。决策对象是大语言模型在求解过程中选择的计算策略及生成的最终可执行解；目标是使模型能够解释问题上下文、访问和分析外部数据、识别问题结构、选择合适计算策略并构造可执行解；关键约束是来自自包含文本问题与文件落地实例的混合训练、正确性门槛以及模型须真正读取数据文件才能求解；信息假设是提示仅暴露文件路径与列名而非表内容；评估覆盖自包含文本基准与文件落地的工业规模基准 MIPLIB-NL。",
+        "tags": [
+          "大语言模型",
+          "强化学习",
+          "元求解器",
+          "策略选择",
+          "多样性奖励",
+          "NL-to-Opt",
+          "工业级优化",
+          "文件落地实例",
+          "混合格式训练"
+        ],
+        "title_zh": "大语言模型作为自适应元求解器：面向工业级优化的策略多样性强化学习",
+        "uncertainty": "第一作者单位在节选中无法确定（作者机构列表与姓名未明确对应），故写证据未提供；通讯作者依据脚注 chenyitian@tokentide.cn 推断为 Yitian Chen。摘要在结论中称 SDRL-Qwen3-32B exceeds DeepSeek-V4-Pro and GPT-5.5，但正文节选同时写为 competitive with frontier LLMs，表述存在张力，应以表格细项为准而节选未完整给出。此外消融表、敏感性分析、可行性检查与基线对比的具体数值在节选中不完整，无法核实各消融变体的精确数值；基准实例规模细节在附录中未提供。相关性评分基于方法与系统的可迁移性判断，存在一定主观性。",
+        "why_recommended": "当前研究者关注学习与搜索/优化求解器的结合以及约束可行性与公平评估，本文提供了三点参考价值：第一，以实证方式量化不同求解范式在大规模问题上的互补性，为自适应策略路由提供依据；第二，正确性门控的分层多样性奖励是一种可复用的 RLVR 改进思路，可用于缓解调度/优化智能体的策略坍缩；第三，文件落地实例的隔离工作区、仅暴露路径列名的提示设计与混合格式训练，为将大模型优化从教科书式文本问题扩展到真实工业实例提供了可借鉴的系统设计。同时其明确指出的严格容差评估局限也提醒注意计算成本与解质量的平衡。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-25T11:44:36.289391+08:00",
+        "figures": [
+          {
+            "caption": "Motivating evidence for strategy complementarity. Left: Pass@8 success sets of DeepSeek-V4-Pro on MIPLIB-NL under three strategies. The partial overlap indicates that different strategies solve complementary subsets of instances. Right: a single TSP instance solved successfully by all three strategies, illustrating that one optimization problem can admit multiple valid computational solution paths.",
+            "label": "Figure 1",
+            "number": 1,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2609.34427/v3/fig1-panel1.png",
+                "original_url": "https://arxiv.org/html/2609.34427v3/motivation_case_v8_cropped.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2609.34427v3#S1.F1"
+          },
+          {
+            "caption": "Overview of the file-grounded data construction pipeline.",
+            "label": "Figure 2",
+            "number": 2,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2609.34427/v3/fig2-panel1.png",
+                "original_url": "https://arxiv.org/html/2609.34427v3/data_construction.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2609.34427v3#S3.F2"
+          }
+        ],
+        "html_url": "https://arxiv.org/html/2609.34427v3",
+        "status": "available"
+      },
+      "final_score": 0.681002586144787,
+      "provenance": {
+        "analyzed_at": "2026-12-25T03:45:25.344969Z",
+        "input_hash": "72b3f4425ba1ac976a8a8dd969e56b4f4a74c3367c3d0853bb573ef7e161217a",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "full_text"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Scaling LLM-based optimization from textbook-scale instances to real-world, industrial tasks remains a critical open challenge. Existing approaches are predominantly evaluated on small, self-contained textual problems and often commit to a solver-integrated paradigm, limiting their ability to handle the scale and structural diversity of practical optimization workloads. In this work, we propose a practical framework for training open-source LLMs to tackle real-world, industrial-scale optimization. We first show empirically that solver-integrated reasoning, exact combinatorial algorithm, and heuristic search exhibit complementary strengths across different problem structures and scales. Motivated by this, we introduce Strategy-Diverse Reinforcement Learning (SDRL), which trains LLMs as adaptive optimization meta-solvers. SDRL leverages this complementarity through a correctness-gated hierarchical diversity reward that promotes robust exploration across varying strategies and within each strategy, effectively preventing premature strategy collapse. We further introduce a mixed-format training scheme that jointly supports both self-contained textual problems and file-grounded instances. Across comprehensive evaluations, our framework outperforms existing fine-tuned methods and frontier models including DeepSeek-V4-Pro and GPT-5.5, both on average across benchmarks and on industrial-scale optimization tasks. We release our code and training data to facilitate future research https://github.com/tokentideAI/LLMMetaSolver.",
+          "authors": [
+            "Shihao Zhang",
+            "Weiting Liu",
+            "Siyu Shao",
+            "Yitian Chen",
+            "Jianfeng Feng",
+            "Dongdong Ge",
+            "Yinyu Ye"
+          ],
+          "canonical_id": "2609.34427",
+          "categories": [
+            "cs.LG",
+            "cs.CL"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2609.34427",
+          "published_at": "2026-09-28T06:43:45Z",
+          "source": "arxiv",
+          "title": "LLMs as Adaptive Meta-Solvers: Strategy-Diverse RL for Industrial-Scale Optimization",
+          "updated_at": "2026-12-24T03:31:26Z",
+          "url": "https://arxiv.org/abs/2609.34427",
+          "version": 3
+        },
+        "rank": 7,
+        "score": {
+          "base_score": 0.5836410657177946,
+          "exploration": 0.45725394070476044,
+          "matched_terms": [
+            "heuristic search",
+            "reinforcement learning"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.7770219207431096,
+          "topic": 0.5645
+        }
+      },
+      "tier": "deep_read"
     },
     "arxiv:2609.35651:v3": {
       "analysis": {
@@ -7267,6 +7573,155 @@
         }
       },
       "tier": "explore"
+    },
+    "arxiv:2610.14539:v4": {
+      "analysis": {
+        "analysis": "作者将真实客户项目中FDE与一线从业者的讨论蒸馏为澄清目标，并为每个案例设计案例特定的评估器，用验收标准与客户接受的FDE参考方案衡量最终产物的质量；摘要未说明更细的问题结构分解或求解算法分析。",
+        "challenges": [
+          "关键需求未被明说，需要通过对话主动澄清",
+          "澄清得到的需求需与迭代优化过程闭环结合",
+          "最终产物需满足案例特定的验收标准",
+          "需要以客户接受的FDE方案作为质量参照进行公平评估",
+          "任务的评估涉及组合优化与机器学习两类异质任务"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文构建了面向真实客户项目的端到端交付基准FDE-Bench，要求交互式需求澄清和迭代优化",
+            "location": "abstract",
+            "quote": "We introduce FDE-Bench, the first benchmark built from real customer projects to evaluate agents on end-to-end delivery tasks that require interactive requirement clarification and iterative optimization."
+          },
+          {
+            "claim": "基准包含覆盖组合优化与机器学习的49个案例",
+            "location": "abstract",
+            "quote": "Its 49 cases span combinatorial optimization and machine learning."
+          },
+          {
+            "claim": "智能体需从模拟客户处 elicits 缺失要求，评估器以客户接受的FDE方案为质量参照",
+            "location": "abstract",
+            "quote": "Agents elicit missing requirements from a simulated customer, and case-specific evaluators assess final artifacts against acceptance criteria using customer-accepted FDE solutions as quality references."
+          },
+          {
+            "claim": "最佳平均交付得分为0.5510，FDE参考为1.0",
+            "location": "abstract",
+            "quote": "Across 18 agent configurations, the highest mean delivery score is only 0.5510, compared with an FDE reference of 1.0."
+          },
+          {
+            "claim": "最高交付成功率为6.12%",
+            "location": "abstract",
+            "quote": "The highest delivery success rate (DSR), defined as the fraction of planned runs reaching this reference, is only 6.12%."
+          },
+          {
+            "claim": "作者认为所评估智能体尚不能可靠完成FDE级端到端交付",
+            "location": "abstract",
+            "quote": "These results show that reliable FDE-level end-to-end delivery remains out of reach for the evaluated agents on underspecified real-world business tasks."
+          }
+        ],
+        "experiments": [
+          "在18种智能体配置上评估，最高平均交付得分仅为0.5510，对照FDE参考为1.0",
+          "最高交付成功率DSR仅为6.12%",
+          "结论：在所评估智能体上，基于不充分规定真实业务任务的可靠FDE级端到端交付尚不可达",
+          "摘要未提供运行时间、训练开销、公平计算预算、消融或泛化实验的具体结果"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "该基准的意义在于把“需求获取”与“优化求解”视为耦合的端到端过程：只有当智能体通过对话 elicits 出未被明说的验收要求，并将这些要求持续反馈到迭代优化中，最终产物才可能达到客户接受标准；仅从显式目标出发求解无法反映真实交付中的核心困难。",
+        "limitations": [
+          "材料未说明"
+        ],
+        "method": [
+          "构建FDE-Bench基准，包含来自真实客户项目的49个案例，覆盖组合优化与机器学习",
+          "澄清目标从一线从业者与FDE的讨论中蒸馏得到",
+          "智能体从模拟客户处 elicits 缺失要求，并进行迭代优化",
+          "使用案例特定评估器对照验收标准评估最终产物，并以客户接受的FDE解决方案作为质量参考",
+          "在18种智能体配置上评估交付得分与交付成功率DSR（达到参考水平的计划运行比例）"
+        ],
+        "motivation": "真实业务请求往往缺少关键要求，因为一线从业者难以言明自身经验规则；现有优化基准通常从明确目标出发，而澄清类基准往往是在已有任务上人为引入信息缺口。作者希望构建直接来自真实客户项目的基准，评估智能体是否能够通过交互式需求澄清和迭代优化完成FDE级的端到端交付。",
+        "primary_topic": "面向不充分规定真实业务请求的智能体端到端交付基准，涵盖需求澄清与迭代优化",
+        "relation_to_research": "该论文属于AI4OR中“智能体与真实业务需求”的相邻方向，提供了从模糊需求到优化求解的端到端评估框架，其中包含组合优化任务；但摘要未提供具体求解算法、约束建模或搜索机制细节，因此与柔性作业车间、流水车间、分布式制造等生产调度核心问题的直接联系有限。迁移设想（推测）：可将该基准的需求澄清—迭代优化—验收评估范式迁移到生产调度场景中的模糊订单要求或客户交期约束获取，但需要针对调度问题重新定义验收标准、可行性与质量参照，摘要未验证此类迁移。",
+        "relevance_score": 6,
+        "setting": "面向真实客户项目中未被充分说明的业务需求，智能体需要通过与模拟客户对话 elicit 缺失要求，并对产物进行迭代优化直至满足验收标准；目标是在组合优化与机器学习两类任务上评估端到端交付质量，案例共49个，澄清目标由一线从业者与FDE的讨论蒸馏得到，并由案例特定评估器对照验收标准、以客户接受的FDE方案作为质量参照；信息假设是部分关键需求未被明确陈述，环境为交互式对话与迭代求解，动态性细节材料未说明。",
+        "tags": [
+          "智能体基准",
+          "需求澄清",
+          "迭代优化",
+          "组合优化",
+          "业务交付",
+          "AI4OR"
+        ],
+        "title_zh": "FDE-Bench：评估不充分规定的真实业务请求的端到端交付",
+        "uncertainty": "仅依据摘要，未提供全文；无法确认49个案例中组合优化任务的具体类型、评估器的细节、智能体配置的构成、交互轮数、计算预算及任何消融结果，因此对相关性与可迁移性的判断存在较大不确定性。",
+        "why_recommended": "对于关注AI4OR与智能体求解的研究者，该工作提供了真实业务情境下端到端交付的评估视角和公开基准，有助于思考需求澄清与优化求解的耦合，以及如何设定验收标准与公平比较；但其与生产调度算法的直接方法相关性有限，建议作为智能体评估与问题建模的参考阅读。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-25T11:44:36.289391+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2610.14539v4",
+        "status": "not_found"
+      },
+      "final_score": 0.5189166827005205,
+      "provenance": {
+        "analyzed_at": "2026-12-25T03:46:10.584216Z",
+        "input_hash": "1647368c9be47959e4d0d0e0e821ff147749dad604a633669c04d37daaf4cabc",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Real-world business requests often leave key requirements unstated because frontline practitioners struggle to articulate rules they know from experience. Forward-deployed engineers (FDEs) must elicit these requirements through dialogue and iteratively optimize solutions until they meet customer acceptance criteria. Existing optimization benchmarks typically start from explicit objectives, while clarification benchmarks often introduce information gaps into existing tasks. We introduce FDE-Bench, the first benchmark built from real customer projects to evaluate agents on end-to-end delivery tasks that require interactive requirement clarification and iterative optimization. Its 49 cases span combinatorial optimization and machine learning. Clarification targets are distilled from discussions between frontline practitioners and FDEs. Agents elicit missing requirements from a simulated customer, and case-specific evaluators assess final artifacts against acceptance criteria using customer-accepted FDE solutions as quality references. Across 18 agent configurations, the highest mean delivery score is only 0.5510, compared with an FDE reference of 1.0. The highest delivery success rate (DSR), defined as the fraction of planned runs reaching this reference, is only 6.12%. These results show that reliable FDE-level end-to-end delivery remains out of reach for the evaluated agents on underspecified real-world business tasks. The benchmark project page is available at https://baidubce.github.io/FM-Agent/FDE-Bench/.",
+          "authors": [
+            "Huaiming Li",
+            "Can Huang",
+            "Chufan Wu",
+            "Danyu Liu",
+            "Xiaomin Yuan",
+            "Qinze Li",
+            "Yui Lo",
+            "Wenhui Bai",
+            "Qianlong Wang",
+            "Zengle Ge",
+            "Xiyu Yan",
+            "Yuheng Cheng",
+            "Jinhui Ren",
+            "Guokai Chen",
+            "Jiaqun Liu",
+            "Haoran Li",
+            "Qianhui Liu",
+            "Annan Li",
+            "Jianmin Wu",
+            "Dawei Yin",
+            "Dou Shen"
+          ],
+          "canonical_id": "2610.14539",
+          "categories": [
+            "cs.AI",
+            "cs.MA"
+          ],
+          "comment": "Accepted at ICLR 2027",
+          "pdf_url": "https://arxiv.org/pdf/2610.14539",
+          "published_at": "2026-10-10T03:53:42Z",
+          "source": "arxiv",
+          "title": "FDE-Bench: Evaluating End-to-End Delivery from Underspecified Real-World Business Requests",
+          "updated_at": "2026-12-24T02:15:56Z",
+          "url": "https://arxiv.org/abs/2610.14539",
+          "version": 4
+        },
+        "rank": 27,
+        "score": {
+          "base_score": 0.4525757867282191,
+          "exploration": 0.580713475242872,
+          "matched_terms": [
+            "combinatorial optimization"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.7669034574495888,
+          "topic": 0.32615711266078395
+        }
+      },
+      "tier": "browse"
     },
     "arxiv:2610.24087:v2": {
       "analysis": {
@@ -8103,7 +8558,7 @@
         "why_recommended": "该工作把“约束集”而非实例表示作为跨任务共享的核心来源，给出了约束编码、条件化骨干、稳定性与泛化分析、以及消融与零样本/微调迁移的系统实验，为生产调度与组合优化中构建可复用求解模型提供了可借鉴的机制，也对约束可行性与公平计算预算下的评估有参考价值。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-24T11:58:22.104580+08:00",
+        "checked_at": "2026-12-25T11:44:36.289391+08:00",
         "figures": [
           {
             "caption": "a) Methodology Overview. b) Constraint encoder parses each constraint into a DAG and then encodes it with a GNN. c) Constraint-conditioning block: each node attends to all constraints.",
@@ -8122,7 +8577,7 @@
         "html_url": "https://arxiv.org/html/2611.10627v2",
         "status": "available"
       },
-      "final_score": 0.7821267545175522,
+      "final_score": 0.7119322562676331,
       "provenance": {
         "analyzed_at": "2026-12-24T03:59:29.779496Z",
         "input_hash": "0f47788766dc4b8217129c603cda5112fc00a9dffb34cbf2e17a6fc386fb0ebc",
@@ -8156,8 +8611,8 @@
         },
         "rank": 2,
         "score": {
-          "base_score": 0.8493213718500948,
-          "exploration": 0.9459560559785699,
+          "base_score": 0.7216950113956966,
+          "exploration": 0.423167269567121,
           "matched_terms": [
             "mixed integer",
             "mixed-integer",
@@ -8167,7 +8622,7 @@
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.8168114891969513,
+          "recency": 0.6376552931092108,
           "topic": 0.831
         }
       },
@@ -8646,6 +9101,149 @@
           "negative_terms": [],
           "personal": 0.0,
           "recency": 0.5306981924699712,
+          "topic": 0.4738260948488043
+        }
+      },
+      "tier": "browse"
+    },
+    "arxiv:2611.26171:v3": {
+      "analysis": {
+        "analysis": "作者通过基准化任务和赛制分解问题：Stage 1 包含 40 个问题，分为四周、每周 10 个，混合已发表 FrontierOR 基准问题与基准外问题；Stage 2 使用完全来自已发表基准之外的另一组问题及未见实例。评分时每题先对私有实例求平均，再对所有问题求平均，并检查可行性、对照固定参考目标。Main 赛道在仅允许开源依赖的网络隔离沙箱中运行，Self-hosted 赛道允许团队在自有机器上使用任意软件并在限时窗口内求解；两个赛道分别排名。摘要未说明智能体工作流内部如何利用问题结构、图表示、下界、求解器调用或学习信号，因此具体分析机制材料未说明。",
+        "challenges": [
+          "让大语言模型智能体为多种运筹问题设计可在现实规模实例上扩展的算法，而非仅在小型或已知实例上有效",
+          "在一次性评测中模型仅在 39% 的大实例上达到与 Gurobi 相当的速度与目标值，说明规模扩展仍是开放问题",
+          "同时处理设计、测试与改进多个优化问题的算法，需要跨问题泛化",
+          "通过基准外问题与未见实例评估，避免对公开基准过拟合",
+          "确保提交方案在隔离沙箱、限定依赖或限时窗口下可运行，并保证解的约束可行性",
+          "不同赛道计算条件不同，需要在固定参考目标下形成可比较评分",
+          "材料未说明具体算法表示、反馈信号、计算预算统一方式、可复现实现细节及训练或推理开销"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文研究对象是大语言模型智能体设计、测试和改进运筹优化算法的工作流。",
+            "location": "abstract",
+            "quote": "Large language model (LLM) agents now write, test and improve code, but whether they can design algorithms that scale to realistic instances is open"
+          },
+          {
+            "claim": "一次性评测中，最强模型仅在 39% 的大实例上达到与 Gurobi 相当且不慢的结果。",
+            "location": "abstract",
+            "quote": "the strongest model matches Gurobi, with an objective within 1% of Gurobi's and no slower, on only 39% of the large instances."
+          },
+          {
+            "claim": "挑战赛要求团队构建智能体工作流，同时设计、测试和改进多个优化问题的算法。",
+            "location": "abstract",
+            "quote": "The FrontierOR Challenge asks teams to build agentic workflows that design, test, and improve algorithms for many optimization problems at once."
+          },
+          {
+            "claim": "Stage 2 使用完全来自已发表基准之外的问题集合与未见实例进行评估。",
+            "location": "abstract",
+            "quote": "Stage 2 evaluates teams on a separate set of problems drawn entirely from outside the published benchmark, using unseen instances."
+          },
+          {
+            "claim": "所有解均检查可行性并相对固定参考目标评分，评分按私有实例内先平均、再跨问题平均。",
+            "location": "abstract",
+            "quote": "Every solution is checked for feasibility and scored against a fixed reference objective. Scores are averaged across private instances within each problem and then across problems."
+          }
+        ],
+        "experiments": [
+          "摘要报告 FrontierOR 基准的一次性评测中，最强模型仅在 39% 的大实例上不慢于 Gurobi，且目标值在 Gurobi 的 1% 以内；这只是挑战赛背景中的既有基准结果，不是本挑战赛提交结果的实验数据",
+          "挑战赛设置 Stage 1 的 40 个问题与四周每轮 10 个的问题组织方式",
+          "Stage 2 使用完全来自已发表基准之外的问题与未见实例进行评估",
+          "评分包含可行性检查、相对固定参考目标的目标值以及实例和问题层级平均",
+          "两个赛道分别排名，Main 在隔离沙箱中运行，Self-hosted 在限时窗口内自行运行",
+          "摘要未报告挑战赛参赛队伍数量、具体基线排名、各队解质量、运行时间、训练或推理开销、消融实验及赛道间预算可比性结果"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "论文的关键贡献不是提出某个具体优化算法，而是把自动算法设计转化为多问题、分阶段、隔离且可复现的智能体工作流评测问题。其有效性来自三点：用多个运筹问题迫使工作流具备跨问题泛化而非单题调参；通过公开基准内与基准外问题、未见实例区分记忆与真正迁移；用可行性检查、固定参考目标与分层平均评分约束评价，避免只追求表面目标值。摘要本身未给出机制层面的因果证明，故这一洞察是对评测设计作用的分析。",
+        "limitations": [
+          "摘要明确指出的开放问题是：大语言模型智能体能否设计出可扩展到现实规模实例的算法，目前仍不确定",
+          "摘要仅说明赛制与评分方式，材料未提供挑战赛结果、算法细节、公平计算预算的进一步说明或复现性信息"
+        ],
+        "method": [
+          "提出 FrontierOR Challenge，要求团队构建智能体工作流，对多个优化问题同时设计、测试和改进算法",
+          "Stage 1 设置 40 个问题，按四周每轮 10 个组织，混合已发表 FrontierOR 基准问题与额外基准外问题",
+          "Stage 2 使用完全来自已发表基准之外的问题集合，并采用未见实例评估泛化",
+          "Main 赛道提交算法在网络隔离沙箱中运行，仅允许开源依赖",
+          "Self-hosted 赛道团队在自有机器上使用任意软件，在规定时间窗口内求解",
+          "所有解均进行可行性检查，并相对固定参考目标评分",
+          "评分先在各问题的私有实例内求平均，再在问题之间求平均；两个赛道分别排名"
+        ],
+        "motivation": "传统运筹优化算法通常需要专家针对每个新问题量身定制，新的路由、调度或网络设计问题往往需要数周专业工作才能在大规模上求解良好。尽管大语言模型智能体已能编写、测试和改进代码，但其设计出的算法能否扩展到现实规模实例仍不确定；在 FrontierOR 基准的一次性评测中，最强模型仅在 39% 的大实例上不慢于 Gurobi，且目标值与 Gurobi 的差距在 1% 以内。因此作者需要通过挑战赛检验智能体工作流的自动算法设计与泛化能力。",
+        "primary_topic": "大语言模型智能体自动设计、测试和改进运筹优化算法，并以基准评测评估其规模扩展能力",
+        "relation_to_research": "论文直接涉及人工智能驱动运筹优化中的大模型智能体自动算法设计，与当前研究的神经网络辅助求解、学习辅助搜索、自动建模及智能体优化相关。其多问题分阶段评测、可行性检查、固定参考目标评分、公开基准内外分离和隔离运行设置，可为生产调度、柔性作业车间、分布式制造及多目标约束优化中的智能体方法评测提供迁移框架。若迁移到生产调度，需要在真实调度实例上定义可行性校验、参考目标、未见实例划分和统一的运行或计算预算；摘要没有给出具体调度问题的智能体工作流设计，因此从评测框架到具体调度求解器的实现属于推测。",
+        "relevance_score": 8,
+        "setting": "论文提出 FrontierOR Challenge，研究如何让团队构建智能体工作流，对多种运筹优化问题同时进行算法设计、测试与改进。决策对象是路由、调度、网络设计等优化问题的求解算法及其参数或代码，目标是生成在可行性和目标值上具有竞争力的算法。约束包括使用未见实例、按固定参考目标评分、在沙箱或限时窗口中运行，并对每题私有实例先求平均再跨题平均。信息假设与实例生成方式材料未说明；环境体现为分阶段的基准赛制和公开基准内外分离的问题集合，具有动态评测性质。",
+        "tags": [
+          "大模型智能体",
+          "运筹优化",
+          "自动算法设计",
+          "智能体工作流",
+          "基准评测",
+          "泛化评估",
+          "约束可行性"
+        ],
+        "title_zh": "FrontierOR 挑战赛：面向运筹优化的智能体算法设计",
+        "uncertainty": "仅能依据标题与摘要，未提供全文，因此无法确认具体参赛方法、智能体内部工作流、使用的提示或搜索机制、训练与推理成本、挑战赛最终排名、实例规模、问题类别分布及作者对公平计算预算的详细处理。相关性评分为 8，是因为论文核心是运筹优化智能体自动算法设计与基准评测框架，但材料未展示可直接用于车间调度求解的具体算法实现。",
+        "why_recommended": "对关注 AI4OR、大模型智能体和学习辅助优化的研究者而言，该挑战赛提供了一个较严谨的基准化视角：不仅考察单次代码生成，还考察对多类运筹问题的算法设计、测试、改进、可行性与跨问题泛化。摘要指出的 39% 大实例扩展差距和基准外评测设计，适合用来思考生产调度智能体求解器的评价协议，并避免因仅出现智能体术语而误判方法价值。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-25T11:44:36.289391+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2611.26171v3",
+        "status": "not_found"
+      },
+      "final_score": 0.6510426701093195,
+      "provenance": {
+        "analyzed_at": "2026-12-25T03:45:41.565017Z",
+        "input_hash": "3348256ff2b5f42e727190ef689d55cacafc7fcadf87a4ecf0643add64d8564c",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Operations research (OR) relies on algorithms that experts tailor to each problem: a new routing, scheduling or network design problem can take weeks of specialist work before it is solved well at scale. Large language model (LLM) agents now write, test and improve code, but whether they can design algorithms that scale to realistic instances is open: in the FrontierOR benchmark's one-shot evaluation, the strongest model matches Gurobi, with an objective within 1% of Gurobi's and no slower, on only 39% of the large instances. The FrontierOR Challenge asks teams to build agentic workflows that design, test, and improve algorithms for many optimization problems at once. Stage 1 features 40 problems in four weekly rounds of 10, combining problems from the published FrontierOR benchmark with additional problems outside it. Stage 2 evaluates teams on a separate set of problems drawn entirely from outside the published benchmark, using unseen instances. Two tracks are ranked separately. In Stage 1, we run submitted Main track algorithms in a network-isolated sandbox with open-source dependencies only, while Self-hosted track teams solve the instances on their own machines, with any software, within a timed window. Every solution is checked for feasibility and scored against a fixed reference objective. Scores are averaged across private instances within each problem and then across problems.",
+          "authors": [
+            "Hai Wang",
+            "Bretislav Hajek",
+            "Chonghe Jiang",
+            "Minwei Kong",
+            "Ao Qu",
+            "Huatian Gong",
+            "Hongtao Zhu",
+            "Bo Dong",
+            "Cynthia Barnhart",
+            "Jinhua Zhao"
+          ],
+          "canonical_id": "2611.26171",
+          "categories": [
+            "cs.AI",
+            "math.OC"
+          ],
+          "comment": "Version 3: update deadline of testing stage and whether manual editing of the algorithm is allowed in Stage 1",
+          "pdf_url": "https://arxiv.org/pdf/2611.26171",
+          "published_at": "2026-11-19T14:20:27Z",
+          "source": "arxiv",
+          "title": "The FrontierOR Challenge: Agentic Algorithm Design for Operations Research",
+          "updated_at": "2026-12-24T14:14:58Z",
+          "url": "https://arxiv.org/abs/2611.26171",
+          "version": 3
+        },
+        "rank": 17,
+        "score": {
+          "base_score": 0.5291684911078535,
+          "exploration": 0.38316573214060057,
+          "matched_terms": [
+            "operations research",
+            "agentic",
+            "large language model"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.8688696369817782,
           "topic": 0.4738260948488043
         }
       },
@@ -13884,6 +14482,198 @@
       },
       "tier": "deep_read"
     },
+    "arxiv:2612.08441:v2": {
+      "analysis": {
+        "analysis": "材料未说明作者如何针对具体问题结构设计求解方法；摘要层面显示其分析思路是以共享实验状态作为智能体演化的环境，以固定预算下的并发度调节广度—深度权衡，以预算介导的选择决定活跃智能体集合，并通过角色演化、知识循环和Reflector分别处理轨迹蒸馏、知识整合与人类可读记录。材料未说明是否使用问题分解、下界或图表示等具体分析工具。",
+        "challenges": [
+          "在固定预算下平衡探索广度与求解深度，需要控制智能体并发度并决定哪些智能体保持活跃",
+          "智能体之间通过共享实验状态相互影响，需要设计可靠评价以避免噪声实验误导选择",
+          "将成功与失败轨迹蒸馏为可用的智能体策略更新，同时保留不同研究偏好",
+          "把外部文献、业务知识与实验证据整合进智能体决策，并生成面向智能体与面向人类的两种知识视图",
+          "在具有明确评价指标但结构差异大的优化任务上进行约束数学优化、推荐模型优化等多种任务验证"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "NOVA是一个以智能体为中心的自进化AI研究者群体，面向具有明确评价指标的优化任务",
+            "location": "abstract",
+            "quote": "We present NOVA, a self-evolving, agent-centric swarm of AI researchers for tasks with well-defined evaluation metrics."
+          },
+          {
+            "claim": "智能体通过共享实验状态协调并互相观察，同时保持不同研究偏好",
+            "location": "abstract",
+            "quote": "Agents coordinate through shared experimental state, observing one another as part of their evolving environment while maintaining distinct research preferences."
+          },
+          {
+            "claim": "固定预算下智能体并发度决定广度—深度权衡，预算介导的选择决定哪些智能体保持活跃",
+            "location": "abstract",
+            "quote": "Under a fixed budget, agent concurrency governs the breadth-depth trade-off, and budget-mediated selection determines which agents remain active."
+          },
+          {
+            "claim": "NOVA在受限数学优化等四类任务上评估，并在竞赛与在线A/B测试中取得结果",
+            "location": "abstract",
+            "quote": "We evaluate NOVA across recommendation model optimization, learning-algorithm optimization, low-level performance engineering, and constrained mathematical optimization"
+          }
+        ],
+        "experiments": [
+          "在推荐模型优化、学习算法优化、底层性能工程和受限数学优化四类任务上评估NOVA，材料未给出各类任务的实例规模与具体指标数值",
+          "通过与人团队竞赛以及生产部署进行验证",
+          "在腾讯广告算法竞赛初赛630支队伍中排名第1，决赛20支队伍中排名第4",
+          "在微信朋友圈两次经人工批准的在线A/B测试中分别带来2.2%和1.3%的GMV提升",
+          "材料未说明基线设置、运行时间、训练开销、公平计算预算的细节以及消融实验结果"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "NOVA的有效性在于把智能体本身当作可演化的搜索对象：共享实验状态使各智能体能观察彼此的成功与失败，角色演化把轨迹蒸馏为更新的智能体策略，预算介导的选择机制决定哪些智能体继续存活，从而在固定预算下自动调节探索广度与求解深度。知识循环将外部文献、业务知识和实验证据接入智能体决策，使不同智能体在保持各自研究偏好的同时共享可复用经验，而非依赖预定义工作流或人工设计的探索规则。",
+        "limitations": [
+          "材料未说明"
+        ],
+        "method": [
+          "构建以智能体为中心的自进化AI研究者群体，智能体通过共享实验状态协调，并观察到彼此作为演化环境的一部分",
+          "每个智能体保持不同的研究偏好，形成群体层面的多样性",
+          "在固定预算下，由智能体并发度控制探索广度与求解深度的权衡",
+          "采用预算介导的选择机制决定哪些智能体保持活跃",
+          "Role Evolution将成功与失败轨迹蒸馏为更新后的智能体策略",
+          "知识循环通过按需研究接入外部文献、业务知识与实验证据，并维护面向智能体的LLM Wiki",
+          "Reflector维护面向人类的外部Wiki"
+        ],
+        "motivation": "现有系统多为以工作流为中心，具有预定义阶段和角色，沿单一谱系演化，或依赖手工设计的探索机制，难以在开放式优化中高效组织探索与利用。作者希望以工具使用型智能体为核心，通过重复干预与可靠评价推进开放优化，并把优化范式从“人在环中的AI”转向“AI环中的人”。",
+        "primary_topic": "多智能体自进化AI研究者系统用于开放式优化任务",
+        "relation_to_research": "论文事实层面，NOVA直接涉及受限数学优化与学习算法优化等优化任务，其多智能体共享状态、预算介导选择、角色演化和知识循环机制属于智能体优化与自动建模方向，与AI4OR关注的多智能体、学习辅助搜索有实质关联。但摘要未说明其在柔性作业车间、流水车间、分布式制造或生产运输协同调度上的应用，也未说明如何处理动态扰动、能效与多目标约束。推测层面，若要迁移到生产调度，需要将调度问题的约束可行性校验与评价函数接入共享实验状态，并让智能体策略围绕排程解码、约束修复或多目标权衡演化；这种迁移是否有效仍需针对调度实例的公平预算实验验证。",
+        "relevance_score": 7,
+        "setting": "该论文研究具有明确评价指标的开放式优化任务，决策对象是AI研究者群体中智能体的研究策略、角色分工与活跃选择，目标是在固定计算预算下获得尽可能优的优化结果。关键约束包括固定预算、预算介导的智能体选择以及并发度对广度—深度权衡的控制；智能体通过共享实验状态互相观察并作为彼此演化环境的一部分，同时保持不同研究偏好。环境是动态的多智能体演化环境，信息假设是智能体可按需检索外部文献、业务知识与实验证据，并通过LLM Wiki共享知识。论文涉及的研究任务包括推荐模型优化、学习算法优化、底层性能工程和受限数学优化。",
+        "tags": [
+          "多智能体",
+          "自进化",
+          "AI研究者",
+          "自动优化",
+          "LLM智能体",
+          "约束数学优化",
+          "推荐模型优化",
+          "知识循环",
+          "预算分配"
+        ],
+        "title_zh": "NOVA-AutoResearch：面向开放式优化的自进化AI研究者群体",
+        "uncertainty": "证据仅来自标题与摘要，未提供全文，因此研究方法的具体实现、约束处理方式、多目标机制、实验基线、公平计算预算细节、消融结果及作者明确陈述的局限均无法确认；相关性评分基于摘要所述任务与机制，若全文显示其调度类优化覆盖有限，相关性可能下调。",
+        "why_recommended": "该论文提供了一个把多智能体、自进化策略、共享实验状态与预算选择结合的开放式优化框架，并在受限数学优化和广告算法竞赛与在线部署中取得可验证结果，对研究学习辅助搜索、多智能体协作优化以及自动建模中如何分配搜索预算和复用实验经验具有参考价值；同时其“AI环中的人”范式对AI4OR中自动化建模与人工干预的分工有启发。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-25T11:44:36.289391+08:00",
+        "figures": [
+          {
+            "caption": "From static agent automation to a self-evolving research swarm. Left: a single agent follows a predefined sequence of operations. Right: NOVA agents choose research actions from current evidence and collaborate indirectly through shared memory. Each fresh session is initialized from persistent agent state and collaboration context; the agent selects a research direction or validated ideas to combine, autonomously implements and evaluates candidates, and decides when to stop. Findings and optional memory consolidation support subsequent sessions, allowing parallel exploration and reuse of prior results while authoritative evaluation remains fixed.",
+            "label": "Figure 1",
+            "number": 1,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2612.08441/v2/fig1-panel1.png",
+                "original_url": "https://arxiv.org/html/2612.08441v2/paradigm_comparison.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2612.08441v2#S1.F1"
+          },
+          {
+            "caption": "Overall architecture of NOVA. The research layer combines explorers that pursue new ideas with integrators that combine validated improvements, under an agent economy that governs resource budgets. Local coordinators synchronize shared claims, findings, and leaderboard state through file locks and atomic writes, enabling indirect collaboration across workers. The execution layer provides isolated workspaces, training, protected evaluation, and production gates. Alongside this loop, Deep Research and the agent-facing LLM Wiki supply research knowledge, while the Reflector publishes an external NOVA Wiki for human inspection and reuse. The system connects industrial objectives to validated model improvements and reusable research evidence.",
+            "label": "Figure 2",
+            "number": 2,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2612.08441/v2/fig2-panel1.png",
+                "original_url": "https://arxiv.org/html/2612.08441v2/figure2.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2612.08441v2#S3.F2"
+          }
+        ],
+        "html_url": "https://arxiv.org/html/2612.08441v2",
+        "status": "available"
+      },
+      "final_score": 0.6098459061236732,
+      "provenance": {
+        "analyzed_at": "2026-12-25T03:45:51.765416Z",
+        "input_hash": "0a70f1b38a3f8a23ecbd871e77c2e911f63a85d98c2109a2316b47fea6992e51",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "As AI systems evolve into tool-using agents, open-ended optimization can proceed through repeated intervention and reliable evaluation. Yet many existing systems remain workflow-centric, with predefined stages and roles, and follow a single lineage or rely on hand-designed exploration mechanisms. We present NOVA, a self-evolving, agent-centric swarm of AI researchers for tasks with well-defined evaluation metrics. Agents coordinate through shared experimental state, observing one another as part of their evolving environment while maintaining distinct research preferences. Under a fixed budget, agent concurrency governs the breadth-depth trade-off, and budget-mediated selection determines which agents remain active. Role Evolution distills successful and failed trajectories into updated agent policies. The knowledge loop integrates external literature, business knowledge, and experimental evidence through on-demand research and an agent-facing LLM Wiki, while a Reflector maintains an external Wiki for humans. We evaluate NOVA across recommendation model optimization, learning-algorithm optimization, low-level performance engineering, and constrained mathematical optimization, and further validate it through competition against human teams and production deployment. NOVA ranks 1st among 630 teams in the preliminary round and 4th among 20 finalist teams in the Tencent Advertising Algorithm Competition, and delivers GMV lifts of 2.2% and 1.3% in two human-approved online A/B tests on Weixin Moments. These results show that NOVA has shifted optimization from AI-in-the-human-loop to human-in-the-AI-loop, where humans define objectives and boundaries and intervene only when needed.",
+          "authors": [
+            "Jiawei Sun",
+            "Ruijie Ye",
+            "Zhennan Pang",
+            "Yihao Song",
+            "Zijun Chen",
+            "Chaoyang Ouyang",
+            "Siru Chen",
+            "Xianting Huang",
+            "Xiyu Wang",
+            "Yuling Xiong",
+            "Jiahe Yu",
+            "Kaihui Wu",
+            "Chao Zhou",
+            "Junwei Pan",
+            "Chengguo Yin",
+            "Haijie Gu",
+            "Irwin King",
+            "Shaohua Liu",
+            "Shudong Huang",
+            "Qingsong Luo",
+            "Shaoxin Liu",
+            "Changyuan Cui",
+            "Hanbin Wang",
+            "Zhigang Jiang",
+            "Xi Chen",
+            "Lingling Li",
+            "Xing Zhou",
+            "Liang Fang",
+            "Yilong Sun",
+            "Liwen Xiao",
+            "Ze'en Xu",
+            "Zhenzhen Chai",
+            "Henghuan Wang",
+            "Shijie Quan",
+            "Bo Fu",
+            "Zhangbin Zhu",
+            "Lei Xiao",
+            "Qin Xie",
+            "Anduin Jiang"
+          ],
+          "canonical_id": "2612.08441",
+          "categories": [
+            "cs.AI",
+            "cs.IR",
+            "cs.LG",
+            "cs.MA"
+          ],
+          "comment": "Technical report. 56 pages, including references and appendices",
+          "pdf_url": "https://arxiv.org/pdf/2612.08441",
+          "published_at": "2026-12-05T00:16:47Z",
+          "source": "arxiv",
+          "title": "NOVA-AutoResearch: A Self-Evolving Swarm of AI Researchers for Open-Ended Optimization",
+          "updated_at": "2026-12-23T03:05:24Z",
+          "url": "https://arxiv.org/abs/2612.08441",
+          "version": 2
+        },
+        "rank": 14,
+        "score": {
+          "base_score": 0.5360834656794057,
+          "exploration": 0.5522926699611255,
+          "matched_terms": [
+            "mathematical optimization"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.6024163912756053,
+          "topic": 0.5125
+        }
+      },
+      "tier": "browse"
+    },
     "arxiv:2612.09475:v1": {
       "analysis": {
         "analysis": "作者从问题结构入手，指出现有HLS并行B&B工作（共享内存并行化、频率引导子树分解）只优化初始负载分布，而固定归属无法响应运行期失衡；因此把分析焦点放在未探索前沿节点的所有权而非MILP模型本身。作者用运行时间、最优性认证比例、负载失衡、通信开销与搜索努力（处理节点数、累计LP工作）来区分“改善了负载分布”与“重分配引起的搜索顺序效应”，并通过六方法消融对比固定频率分解、同步/异步incumbent共享、预生成任务池动态分配等机制。材料未说明作者是否使用下界或图表示进行形式化分析。",
@@ -15442,7 +16232,7 @@
         "why_recommended": "论文从决策空间生成与协调协同演化的角度切入去中心化多智能体组合优化，提出允许临时约束违反的探索机制，与生产调度中约束可行性、多智能体协调和学习辅助搜索的研究主题直接相关，且强调无需额外训练，具有迁移到分布式制造协同调度的潜力。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-24T11:58:22.104580+08:00",
+        "checked_at": "2026-12-25T11:44:36.289391+08:00",
         "figures": [
           {
             "caption": "How Compass solves the problem in scheduling and routing. In scheduling, each plan assigns operations to machines and start times. The goal is to minimize makespan while accommodating job owners’ machine preferences. Job 1’s proposed switch to M2 temporarily overlaps with Job 2’s plan. Job 2 switches to M1, resolving the overlap and giving both jobs their preferred machines. Refinement then reduces makespan by starting Job 1 earlier. In routing, each plan specifies a timed path, and the goal is to minimize the sum of costs (robots’ arrival times). Robot 2’s proposed switch to its preferred route creates a temporary collision, while Robot 1 resolves the collision by switching to its preferred route, which includes a one-step wait to avoid Robot 2’s original path. Refinement removes that wait and reduces the sum of costs.",
@@ -15461,7 +16251,7 @@
         "html_url": "https://arxiv.org/html/2612.11549v2",
         "status": "available"
       },
-      "final_score": 0.6019034933809833,
+      "final_score": 0.5709926503592312,
       "provenance": {
         "analyzed_at": "2026-12-24T04:00:41.975614Z",
         "input_hash": "bf6780f5dfcd3f3629b95279afe02aece23159e2085336f529418720b086af5f",
@@ -15491,17 +16281,17 @@
           "url": "https://arxiv.org/abs/2612.11549",
           "version": 2
         },
-        "rank": 21,
+        "rank": 29,
         "score": {
-          "base_score": 0.5216427152381514,
-          "exploration": 0.40496897558154765,
+          "base_score": 0.4654411824713294,
+          "exploration": 0.24446276593985836,
           "matched_terms": [
             "combinatorial optimization",
             "multi-agent"
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.6775093674520409,
+          "recency": 0.5289071468762092,
           "topic": 0.510444740221784
         }
       },
@@ -18864,7 +19654,7 @@
         "html_url": "https://arxiv.org/html/2612.18534v2",
         "status": "available"
       },
-      "final_score": 0.5615834849289605,
+      "final_score": 0.562704364687667,
       "provenance": {
         "analyzed_at": "2026-12-24T04:00:35.931648Z",
         "input_hash": "bbdfdf199e94e25d57da865325a864657a89d605a6be839440924a16ba7c8cfc",
@@ -18895,10 +19685,10 @@
           "url": "https://arxiv.org/abs/2612.18534",
           "version": 2
         },
-        "rank": 23,
+        "rank": 12,
         "score": {
-          "base_score": 0.5301517907799281,
-          "exploration": 0.06992097378232992,
+          "base_score": 0.5321897539775765,
+          "exploration": 0.2684313119727341,
           "matched_terms": [
             "resource-constrained",
             "reinforcement learning",
@@ -18907,7 +19697,7 @@
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.8539478603026982,
+          "recency": 0.6666463196993591,
           "topic": 0.5691331472013077
         }
       },
@@ -25608,7 +26398,7 @@
         "why_recommended": "对关注 AI4OR 与大模型自动建模的研究者，该文直面一个被忽视的可靠性问题：目标值与终止状态正确不代表模型正确。其用求解器结构查询进行局部诊断、配合事件驱动门控与无回归保护的思路，可直接启发调度模型自动生成中的约束错误检测与增量修复，且免训练、输出开销仅 1.16 倍，具有较好的机制可复现性。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-24T11:58:22.104580+08:00",
+        "checked_at": "2026-12-25T11:44:36.289391+08:00",
         "figures": [
           {
             "caption": "Existing paradigms for LLM optimization modeling.",
@@ -25640,7 +26430,7 @@
         "html_url": "https://arxiv.org/html/2612.36606v1",
         "status": "available"
       },
-      "final_score": 0.49801734560776034,
+      "final_score": 0.5534002592899674,
       "provenance": {
         "analyzed_at": "2026-12-24T04:01:50.292702Z",
         "input_hash": "3ba6302024f13765dafa7269985f09495ddf91dbafc0bacc410b1b16caebef07",
@@ -25669,21 +26459,21 @@
           "url": "https://arxiv.org/abs/2612.36606",
           "version": 1
         },
-        "rank": 47,
+        "rank": 18,
         "score": {
-          "base_score": 0.4145769920141096,
-          "exploration": 0.1611274955474021,
+          "base_score": 0.5152731987090315,
+          "exploration": 0.8555327843092349,
           "matched_terms": [
             "optimization modeling",
             "large language model"
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.6409168006405953,
+          "recency": 0.5003406487008334,
           "topic": 0.4223226171113158
         }
       },
-      "tier": "browse"
+      "tier": "explore"
     },
     "arxiv:2612.38132:v1": {
       "analysis": {
@@ -25769,7 +26559,7 @@
         "html_url": "https://arxiv.org/html/2612.38132v1",
         "status": "not_found"
       },
-      "final_score": 0.5601273014297592,
+      "final_score": 0.543882687418987,
       "provenance": {
         "analyzed_at": "2026-12-24T04:01:21.313393Z",
         "input_hash": "d50b6dd54690a6fe6949235db94bce30ff0410a827515d9891f6f2f6a0ca3140",
@@ -25800,15 +26590,15 @@
         },
         "rank": 36,
         "score": {
-          "base_score": 0.4456860025995621,
-          "exploration": 0.23208702376175638,
+          "base_score": 0.4161503407617945,
+          "exploration": 0.23590045910183788,
           "matched_terms": [
             "expensive optimization",
             "surrogate-assisted"
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.7580130320933149,
+          "recency": 0.591753456645512,
           "topic": 0.41747798812643416
         }
       },
@@ -25909,7 +26699,7 @@
         "html_url": "https://arxiv.org/html/2612.38286v1",
         "status": "not_found"
       },
-      "final_score": 0.5979695874312256,
+      "final_score": 0.5776161207895372,
       "provenance": {
         "analyzed_at": "2026-12-24T03:59:54.863842Z",
         "input_hash": "dd6a01a159a934d483f9790e523247190ae1098db2c18f092d518c3415c64b34",
@@ -25940,8 +26730,8 @@
         },
         "rank": 13,
         "score": {
-          "base_score": 0.5963083407840465,
-          "exploration": 0.6522821936478486,
+          "base_score": 0.5593020377991584,
+          "exploration": 0.6201021899712931,
           "matched_terms": [
             "mixed integer",
             "mixed-integer",
@@ -25949,7 +26739,7 @@
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.781242626881977,
+          "recency": 0.6098879641416485,
           "topic": 0.527477443937837
         }
       },
@@ -26177,7 +26967,7 @@
         "html_url": "https://arxiv.org/html/2612.38432v1",
         "status": "not_found"
       },
-      "final_score": 0.7368933266280456,
+      "final_score": 0.7336109491505849,
       "provenance": {
         "analyzed_at": "2026-12-24T03:59:31.117918Z",
         "input_hash": "59f95f35e6c8a1fba75ab4c08f18797c57be1f3febe9326d1037453c929a537d",
@@ -26210,10 +27000,10 @@
           "url": "https://arxiv.org/abs/2612.38432",
           "version": 1
         },
-        "rank": 4,
+        "rank": 3,
         "score": {
-          "base_score": 0.7670787756873556,
-          "exploration": 0.6459026035195985,
+          "base_score": 0.7611108166374271,
+          "exploration": 0.7888028771663305,
           "matched_terms": [
             "mixed integer",
             "mixed-integer",
@@ -26221,7 +27011,7 @@
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.8011635925137446,
+          "recency": 0.6254395440924055,
           "topic": 0.7919620200706036
         }
       },
@@ -26325,7 +27115,7 @@
         "why_recommended": "对关注可复现性、约束可行性、求解质量与公平计算预算的研究者，该文展示了一种把大语言模型智能体的程序生成能力与严格证据管理、独立认证层结合的完整工作流：它以明确的结果分类区分“能宣称什么”，并把上下界两侧的搜索组织成累积过程；实验同时报告了闭合实例数、百万工序实例上的差距缩小幅度以及单轨迹、多种子受限等复现细节。其证据范围管理与证书核验设计可迁移到其他调度优化问题的求解可信度评估，而其对静态确定性假设与动态真实车间的差距也有清晰说明，便于判断迁移边界。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-24T11:58:22.104580+08:00",
+        "checked_at": "2026-12-25T11:44:36.289391+08:00",
         "figures": [
           {
             "caption": "The SchedAgent framework. (a) Agents for the two bound directions. (b) Outcome types of a run; hatching marks excluded schedules. (c) Certification and shared records. (d) Worked example on Vdata abz8 (Section VII-A ); gold marks idle time, widened on M10 for visibility.",
@@ -26344,7 +27134,7 @@
         "html_url": "https://arxiv.org/html/2612.38480v1",
         "status": "available"
       },
-      "final_score": 0.6935524047221112,
+      "final_score": 0.7387469990573845,
       "provenance": {
         "analyzed_at": "2026-12-24T04:00:08.519769Z",
         "input_hash": "5f0dd541aa6e2dc761cee1e9af9bdf5fb6baa32040d94013a005f3dc10db3186",
@@ -26373,10 +27163,10 @@
           "url": "https://arxiv.org/abs/2612.38480",
           "version": 1
         },
-        "rank": 10,
+        "rank": 4,
         "score": {
-          "base_score": 0.6064589176765657,
-          "exploration": 0.27646463434334867,
+          "base_score": 0.6886309073770627,
+          "exploration": 0.905381196551845,
           "matched_terms": [
             "job shop",
             "job-shop",
@@ -26384,7 +27174,7 @@
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.8068469742508297,
+          "recency": 0.6298763553950667,
           "topic": 0.6434892681791236
         }
       },
@@ -26532,8 +27322,410 @@
         }
       },
       "tier": "browse"
+    },
+    "arxiv:2612.39417:v1": {
+      "analysis": {
+        "analysis": "作者先界定问题空间：固定HGS其余组件，仅优化交叉算子空间H（可执行、满足接口约束的算子实现）。通过将算子修改嵌入完整HGS执行来评估其真实影响，再将演化过程中收集的性能反馈用于RL微调LLM，实现生成分布与求解器搜索动态的对齐；SFT使模型理解求解器结构以稳定产出合法候选。",
+        "challenges": [
+          "HGS各组件耦合紧密，单一算子修改会产生全局涟漪效应，无法独立评估修改价值",
+          "LLM生成的代码必须符合求解器接口、在C++/Python混合框架中干净编译并保持算法不变量",
+          "通用代码生成分布与高度受限的合法求解器修改分布之间存在不匹配",
+          "为单一VRP变体优化的算子在其他约束组合下可能失效甚至退化",
+          "演化规模上的提升需在更大实例与未见变体上保持竞争力"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "HGS性能依赖人工设计算子和经验调参，限制了对复杂多样问题设定的自动适应",
+            "location": "abstract",
+            "quote": "its performance still depends heavily on manually designed search operators and empirical parameter tuning, limiting its ability to adapt automatically to complex and diverse problem settings"
+          },
+          {
+            "claim": "EvoHGS将LLM启发式生成与演化搜索结合，迭代生成、评估、选择和细化候选算子",
+            "location": "abstract",
+            "quote": "EvoHGS integrates LLM-based heuristic generation with evolutionary search, allowing candidate HGS operators to be generated, evaluated, selected, and refined through an iterative optimization process."
+          },
+          {
+            "claim": "利用演化反馈通过强化学习微调LLM以对齐下游搜索性能",
+            "location": "abstract",
+            "quote": "EvoHGS uses feedback collected during evolution to finetune the LLM via reinforcement learning."
+          },
+          {
+            "claim": "在演化规模上优于原始HGS，更大实例上具竞争力，并对未见变体有零样本泛化",
+            "location": "abstract",
+            "quote": "Experiments on multiple VRP variants show that EvoHGS consistently outperforms the original HGS baseline at the scale used for evolution, remains competitive when the evolved operators are applied to larger instances, and demonstrates promising zero-shot generalization to unseen VRP variants."
+          }
+        ],
+        "experiments": [
+          "在多个VRP变体上实验，EvoHGS在演化所用规模上持续优于原始HGS基线",
+          "演化得到的算子应用于更大实例时仍具竞争力",
+          "对未见VRP变体展示有前景的零样本泛化，无需额外演化或微调",
+          "作者称OR-Tools与NCO在该设定下不具竞争力，且相对成熟调优的HGS-PyVRP改进幅度较小但总体统计显著",
+          "消融显示SFT是零样本迁移能力的主要贡献者",
+          "材料未提供具体数值、完整基线设置、计算预算与训练开销细节"
+        ],
+        "first_affiliation": "Institut Polytechnique de Paris",
+        "insight": "将LLM置于HGS演化环路中，以完整HGS执行反馈而非孤立评分来评估算子修改，使生成、评估、选择、细化形成闭环；再用演化过程中收集的反馈通过RL微调LLM，把算子质量信号回传为生成分布的对齐信号，从而持续产出更契合搜索动态、且可跨变体复用的算子设计模式。",
+        "limitations": [
+          "作者明确指出的未来工作：联合演化多个相互作用的HGS算子，并将EvoHGS扩展到HGS框架的其他组件"
+        ],
+        "method": [
+          "数据生成：按MVMoE设定生成VRP训练实例",
+          "通过ReEvo从LLM导出与HGS兼容的算子实现，并用LLM代码分析提取概念性修改思路",
+          "将候选交叉算子集成进HGS-PyVRP执行，以完整搜索过程的性能作为评估信号",
+          "演化搜索中对候选算子进行生成、评估、选择与迭代细化",
+          "用演化中收集的反馈通过强化学习微调LLM，并配合SFT提升生成合法算子的能力",
+          "保持HGS整体结构不变，仅替换交叉算子"
+        ],
+        "motivation": "HGS虽为VRP族先进元启发式，但其搜索算子和参数高度依赖人工设计与经验调参，难以自动适应不同变体的约束结构；仅靠提示的LLM生成代码常无法编译或破坏种群动态，且针对单一变体优化的算子未必迁移到其他变体，因此需要将LLM生成分布与目标求解器的有效修改分布显式对齐。",
+        "primary_topic": "LLM驱动的演化式启发式自动设计，用于改进混合遗传搜索（HGS）求解车辆路径问题（VRP）",
+        "relation_to_research": "论文事实：这是一项AI4OR工作，用LLM生成/演化启发式算子并以RL反馈微调模型，与学习辅助搜索、自动建模和智能体优化思路直接相关，且实验覆盖VRP族多约束变体。迁移设想（推测）：将“LLM生成算子—嵌入完整求解器评估—反馈微调”这一闭环迁移到柔性作业车间、流水车间或分布式制造调度，需要求解器提供稳定的算子接口、可在演化中反复调用的高效评估器，以及能表达调度约束合法性的程序验证机制；其零样本跨变体泛化思路对多目标与能效约束调度有参考价值，但可行性需实验验证。",
+        "relevance_score": 7,
+        "setting": "研究面向车辆路径问题族（含容量约束、开放路径、回程、时长约束、时间窗等变体），决策对象是HGS中交叉算子的可执行实现，目标是在保持HGS整体结构不变的前提下提升解质量并自动适应不同约束结构；约束包括生成的算子必须满足HGS的接口与结构约束并在C++/Python混合框架中编译运行；信息假设为LLM基于提示与演化反馈生成程序，材料未说明动态扰动环境。",
+        "tags": [
+          "大语言模型",
+          "自动启发式设计",
+          "遗传算法",
+          "强化学习微调",
+          "车辆路径问题",
+          "元启发式",
+          "零样本泛化",
+          "演化搜索"
+        ],
+        "title_zh": "大语言模型与车辆路径求解器协同演化：一种由LLM演化驱动的混合遗传搜索",
+        "uncertainty": "仅提供摘要与部分全文节选，缺少完整实验表格、计算预算、统计检验细节及HQ跨变体结果的具体数值，因此对改进幅度、公平计算预算与泛化范围的判断存在不确定性；语料来自2026年arXiv预印本，未经完整评审。",
+        "why_recommended": "该工作展示了LLM智能体与经典元启发式协同演化的具体机制：以完整求解器执行作为评估信号并对LLM做RL对齐，这一设计对“学习辅助搜索”和自动启发式设计方向具有可迁移的方法论价值；其跨变体零样本泛化与消融分析也回应了泛化与可复现性关注，尽管本文领域为VRP而非生产调度。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-25T11:44:36.289391+08:00",
+        "figures": [
+          {
+            "caption": "The framework of EvoHGS . During data generation, we (1) generate VRP training instances following the MVMoE ( Zhou et al., 2024 ) setup; (2) derive HGS-compatible operator implementations through ReEvo ( Ye et al., 2024 ) ; and (3) extract conceptual modification ideas through LLM-based code analysis. See § \\lx@sectionsign B.1 for comprehensive details.",
+            "label": "Figure 1",
+            "number": 1,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2612.39417/v1/fig1-panel1.png",
+                "original_url": "https://arxiv.org/html/2612.39417v1/pipeline.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2612.39417v1#S2.F1"
+          },
+          {
+            "caption": "Ablation study on CVRP. Left: Best-run performance of each configuration under a fixed budget of 1000 LLM queries. Right: Evolution of the best gap across different LLM variants. Compilable denotes the proportion of LLM generations passing code extraction, PyVRP compilation, and error-free HGS execution. ∗ indicates the reference objective used for gap computation. Notation follows Table 1 .",
+            "label": "Figure 2",
+            "number": 2,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2612.39417/v1/fig2-panel1.png",
+                "original_url": "https://arxiv.org/html/2612.39417v1/fig/ablation_q1000_a0_a1_a2_a4_best_gap.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2612.39417v1#S5.F2"
+          }
+        ],
+        "html_url": "https://arxiv.org/html/2612.39417v1",
+        "status": "available"
+      },
+      "final_score": 0.7932369525733693,
+      "provenance": {
+        "analyzed_at": "2026-12-25T03:45:32.224662Z",
+        "input_hash": "0fae6a7610edaa5a986828feb9ad9a202f8e53c3a55797bdd0b9e7cb2bdc9291",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "full_text"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Vehicle Routing Problems (VRPs) are a fundamental class of combinatorial optimization problems aimed to find high-quality routes for vehicles under operational constraints. Despite decades of study in operations research, VRPs remain computationally challenging due to their NP-hardness, with additional difficulty introduced by the diverse constraint structures that arise across different variants. Hybrid Genetic Search (HGS) has emerged as a state-of-the-art metaheuristic framework for many VRP variants. However, its performance still depends heavily on manually designed search operators and empirical parameter tuning, limiting its ability to adapt automatically to complex and diverse problem settings. To address the limitation, we propose EvoHGS, a large language model (LLM)-guided evolutionary framework that automatically improves HGS across the VRP family. EvoHGS integrates LLM-based heuristic generation with evolutionary search, allowing candidate HGS operators to be generated, evaluated, selected, and refined through an iterative optimization process. To further align generation with downstream search performance, EvoHGS uses feedback collected during evolution to finetune the LLM via reinforcement learning. This enables the model to progressively produce operators that are better adapted to the search dynamics of HGS across VRP variants. Experiments on multiple VRP variants show that EvoHGS consistently outperforms the original HGS baseline at the scale used for evolution, remains competitive when the evolved operators are applied to larger instances, and demonstrates promising zero-shot generalization to unseen VRP variants.",
+          "authors": [
+            "Zihao Guo",
+            "Yiding Shi",
+            "Xia Jiang",
+            "Yaoxin Wu",
+            "Jie Gao",
+            "Andrea Araldo",
+            "Awais Hussain Sani",
+            "Nassima Ould-Ouali",
+            "Moun\\^{i}m El-Yacoubi"
+          ],
+          "canonical_id": "2612.39417",
+          "categories": [
+            "cs.NE",
+            "cs.AI",
+            "cs.LG"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2612.39417",
+          "published_at": "2026-12-23T16:07:53Z",
+          "source": "arxiv",
+          "title": "Co-Evolving Large Language Model with Vehicle Routing Solver: An LLM-Evolved Hybrid Genetic Search",
+          "updated_at": "2026-12-23T16:07:53Z",
+          "url": "https://arxiv.org/abs/2612.39417",
+          "version": 1
+        },
+        "rank": 1,
+        "score": {
+          "base_score": 0.8695217319515804,
+          "exploration": 0.8692026032498614,
+          "matched_terms": [
+            "combinatorial optimization",
+            "operations research",
+            "vehicle routing",
+            "reinforcement learning",
+            "large language model"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.690072515498298,
+          "topic": 0.9208841162815806
+        }
+      },
+      "tier": "deep_read"
+    },
+    "arxiv:2612.39929:v1": {
+      "analysis": {
+        "analysis": "摘要只给出改进思路：按对偶代价稀疏化定价问题，并使稀疏化程度随求解精确定价问题的努力自适应；将标号树中的环加入 ng-memory；推广提升子回路消除割。作者如何形式化问题结构、推导下界或分析收敛性，材料未说明。",
+        "challenges": [
+          "精确定价问题计算代价高，直接影响分支切割定价可求解的规模",
+          "ng-memory 与标号树信息需要有效整合以加强松弛",
+          "子回路消除割的强度有限，需推广提升割以收紧松弛",
+          "在保持精确性与最优性证明的同时提升效率"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "最小延迟问题要求找到使顾客到达时间之和最小的巡回路线，并且是时间依赖旅行商问题的特例。",
+            "location": "abstract",
+            "quote": "The minimum latency problem (MLP) asks for a tour that minimizes the sum of the arrival times at the customers. It is a particular case of the time-dependent traveling salesman problem (TDTSP), in which the cost of an arc depends on its position in the tour."
+          },
+          {
+            "claim": "作者提出基于对偶代价的定价问题稀疏化，使其适应精确定价问题的求解努力。",
+            "location": "abstract",
+            "quote": "we propose a sparsification of the pricing problems based on dual costs, which adapts to the effort of solving an exact pricing problem"
+          },
+          {
+            "claim": "作者用标号树中的环扩充 ng-memory，并推广提升子回路消除割。",
+            "location": "abstract",
+            "quote": "an augmentation of the ng-memories with cycles taken from the labeling tree; and a generalization of the lifted subtour elimination cuts"
+          },
+          {
+            "claim": "算法为所有规模不超过 202 个位置的对称 TSPLIB 实例以及 pr226 证明了最优性，其中五个为首次。",
+            "location": "abstract",
+            "quote": "our algorithm proves optimality for all the symmetric TSPLIB instances with up to $202$ locations and pr226, five of them for the first time"
+          }
+        ],
+        "experiments": [
+          "在有对称性的 TSPLIB 算例上，算法为所有规模不超过 202 个位置的实例以及 pr226 证明了最优性",
+          "其中五个实例为首次求得最优性证明",
+          "基线、运行时间、训练开销、公平计算预算、消融与泛化等材料未说明"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "作者并非引入新的整体框架，而是针对原有分支切割定价方案中的三个瓶颈做组件级改进：定价问题按对偶代价做稀疏化，使计算量随精确定价问题的求解努力自适应；ng-memory 借助标号树中的环进行扩充；提升子回路消除割被推广。其有效性来自把精确定价的对偶信息与标号树结构直接用于裁剪搜索空间和强化割平面，而非依赖新增泛化模块。",
+        "limitations": [
+          "材料未说明"
+        ],
+        "method": [
+          "沿用已有分支切割定价框架，重写其各组件实现",
+          "提出基于对偶代价的定价问题稀疏化，使稀疏化适应精确定价问题的求解努力",
+          "用标号树中出现的环扩充 ng-memory",
+          "推广提升子回路消除割"
+        ],
+        "motivation": "已有分支切割定价算法能精确求解这类问题的规模有限，作者希望在不改变整体框架的前提下扩大可精确求解的算例规模，减少对精确定价问题求解代价的敏感性。",
+        "primary_topic": "最小延迟问题的精确分支切割定价算法",
+        "relation_to_research": "论文属于精确组合优化求解器机制研究，与智能优化、生产调度或学习辅助求解没有直接方法联系；其与当前研究方向的相关性体现在精确求解架构中的定价稀疏化、标号树与割平面强化机制，作者结论中并未涉及调度问题。推测可将对偶代价驱动的定价问题稀疏化和基于搜索树结构强化松弛的思路迁移到含路径或排序决策的调度与路径规划精确求解中，但需要适配相应的定价子问题、对偶信息来源与割分离程序，且迁移效果未经本文验证。",
+        "relevance_score": 6,
+        "setting": "摘要研究最小延迟问题（MLP），要求为旅行商型问题选择一条访问全部顾客的巡回路线，使各顾客到达时间之和最小；它是弧代价依赖其在路线中位置的时间依赖旅行商问题（TDTSP）的特例。目标与约束细节、规模上限、算例生成方式和动态环境假设等材料未说明。",
+        "tags": [
+          "最小延迟问题",
+          "分支切割定价",
+          "定价问题稀疏化",
+          "ng-memory",
+          "提升子回路消除割",
+          "精确优化",
+          "组合优化"
+        ],
+        "title_zh": "重新审视最小延迟问题的分支切割定价算法",
+        "uncertainty": "仅有标题与摘要，未提供全文，无法确认算法细节、实验基线、运行时间、割平面与定价稀疏化的具体形式，也无法核对实例规模以外的性能证据；研究设定要素如约束、信息假设与环境动态性均未说明。",
+        "why_recommended": "对关注精确优化与学习辅助搜索结合的研究者，该摘要展示了一个在不改变框架的前提下通过组件级改造扩大可精确求解规模的案例，其中的对偶信息自适应稀疏化与标号树结构利用，可作为学习辅助定价或求解器加速机制的参照；但其与柔性作业车间、分布式制造等调度主题距离较远，宜作为相邻方向方法参考而非核心文献。"
+      },
+      "figure_gallery": null,
+      "final_score": 0.5051283960645871,
+      "provenance": {
+        "analyzed_at": "2026-12-25T03:46:33.407712Z",
+        "input_hash": "272da51c3075db37375344c5e68791e0408a79dde37d60bf9c46f469c42611c5",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "The minimum latency problem (MLP) asks for a tour that minimizes the sum of the arrival times at the customers. It is a particular case of the time-dependent traveling salesman problem (TDTSP), in which the cost of an arc depends on its position in the tour. We revisit branch-cut-and-price algorithms for these problems to increase the size of the instances that can be solved exactly: we keep the scheme of previous works, but revise the implementation of its components. In particular, we propose a sparsification of the pricing problems based on dual costs, which adapts to the effort of solving an exact pricing problem; an augmentation of the ng-memories with cycles taken from the labeling tree; and a generalization of the lifted subtour elimination cuts. With these changes, our algorithm proves optimality for all the symmetric TSPLIB instances with up to $202$ locations and pr226, five of them for the first time.",
+          "authors": [
+            "Francisco J. Soulignac"
+          ],
+          "canonical_id": "2612.39929",
+          "categories": [
+            "cs.DS"
+          ],
+          "comment": "23 pages, 1 figure",
+          "pdf_url": "https://arxiv.org/pdf/2612.39929",
+          "published_at": "2026-12-23T20:23:07Z",
+          "source": "arxiv",
+          "title": "Revisiting Branch-Cut-and-Price for the Minimum Latency Problem",
+          "updated_at": "2026-12-23T20:23:07Z",
+          "url": "https://arxiv.org/abs/2612.39929",
+          "version": 1
+        },
+        "rank": 43,
+        "score": {
+          "base_score": 0.42750617466288554,
+          "exploration": 0.75826749922024,
+          "matched_terms": [
+            "traveling salesman"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.7213381506216101,
+          "topic": 0.24905094594400576
+        }
+      },
+      "tier": "explore"
+    },
+    "arxiv:2612.40635:v1": {
+      "analysis": {
+        "analysis": "作者先从问题结构出发刻画“循环顺序何时可直接可行遍历”，并证明对任意取货与交付数量相等的循环顺序，编译操作总能通过重排服务事件返回可行路径，从而把不可行风险从探索阶段移到可证明的构造阶段；在此基础上用载量和位置条件化的转移统计作为学习信号，指导可行解码。",
+        "challenges": [
+          "容量约束使完整订单的可行性依赖前缀载量，任何置换都需重新判定可行性",
+          "载量变化条件下固定边分数无法表达转移价值随载量的变化",
+          "在线探索完整循环顺序与保证容量可行构造之间存在天然冲突",
+          "仅在小规模（N≤50）训练后需零样本迁移到更大规模（N=100/200）与不同空间分布"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "研究问题为单车辆容量受限、可互换单位、全程载量在[0,K]的k-dTSP",
+            "location": "abstract",
+            "quote": "A capacity-\nK\nK\nvehicle must serve every pickup or delivery event exactly once, keep its load between \n0\n0\n and \nK\nK\nthroughout the tour, and minimize travel distance."
+          },
+          {
+            "claim": "方法将顺序探索与容量可行路径构造分离并用路径状态引导搜索",
+            "location": "abstract",
+            "quote": "CARGO (Capacity-Aligned Routing via Generated Orders) separates order exploration from capacity-feasible route construction and uses the resulting route states to guide further search."
+          },
+          {
+            "claim": "编译过程对任意平衡循环顺序返回可行路径",
+            "location": "abstract",
+            "quote": "prove that compilation returns a feasible route for every cyclic order with equal numbers of pickups and deliveries"
+          },
+          {
+            "claim": "仅用N≤50训练可零样本迁移到N=100与200",
+            "location": "abstract",
+            "quote": "CARGO transfers from training at $N\\le 50$ to N=100 and 200 without retraining, outperforms target-size-trained NCO baselines, and retains its quality advantage under spatial distribution shifts."
+          },
+          {
+            "claim": "仅考虑单车辆静态需求且扩展到动态需求与车队是未来工作",
+            "location": "supplied_full_text",
+            "quote": "This study considers a single vehicle transporting interchangeable units under static demand; broader demand distributions and road networks remain to be evaluated."
+          }
+        ],
+        "experiments": [
+          "对比四类神经构造器（AM、POMO、HPN-PDP、CaDA）、三类学习搜索方法（CaR、LRBS、DPDP）、两类近似参考（CapRoute、k-Delivery）以及10/100次预算的修改版LKH-3，所有方法共享服务契约并经统一验证器检查可行性",
+          "在七个合成(N,K)组上CARGO-Standard取得最低学习差距，CARGO-Fast次之，所有学习行均可行；K=5时CARGO差距从N=50的2.146%升至N=200的6.207%，冻结CaDA从9.910%升至32.009%",
+          "仅用N≤50训练，在N=100与200上零样本迁移并超越目标规模训练的POMO与CaDA",
+          "十个(500,40)上海路网案例：CARGO-Standard路长750.5 km/时间99.28 s，CARGO-Fast 848.8 km/4.90 s，POMO 1167.1 km/1.29 s，CaDA 1143.6 km/1.08 s，LKH-10 566.3 km/1184.63 s，全部路径可行",
+          "Fast→Standard在N=200时约降低11–13个百分点差距但运行时间约增加16倍；LKH-100达到更低差距但耗时为Standard的90–1912倍，LKH-10在(200,5)上覆盖不全"
+        ],
+        "first_affiliation": "浙江大学计算机科学与技术学院（Zhejiang University, College of Computer Science and Technology）",
+        "insight": "贡献有效性来自将“服务顺序探索”与“容量可行路径构造”解耦：在无容量约束下生成完整循环顺序以保留短边邻接结构，再由带可行性证明的编译过程将任意平衡循环顺序转为可行路径，随后利用可行候选路径中的载量与位置条件转移统计反过来引导进一步可行解码，从而使学习到的引导能随载量状态变化而不是固定边分数。",
+        "limitations": [
+          "仅考虑单车辆运输可互换单位且需求静态，更广泛的需求分布与路网有待评估",
+          "扩展到动态需求和车队协同需要进一步设计可行性与分配机制"
+        ],
+        "method": [
+          "Explore：在不含车场、不施加容量约束的条件下生成全部服务事件的循环顺序，并用容量感知评分排序",
+          "Compile：将选中的循环顺序转换为可证明可行的路径，必要时重排服务事件；对平衡循环顺序给出可行性证明",
+          "Refine：记录路径中转移及其载量和位置，用条件转移统计引导后续可行解码，硬动作集保证可行性",
+          "训练：用N≤50可行订单做行为克隆，路径策略对学生教师强制保留精确载量状态，循环编码器训练中冻结；教师由POMO式策略加可行后处理（N=50）和修改版LKH-3（N=20）生成",
+          "推理：冻结策略应用于完整实例，通过共享节点参数、相对状态特征、按实例记忆与P_K秩实现跨规模迁移"
+        ],
+        "motivation": "现有神经组合优化求解器存在两类界面局限：自回归构造器在生成时逐步施加容量掩码，无法把“含短边但需重排才能可行”的完整订单作为中间提案；热力图/DP引导方法的边分数按实例一次性计算，无法随车辆载量变化而调整，而载量变化正是k-dTSP可行性结构的核心。",
+        "primary_topic": "容量约束路由的神经组合优化求解",
+        "relation_to_research": "论文直接研究容量约束路由（k-dTSP）的神经组合优化求解，属于智能优化与学习辅助搜索的交叉方向：其“无约束顺序探索—可证明可行构造—载量条件记忆引导”的三阶段机制与本文关注的神经网络辅助搜索、约束可行性保障和公平计算预算评估高度吻合。迁移到柔性作业车间或生产运输协同尚属推测，需要将“载量为 [0,K] 的前缀可行性”替换为对应的资源/时间约束结构并重建可行性证明与状态特征。",
+        "relevance_score": 8,
+        "setting": "研究单车辆静态场景下的k次交付旅行商问题（k-dTSP）：容量为K的车辆从车场空载出发，以可互换的单位执行所有取货/交付服务事件各一次并返回车场，全程载量须保持在[0,K]，目标是最小化行驶距离；服务事件无预指定配对，环境为静态需求，信息假设为已知全部事件位置与距离，材料未说明其他动态或随机因素。",
+        "tags": [
+          "神经组合优化",
+          "容量约束路由",
+          "k-dTSP",
+          "位姿条件解码",
+          "跨规模泛化",
+          "行为克隆",
+          "可行性保证"
+        ],
+        "title_zh": "CARGO：面向k次交付旅行商问题的容量对齐路由生成框架",
+        "uncertainty": "材料为摘要加全文节选，方法细节（网络结构、训练配置、消融表）与配对显著性区间多在补充材料中未提供；通讯作者信息未给出；“首个面向k-dTSP的NCO框架”为作者声明，未独立核实；迁移到生产调度场景存在作者未讨论的推测成分。",
+        "why_recommended": "该工作系统展示了如何在神经求解器中把可行性从逐决策掩码中解耦出来，给出可行的结构性证明，并在严格计算预算与统一验证器下报告解质量、时间与跨规模迁移结果，对关注约束可行性、学习辅助搜索与大模型/智能体式搜索设计的研究者具有直接的方法借鉴价值。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-25T11:44:36.289391+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2612.40635v1",
+        "status": "not_found"
+      },
+      "final_score": 0.7096002410226192,
+      "provenance": {
+        "analyzed_at": "2026-12-25T03:45:21.766713Z",
+        "input_hash": "92a433e28b10cfe7b0eeffc91f852038d1b07cf0ae8d07de9df4d68697b5094a",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "full_text"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Bike-sharing rebalancing requires short routes that move bicycles from surplus to deficit stations without exceeding vehicle capacity. The k-delivery Traveling Salesman Problem (k-dTSP) models this task with interchangeable units. A capacity-K vehicle must serve every pickup or delivery event exactly once, keep its load between 0 and K throughout the tour, and minimize travel distance. Existing neural combinatorial optimization (NCO) solvers typically construct feasible routes one decision at a time or guide search with edge scores computed once per instance. The former enforces capacity during order generation. The latter keeps its edge guidance fixed as vehicle load changes. CARGO (Capacity-Aligned Routing via Generated Orders) separates order exploration from capacity-feasible route construction and uses the resulting route states to guide further search. To our knowledge, it is the first NCO framework tailored to k-dTSP. Explore generates cyclic orders of all service events without a depot or capacity constraints, and ranks them using a capacity-aware score. Compile converts selected cyclic orders into provably feasible routes, reordering service events when necessary. Refine uses load- and position-conditioned transition statistics from these routes to guide further feasible decoding. We characterize when a cyclic order admits direct feasible traversal and prove that compilation returns a feasible route for every cyclic order with equal numbers of pickups and deliveries. Experiments on synthetic k-dTSP instances and a trip-derived Shanghai road-network benchmark show that CARGO achieves the best solution quality among evaluated neural solvers. With N pickups and N deliveries per instance, CARGO transfers from training at $N\\le 50$ to N=100 and 200 without retraining, outperforms target-size-trained NCO baselines, and retains its quality advantage under spatial distribution shifts.",
+          "authors": [
+            "Jiajun He"
+          ],
+          "canonical_id": "2612.40635",
+          "categories": [
+            "cs.LG"
+          ],
+          "comment": "AAMAS 2027 Findings",
+          "pdf_url": "https://arxiv.org/pdf/2612.40635",
+          "published_at": "2026-12-24T09:10:04Z",
+          "source": "arxiv",
+          "title": "CARGO: Capacity-Aligned Routing via Generated Orders for the k-Delivery Traveling Salesman Problem",
+          "updated_at": "2026-12-24T09:10:04Z",
+          "url": "https://arxiv.org/abs/2612.40635",
+          "version": 1
+        },
+        "rank": 5,
+        "score": {
+          "base_score": 0.6356368018593076,
+          "exploration": 0.2825551350062589,
+          "matched_terms": [
+            "combinatorial optimization",
+            "neural combinatorial",
+            "traveling salesman"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.8240729612975177,
+          "topic": 0.6826783754064043
+        }
+      },
+      "tier": "deep_read"
     }
   },
   "schema_version": 1,
-  "updated_at": "2026-12-24T11:58:22.104580+08:00"
+  "updated_at": "2026-12-25T11:44:36.289391+08:00"
 }
