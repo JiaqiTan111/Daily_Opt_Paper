@@ -48297,6 +48297,96 @@
       "reading_scope": "abstract"
     }
   },
+  "586032100dd51eaa5bb195ce46b516ebd214701a3fb725183d254775816a66cc": {
+    "analysis": {
+      "analysis": "材料未说明作者对问题结构的具体形式化分析。从摘要可见，作者基于 GEPA 的帕累托优化机制，引入帕累托感知的候选选择与多样性感知归档来组织候选池前沿，并以 noisy R2、悲观与乐观超体积衡量解集质量，以训练集超体积、归档规模和测试集非支配次数分析归档与泛化表现。",
+      "challenges": [
+        "在准确率与推理成本相互冲突的目标之间有效探索并保留帕累托前沿",
+        "避免候选池前沿中大量冗余提示导致归档臃肿与评估开销上升",
+        "在噪声目标评估（摘要使用 noisy R2 指标）下稳定识别非支配解",
+        "保证所选前沿解在测试数据上的泛化与非支配性",
+        "与依赖模板交叉和改写的成本感知多目标方法竞争"
+      ],
+      "corresponding_authors": [
+        "证据未提供"
+      ],
+      "evidence": [
+        {
+          "claim": "论文将反思式提示优化扩展到多目标设定，针对准确率与推理成本的权衡",
+          "location": "abstract",
+          "quote": "practical optimization often involves competing objectives, such as maximizing task accuracy while minimizing inference cost"
+        },
+        {
+          "claim": "MO-GEPA 依靠反思执行反馈生成变异，而非模板化交叉与改写",
+          "location": "abstract",
+          "quote": "MO-GEPA generates mutations through reflection on execution feedback"
+        },
+        {
+          "claim": "三种 MO-GEPA 变体在六种设定中的五种上优于 MO-CAPO 与 NSGA-II-PO",
+          "location": "abstract",
+          "quote": "all three MO-GEPA variants achieve better noisy R2 (nR2) and optimistic and pessimistic hypervolume than MO-CAPO and NSGA-II-PO in five of six model--dataset settings"
+        },
+        {
+          "claim": "多样性感知归档显著减少保留提示数并基本保持训练集超体积",
+          "location": "abstract",
+          "quote": "The diversity-aware archive retains 36% fewer prompts than the full candidate-pool front while preserving 99.2% of its training-set hypervolume on average."
+        },
+        {
+          "claim": "所选前沿提示在测试集上多保持非支配，优于帕累托变体",
+          "location": "abstract",
+          "quote": "Its selected prompts also remain non-dominated on test data in 12 of 18 runs, compared with 7 for the Pareto-based variant."
+        },
+        {
+          "claim": "从前沿选取最高准确率提示可在接近单目标 GEPA 准确率的同时大幅降低推理成本",
+          "location": "abstract",
+          "quote": "selecting the highest-accuracy prompt from each front achieves accuracy within 0.03 of single-objective GEPA at 2.3-9.2x lower inference cost"
+        }
+      ],
+      "experiments": [
+        "在三个任务、两个开放权重模型（共六种模型-数据集设定）上评估三种 MO-GEPA 变体",
+        "三种变体在六种设定中的五种上，noisy R2 与乐观、悲观超体积优于 MO-CAPO 与 NSGA-II-PO",
+        "多样性感知归档相较完整候选池前沿平均保留少 36% 的提示，同时保留其训练集超体积的 99.2%",
+        "所选提示在 18 次运行中有 12 次在测试数据上保持非支配，而帕累托变体为 7 次",
+        "从前沿中选取最高准确率提示时，准确率与单目标 GEPA 相差在 0.03 以内，推理成本低 2.3-9.2 倍",
+        "摘要未给出具体任务、模型名称、实例规模、运行时间或训练开销与公平计算预算的详细对照"
+      ],
+      "first_affiliation": "证据未提供",
+      "insight": "作者的核心洞察是：在多目标提示优化中，反思式变异能基于执行反馈生成有针对性的新提示，而保留解集多样性关系到能否发现并维持不同权衡区间的帕累托解。多样性感知归档通过压缩候选池前沿中冗余提示，在显著减少提示数量的同时基本保持训练集超体积，从而降低前端解集的冗余与训练开销，并提升测试集上解的非支配保持能力。",
+      "limitations": [
+        "材料未说明作者明确陈述的局限；摘要未报告计算预算对齐、跨任务泛化之外的局限或失败案例。"
+      ],
+      "method": [
+        "在 GEPA 的帕累托优化框架上扩展多目标版本 MO-GEPA",
+        "通过帕累托感知的候选选择从候选池中筛选用于后续演化的提示",
+        "设置多样性感知归档以发现并保留互不相同的准确率-成本权衡解",
+        "通过基于执行反馈的反思生成提示变异，而非采用模板化交叉与改写（与 MO-CAPO 对比）",
+        "评估采用 noisy R2 以及乐观、悲观超体积指标，并对训练集和测试集前沿行为分别分析"
+      ],
+      "motivation": "大语言模型对提示设计高度敏感，已有反思式提示优化方法（如 GEPA）能通过自然语言反思诊断失败并产生提示变异，但实际优化中往往存在相互竞争的目标，例如同时提升任务准确率与降低推理成本。作者希望将这类反思式演化扩展到多目标场景，以获得紧凑且可实际使用的准确率-成本权衡解集，而不依赖模板化交叉与改写。",
+      "primary_topic": "基于大语言模型反思式演化的提示词多目标优化（准确率-推理成本权衡）",
+      "relation_to_research": "论文属于大模型驱动的自动优化（AI4OR 中的学习辅助搜索方向），具体是提示词文本上的多目标演化搜索，而非生产调度或组合优化问题的求解。其帕累托感知选择、多样性归档与超体积评估机制在概念上可为智能制造中的多目标调度（如完工时间-能耗-成本权衡）提供迁移思路，但这是推测：迁移需要将提示候选替换为调度解表示，并设计适合调度约束的变异算子、可行性修复与目标评估方式，且摘要未提供任何调度领域证据。",
+      "relevance_score": 4,
+      "setting": "论文研究在大语言模型提示词设计中，如何在最大化任务准确率的同时最小化推理成本这一多目标设定下自动优化提示词。决策对象是提示词文本候选及其所构成的多目标解集，目标为在准确率与成本之间发现并保留互不支配的权衡解；执行反馈用于驱动反思式变异。摘要提到在三个任务和两个开放权重模型上评估，未说明具体任务、模型、候选数量或成本计量方式，也未说明静态或动态环境。",
+      "tags": [
+        "大模型提示优化",
+        "反思式演化",
+        "多目标优化",
+        "帕累托前沿",
+        "多样性归档",
+        "超体积"
+      ],
+      "title_zh": "MO-GEPA：反思式文本演化中的帕累托感知多目标搜索",
+      "uncertainty": "仅基于标题与摘要，缺少全文，无法核实 MO-GEPA 的具体算法细节、三种变体的差异、训练与推理计算预算的公平性、目标任务与成本度量方式以及统计显著性；作者未讨论任何与调度或组合优化问题的直接联系，因此相关性评分限于相邻方向。",
+      "why_recommended": "对于关注学习辅助搜索与多目标权衡机制的研究者，本文提供了一个将反思式演化搜索与帕累托归档结合的清晰案例，其多样性归档压缩前沿、平衡解集规模与超体积的做法，以及用训练/测试集非支配性检验泛化的评估设计，对多目标智能优化中的解集管理有方法借鉴价值。但因其应用对象是提示词而非生产调度问题，且大模型反思式变异与调度搜索结构差异较大，故相关性定位于弱相关的相邻方向。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-26T03:43:37.085485Z",
+      "input_hash": "192aab282684941f0c1e82ed4d49f12f91f15893cc6a64d5f7b5cf9ef5d88b46",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "abstract"
+    }
+  },
   "58818375eed430b3a77181434681b11c3b20707eccaf1c8b16571021019e3fc5": {
     "analysis": {
       "analysis": "作者利用理论参数空间的结构，将其建模为强化学习智能体与现象学工具套件之间的博弈式交互：智能体通过游戏式探索学习哪些高维参数区域在约束子集下未被排除；随后用已建立工具计算的可观测量构建决策树，以分离强化学习找到的区域，并把仍有简并的区域交给一组LLM智能体竞争生成特征。材料未说明作者如何推导下界或进行更形式化的问题分解。",
@@ -63125,6 +63215,102 @@
       "reading_scope": "abstract"
     }
   },
+  "744b34c811bc0f942db05cb2c8041595d317c5a96a0566a0a0499bc8d6f2d88a": {
+    "analysis": {
+      "analysis": "作者从Hölder连续性与近端模型出发，构造以噪声水平ρ为尺度的一阶临界性度量——全空间近端梯度步乘以正则化参数，并证明其在光滑无约束情形退化为常用度量。复杂度分析以最小Hölder指数β为参数，通过逐步累积模型近似误差与线搜索充分下降条件，证明迭代数上界为O(ε^{-(β+1)/β})，并论证该阶与标量及多目标情形下已知Hölder/Lipschitz复杂度的阶一致。对块分解失效情形，通过全空间步的分析补足全局收敛论证，同时说明该步给出停止检验。实验分析侧重于在固定线搜索条件下对比块步与全空间近端梯度步的工作量差异。",
+      "challenges": [
+        "多目标情形下块坐标Pareto驻点与全局Pareto驻点不等价，需要额外的全局化机制避免错误收敛",
+        "各目标Hölder指数β_i互不相同，需对最弱指数β统一给出复杂度界",
+        "Hölder常数未知，需设计无参数线搜索",
+        "梯度仅Hölder连续时非光滑项与凸约束的复合处理",
+        "每步最小化多个目标正则化模型的最大值，单步子问题的求解与目标评估次数控制"
+      ],
+      "corresponding_authors": [
+        "证据未提供"
+      ],
+      "evidence": [
+        {
+          "claim": "问题为由Hölder连续可微函数与非必然可微的适当下半连续凸函数之和构成的复合多目标优化，并允许凸约束",
+          "location": "abstract",
+          "quote": "each objective function is the sum of a continuously differentiable function, whose gradient is H\\\"older continuous with an exponent that may differ among the objectives, and a proper, lower semicontinuous, convex function, not necessarily differentiable, which allows convex constraints."
+        },
+        {
+          "claim": "每步仅对单个变量块计算步长，通过最小化目标正则化模型的最大值，并配合不知Hölder常数的Armijo型线搜索",
+          "location": "abstract",
+          "quote": "At each iteration, the method computes a step on a single block of variables by minimizing the maximum of regularized models of the objectives, followed by an Armijo-type line search that requires no knowledge of the H\\\"older constants."
+        },
+        {
+          "claim": "多目标下逐块Pareto临界性不蕴含全局Pareto临界性，因此当所有块步都小时执行全空间步，并由该步给出停止检验",
+          "location": "abstract",
+          "quote": "Since, in the multiobjective setting, Pareto criticality with respect to every block does not imply Pareto criticality, the method resorts to a full-space step whenever all block steps are small, and this step also provides the stopping test."
+        },
+        {
+          "claim": "方法至多经O(ε^{-(β+1)/β})次迭代找到ε-Pareto临界点，β为各目标中最小的Hölder指数",
+          "location": "abstract",
+          "quote": "We prove that the method finds an $\\varepsilon$-Pareto critical point in at most $O(\\varepsilon^{-(\\beta+1)/\\beta})$ iterations, where $\\beta$ is the smallest H\\\"older exponent among the objectives."
+        },
+        {
+          "claim": "以正则化参数缩放的全空间近端梯度步范数作为临界性度量，在光滑无约束情形下退化为常用度量",
+          "location": "abstract",
+          "quote": "Our measure, the norm of the full-space proximal gradient step scaled by the regularization parameter, reduces to the usual one in the smooth unconstrained case."
+        },
+        {
+          "claim": "数值实验针对最高5000变量的含盒约束与ℓ1项的复合问题，每迭代约需两次目标评估",
+          "location": "abstract",
+          "quote": "Numerical experiments on composite problems with up to 5000 variables, with box constraints and $\\ell_1$ terms, show that the method reaches $\\varepsilon$-Pareto critical points with about two objective evaluations per iteration"
+        },
+        {
+          "claim": "在变量耦合的回归问题上工作量少于同线搜索的多目标近端梯度方法，尤其在梯度仅Hölder连续时，但在可分离问题上无增益",
+          "location": "abstract",
+          "quote": "compared with the multiobjective proximal gradient method with the same line search, it requires less work on regression problems that couple the variables, especially when the gradients are only H\\\"older continuous, and brings no gain on separable problems."
+        }
+      ],
+      "experiments": [
+        "数值实验针对含盒约束与ℓ1项的复合问题，规模最高达5000变量",
+        "方法达到ε-Pareto临界点，每迭代约需两次目标函数评估",
+        "与使用相同线搜索的多目标近端梯度方法相比，在变量耦合的回归问题上所需工作量更少，尤其在梯度仅Hölder连续时",
+        "在可分离问题上相对该方法没有增益",
+        "摘要未提供具体测试实例名称、基线之外的对比方法、运行时间、训练开销数值、约束可行性统计与消融实验细节"
+      ],
+      "first_affiliation": "证据未提供",
+      "insight": "核心洞察有两点。其一，在多目标设定下，逐个块满足Pareto临界性并不蕴含全局Pareto临界性，因此纯块坐标方案会停在伪驻点；作者通过“所有块步长都小时切换到全空间近端梯度步”来弥合这一差距，并用该全空间步的尺度作为临界性度量与停止准则，使块分解的效率与全局收敛保证得以兼得。其二，采用仅基于函数值的Armijo型线搜索免除对Hölder常数的先验依赖，同时用各目标正则化模型的最大值构造单块子问题，使最差（最小）Hölder指数β自然进入复杂度界，从而在统一框架下复现Lipschitz与Hölder两种情形的已知复杂度。",
+      "limitations": [
+        "在可分离问题上相较于多目标近端梯度方法没有带来增益",
+        "摘要未陈述其他明确局限；材料未说明"
+      ],
+      "method": [
+        "将变量划分为若干块；每次迭代仅对单个块求解子问题，最小化各目标正则化模型的最大值",
+        "采用Armijo型线搜索保证下降，且线搜索不使用Hölder常数先验知识",
+        "各目标使用与其自身Hölder指数对应的正则化模型，允许β_i各不相同",
+        "当所有块步均小时，执行全空间近端梯度步作为全局化步骤，并以全空间近端梯度步尺度（乘正则化参数）作为Pareto临界性度量与停止检验",
+        "理论上以最小的Hölder指数β给出O(ε^{-(β+1)/β})迭代复杂度界"
+      ],
+      "motivation": "现有标量与多目标一阶方法的复杂度结果多建立在Lipschitz光滑或有已知光滑参数的假设上，而实际复合问题常只有较低阶的Hölder光滑性，且各目标的光滑程度可能不同。作者希望在不需知晓Hölder常数的前提下，利用块坐标分解降低单步计算与目标评估开销，并给出与已有标量、多目标结果同阶的复杂度保证。",
+      "primary_topic": "Hölder光滑条件下含非光滑凸项与凸约束的复合多目标优化的一阶块坐标下降算法及复杂度分析",
+      "relation_to_research": "论文本身是确定性复合多目标优化的算法与复杂度研究，不涉及神经网络、强化学习、智能体或生产调度对象，属于AI4OR之外的连续优化理论工具。其可能的研究价值在于：当前研究关注的多目标约束优化、能效与多目标权衡可用多目标Pareto临界性度量与Hölder级收敛保证作为求解器层面的理论参照。若将块坐标结构与“块步小则升级为全空间步”的全局化思想迁移到多目标生产调度或资源分配，需要满足：子问题可分解为变量块、各块子问题可高效求解、目标具可计算的（近）梯度结构，且调度中的离散决策需先做连续松弛——这些均为推测，需结合离散调度结构另行验证；论文并未做此类实验或声称此类推广。",
+      "relevance_score": 4,
+      "setting": "该论文研究一类复合多目标优化问题：每个目标函数由一个连续可微、梯度满足Hölder连续且各目标的指数可不同的函数，加上一个非必然可微的适当下半连续凸函数构成，后者允许表达凸约束（摘要提到盒约束与ℓ1项）。决策变量被划分为若干块，目标是寻找ε-Pareto临界点；关键约束是梯度仅具程度不等的Hölder连续性且Hölder常数未知，以及存在非光滑凸项与凸约束。信息假设为可计算目标与梯度但不知光滑常数；环境为静态确定性优化问题，摘要未涉及动态扰动或在线场景。",
+      "tags": [
+        "多目标优化",
+        "块坐标下降",
+        "近端算法",
+        "Hölder光滑",
+        "非光滑凸正则",
+        "复杂度分析",
+        "Pareto临界点"
+      ],
+      "title_zh": "Hölder条件下复合多目标优化的近端块坐标下降方法",
+      "uncertainty": "仅有标题与摘要，未获得全文，因此对子问题的具体求解方式、线搜索细节、实验实例集合与可行性验证、以及作者对局限的完整陈述均无法确认；相关性评分基于“通用多目标优化理论工具、与智能优化与调度无直接方法耦合”的判断，若后续发现其块坐标框架可低成本嵌入调度模型，相关性可能上调至6左右。",
+      "why_recommended": "对做多目标优化与学习辅助搜索的研究者，本文将“块坐标分解 + 全局化步”用于多目标情形的思路、无Hölder常数的Armijo线搜索，以及以全空间近端梯度步为临界性度量的设计，可作为多目标求解器设计、停止准则设定与复杂度论证的参考。其复杂度的阶与已知标量、多目标结果一致的论证方式，也便于在公平复杂度/计算预算的框架下讨论算法优劣。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-26T03:43:50.233640Z",
+      "input_hash": "dd0d7620a8038198d094989f301dd7d160d45aa6deb0737cb4a6187acb7309c5",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "abstract"
+    }
+  },
   "74ab9a557783495480a541510696f33767edc8415b3773c47f3e3625d816c4d1": {
     "analysis": {
       "analysis": "作者通过把 CMA-ES 抽象为十四个可互换模块与超过一千四百万种可能实例的组件化架构来分析问题，并对矩阵自适应机制在 BBOB 基准上进行计算成本与优化性能的系统对比，还使用 SMAC 在单个 BBOB 函数上进行自动化配置以特化算法变体。",
@@ -75752,6 +75938,89 @@
       "reading_scope": "abstract"
     }
   },
+  "89d46e70f71d37faea73db9197133d613cd0bc44d9e7f5d70a945504ce06afa6": {
+    "analysis": {
+      "analysis": "作者将问题表述为平方电网交换量最小化的调度问题，以滚动时域混合整数二次规划（MIQP）构造含预测器、持续性预测与完美信息三类基准，并把在线凸学习作为基于反馈的轻量控制器进行对照；通过改变基础发电容量、电池容量、小时内波动性、预测精度和更新频率开展敏感性实验，并利用无储能实验分离出完美信息基准优势的来源（事后电池调度）。更细的问题结构分析与推导材料未说明。",
+      "challenges": [
+        "运行条件不确定且负载在小时内快速波动，预测难以精确",
+        "预测-再优化控制器需重复求解优化问题，部署与计算开销高",
+        "需在不使用预测信息的条件下仍能有效利用电池在盈余/缺额交替时段的调节能力",
+        "需在公平条件下与强基准（含完美信息滚动时域MIQP）比较"
+      ],
+      "corresponding_authors": [
+        "证据未提供"
+      ],
+      "evidence": [
+        {
+          "claim": "在线凸学习是一种无需预测、可频繁更新的轻量反馈式方法",
+          "location": "abstract",
+          "quote": "online convex learning (OCL), a lightweight feedback-based approach that does not require forecasts and supports frequent updates as a competitive alternative"
+        },
+        {
+          "claim": "以平方电网交换最小化作为自消纳最大化的代理目标，并与三类基准比较",
+          "location": "abstract",
+          "quote": "benchmarked against forecaster-based, persistence-based, and perfect-information rolling-horizon mixed-integer quadratic programming (MIQP) controllers for squared grid-exchange minimization as a proxy for self-consumption maximization"
+        },
+        {
+          "claim": "实验变化基础发电容量、电池容量、小时内波动性、预测精度与更新频率",
+          "location": "abstract",
+          "quote": "Experiments vary base power generation, battery sizing, within-hour variability, forecast accuracy, and update frequency"
+        },
+        {
+          "claim": "完美信息基准的优势主要来自事后电池调度",
+          "location": "abstract",
+          "quote": "OCL's superior performance in experiments without storage indicates that the advantage of the perfect-information benchmark stems mainly from scheduling the battery with hindsight"
+        }
+      ],
+      "experiments": [
+        "基准：基于预测器的MIQP、持续性预测控制器、完美信息滚动时域MIQP",
+        "数据：校园需求与光伏数据，以及由住宅能耗和GPU功率测量派生的小时内波动的合成AI数据中心推理/训练负载",
+        "OCL在校园需求上当基础发电容量达到净需求中位数时与基于预测器的MIQP持平或更优",
+        "OCL在AI推理需求上于多数测试范围内与基于预测器的MIQP持平或更优，在AI训练需求上与之相当",
+        "更频繁的反馈改善了OCL对短期波动的响应",
+        "无储能实验中OCL表现更优，表明完美信息基准的优势主要来自事后电池调度",
+        "摘要未给出具体数值结果、运行时间、训练开销、公平计算预算与系统消融的细节"
+      ],
+      "first_affiliation": "证据未提供",
+      "insight": "优势并非来自更复杂的模型，而是来自在线凸学习以低成本反馈快速跟踪盈余与缺额交替出现的时段，从而抓住电池动作显著降低电网交换的机会；同时，无储能时完美信息基准的优势消失，说明该基准的优势主要来自事后（hindsight）电池调度，而非预测本身带来的价值。",
+      "limitations": [
+        "材料未说明（摘要未明确陈述算法局限）"
+      ],
+      "method": [
+        "采用在线凸学习（OCL）作为仅依赖反馈、无需预测的控制器，支持频繁更新",
+        "以平方电网交换最小化作为自消纳最大化的代理目标进行建模",
+        "构造基于预测器的滚动时域MIQP控制器作为主要基准",
+        "构造持续性预测基准与完美信息滚动时域MIQP基准作对照",
+        "使用校园需求与光伏数据，并基于住宅能耗与GPU功率测量派生出小时内的合成AI数据中心推理与训练负载",
+        "通过系统改变基础发电容量、电池容量、小时内波动性、预测精度与更新频率进行敏感性分析",
+        "通过无储能实验识别完美信息基准优势的来源"
+      ],
+      "motivation": "基于“预测-再优化”的控制器部署成本高，依赖预测且需反复求解优化问题，作者因此考察无需预测、可频繁更新的轻量反馈式在线凸学习是否可作为有竞争力的替代方案。",
+      "primary_topic": "不确定性条件下微电网发电与储能调度的无预测在线学习控制",
+      "relation_to_research": "论文事实：该工作属于不确定性下的能源调度优化，采用在线凸学习替代预测-再优化流程，并与滚动时域MIQP对比，涉及约束下的发电与储能决策与反馈式学习控制。迁移设想（推测）：其无需预测、可频繁更新的反馈控制思路可能为生产调度中面对需求或设备状态不确定、且在线重优化成本高的场景提供参考，但迁移需要将电网交换目标替换为调度目标函数（如拖期、能耗），并处理离散决策与约束可行性的映射，其有效性需在该领域重新验证。",
+      "relevance_score": 6,
+      "setting": "研究校园微电网与含可调度发电的AI数据中心微电网中的局部发电机与电池储能调度问题，决策对象为发电机出力与电池充放电动作，目标是最小化平方电网交换量（作为自消纳最大化的代理目标），运行条件存在不确定性且负载具有小时内波动。信息假设为控制器不需要预测信息、仅依赖反馈；研究同时考察有预测器、持续性预测、完美信息滚动时域MIQP等对照设定，并在校园负荷/光伏数据与合成AI数据中心推理、训练负载上评估，变化基础发电容量、电池容量、小时内波动性、预测精度与更新频率，静态与动态环境的区分材料未明确说明。",
+      "tags": [
+        "在线凸学习",
+        "微电网调度",
+        "储能调度",
+        "无预测控制",
+        "MIQP",
+        "滚动时域优化",
+        "AI数据中心负载"
+      ],
+      "title_zh": "面向校园与AI数据中心微电网的无预测能源管理：基于在线凸学习的案例论证",
+      "uncertainty": "仅基于标题与摘要，未提供全文，因此方法的具体数学形式、实验规模、数值结果、运行时间与公平计算预算均无法核实；相关性评为6，因为该文是能源调度领域，与生产调度属于相邻方向，但反馈式在线控制与基准诊断思路存在明确迁移路径。",
+      "why_recommended": "该文提供了一个清晰的对照实验框架：用完美信息基准与无储能实验分离“预测价值”和“事后电池调度价值”，并系统考察更新频率与波动性，这种诊断式实验设计与对反复求解优化问题计算开销的关注，对AI4OR中学习辅助搜索与在线调度的公平比较有借鉴意义。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-26T03:43:28.602850Z",
+      "input_hash": "971aa57822516445b1aa4672482b6876313bd6515025f20dbd50537913480462",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "abstract"
+    }
+  },
   "89f218802248bd6fbc05143e1ed79a1d20cce21c8ce7f8b326502eb86684947d": {
     "analysis": {
       "analysis": "作者利用问题性质，将MINLP精确线性化，并设计定制列生成算法。子问题转化为具有资源约束的基本最短路变体，但其目标非线性非加性，为此开发了定制支配与剪枝策略以处理搜索，从而有效求解指数级变量问题。",
@@ -76320,6 +76589,94 @@
       "model": "deepseek-v4-flash",
       "prompt_version": "optimization-analysis-v1",
       "reading_scope": "full_text"
+    }
+  },
+  "8b2f851055be3212372b7de7c518f84a1fa7f0dcffc5af4b923edcf7b166a645": {
+    "analysis": {
+      "analysis": "作者利用真实城市路网中的浮动车数据学习三类交通不确定性结构：时变行驶时间模式、其波动性以及不同道路间交通时间波动的相关性，再将其嵌入学习增强的自适应大邻域搜索，以联合优化车辆路径、充电站访问和出发时间，并进一步考察相邻停靠点之间的物理路径选择。可靠性通过客户迟到和路径不可行性评估；通过保持车辆路径固定来比较独立路径选择与路径感知路径选择，从而分析交通信息的利用方式如何影响成本与电池可行性。",
+      "challenges": [
+        "交通行驶时间波动与客户时间窗、电池约束和充电作业相互耦合，导致局部路径或时刻决策可能引发全局不可行。",
+        "更丰富的交通表示不一定带来更好的运行结果，需要区分对决策真正有价值的交通不确定性特征。",
+        "物理路径选择、充电站访问、车辆路径和出发时间存在多层决策，信息纳入的时机与决策自由度会影响其价值。",
+        "可靠性不能仅以成本衡量，还需评估迟到和电池导致的路径不可行。",
+        "历史数据学习的规律需在未见交通日上进行外推验证，且同日补充信息可能只带来有限边际收益。"
+      ],
+      "corresponding_authors": [
+        "证据未提供"
+      ],
+      "evidence": [
+        {
+          "claim": "论文研究交通不确定性下的电动汽车路径与充电决策，并联合优化路径、充电站访问和出发时间。",
+          "location": "abstract",
+          "quote": "We incorporate this information into a learning-enhanced adaptive large neighborhood search (ALNS) that optimizes vehicle routes, charging-station visits, and departure times, and further investigate physical path selection between consecutive stops."
+        },
+        {
+          "claim": "学习得到的不确定性信息在样本外评估中显著降低了不可行路线比例。",
+          "location": "abstract",
+          "quote": "Out-of-sample evaluation on seven unseen traffic days shows that learned uncertainty reduces the infeasible-route rate from 9.56% to 2.02%, compared with mean-based planning with optimized departure times."
+        },
+        {
+          "claim": "独立按历史均值选择物理路径会降低行驶成本，但增加电池相关不可行性，说明信息利用方式影响运行可靠性。",
+          "location": "abstract",
+          "quote": "When vehicle routes are held fixed, selecting road-network paths between consecutive stops independently based on historical mean costs reduces travel costs but increases battery-related route infeasibility."
+        },
+        {
+          "claim": "路径感知的物理路径选择相对自由流最短路径基线降低了惩罚运行损失。",
+          "location": "abstract",
+          "quote": "In contrast, route-aware path selection reduces penalized operational loss by 4.8% relative to the free-flow shortest-path baseline."
+        },
+        {
+          "claim": "论文强调交通学习的运行价值取决于如何将信息用于路径决策，而不只取决于学习了什么。",
+          "location": "abstract",
+          "quote": "The results highlight that the operational value of traffic learning depends not only on what is learned, but also on how that information is used in routing decisions."
+        }
+      ],
+      "experiments": [
+        "使用真实城市路网浮动车数据，并在七个未见交通日上进行样本外评估。",
+        "与采用优化出发时间的均值规划相比，学习不确定性将通过车辆路径的不可行率从9.56%降至2.02%。",
+        "当车辆路径固定时，基于历史平均成本独立选择相邻停靠点间道路路径可降低行驶成本，但会增加电池相关的路径不可行性。",
+        "路径感知的物理路径选择相对于自由流最短路径基线将惩罚后的运行损失降低4.8%。",
+        "同日额外交通信息仅带来有限的进一步改进。",
+        "摘要未说明基线数量、实例规模、训练开销、具体运行时间、公平计算预算、消融实验或跨更大范围的泛化结果。"
+      ],
+      "first_affiliation": "证据未提供",
+      "insight": "交通学习的运行价值并不只取决于预测或表示得更精细，还取决于信息是否与路径、充电及出发时间等决策结构相匹配。若只按历史均值独立选择道路路径，可能降低行驶成本却提高电池相关不可行性；相反，将路径选择与路径规划状态相协调，才能把不确定性信息转化为更可靠、惩罚损失更低的运行方案。",
+      "limitations": [
+        "同日额外交通信息相对于已有时变学习信息只提供有限的进一步改进。",
+        "摘要未系统说明模型或学习增强ALNS的可扩展性、训练成本以及外部路网或时间段上的泛化局限；这些方面材料未说明。"
+      ],
+      "method": [
+        "从真实城市道路网络的浮动车数据中学习时变行驶时间模式、行驶时间波动性以及跨道路的交通时间波动相关性。",
+        "将学习得到的交通不确定性信息纳入学习增强的自适应大邻域搜索，用于优化车辆路径、充电站访问和出发时间。",
+        "进一步研究连续停靠点之间的物理路径选择，并比较仅依据历史平均成本独立选择路径与路径感知选择两类方式。",
+        "以客户迟到和路线不可行性作为可靠性评价指标，并在未见交通日上进行样本外评估。",
+        "比较以均值规划配合优化出发时间、自由流最短路径基线以及纳入同日额外交通信息等情形，以分析学习内容和信息使用阶段的价值。"
+      ],
+      "motivation": "交通时间波动会同时影响客户时间窗、电池状态与充电安排，而历史交通数据虽可提高路径可靠性，更丰富或更精细的交通表示却未必自动转化为更好的运行决策。因此论文试图识别哪些交通不确定性特征值得学习，以及这些信息在何种决策灵活性和规划阶段下才真正有价值。",
+      "primary_topic": "学习增强型电动汽车路径规划与充电调度",
+      "relation_to_research": "论文属于学习增强型组合优化与城市车辆调度，直接连接神经网络或数据驱动信息学习、搜索算法和带时间窗及资源约束的路径优化，但与重点关注的柔性作业车间、流水车间或分布式生产调度没有直接对应。其可迁移的核心是分析“学习什么信息”以及“信息如何在搜索和决策层级中使用”；推测若要迁移到生产调度，需要把交通不确定性替换为加工时间、设备故障或运输时间等不确定性，并验证学习到的波动与相关性是否能在调度搜索、机器分配和开工时间决策中形成稳定的可行性与质量收益。",
+      "relevance_score": 6,
+      "setting": "论文研究城市道路网络中的电动汽车路径规划与充电问题：决策对象包括车辆路径、充电站访问和出发时间，近期还涉及相邻停靠点之间的物理路径选择；目标是在存在交通不确定性时降低客户迟到和路径不可行风险并控制运行成本；关键约束包括客户时间窗、电池约束与充电作业；信息假设为可利用历史浮动车交通数据学习时变行驶时间模式、波动性及其跨道路相关性，并在规划中纳入这些信息；动态环境为交通系统的同一日内变化，摘要讨论了在规划不同阶段纳入交通信息以及补充同日交通信息时的效果。",
+      "tags": [
+        "电动汽车路径规划",
+        "交通不确定性",
+        "自适应大邻域搜索",
+        "学习增强优化",
+        "充电站选择",
+        "需求时间窗",
+        "电池约束",
+        "路径选择"
+      ],
+      "title_zh": "电动汽车路径规划与充电中学习交通信息的运行价值",
+      "uncertainty": "仅提供标题与摘要，无法核实学习模型结构、ALNS中的具体学习增强方式、目标函数与惩罚参数、充电建模、实例规模、计算预算及消融细节，因此不能判断算法在更大规模问题上的表现，也无法确认实现可复现性。",
+      "why_recommended": "该论文提供了一个有价值的方法论视角：学习信息本身不是目标，必须与搜索、路径选择和出发时间等决策结构协同，且应以不可行率和惩罚运行损失而不仅是预测误差评价。这对智能优化中同时关注约束可行性、解质量和信息使用机制的博士生具有参考价值；但由于问题域是电动汽车路径与充电，而非生产调度，适合作为相邻领域的方法迁移参考，而非核心基线段落。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-26T03:43:45.177276Z",
+      "input_hash": "909974c4af18b15fac24376e105c53b0cc8571338cbac518a58cd092aaf93e1a",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "abstract"
     }
   },
   "8b34503ba83caca9cc294678b8e197ec95dd181b10c9dc555cbfae47ffc18089": {
@@ -81999,6 +82356,88 @@
       "reading_scope": "full_text"
     }
   },
+  "944c67171fc5c7975f1d93fdfa86364ee0e33d8213aed86973fe73434e6d3023": {
+    "analysis": {
+      "analysis": "作者从展开训练的内存瓶颈出发，把优化器参数的学习分解为逐次迭代的贪心训练；利用Fenchel–Young损失构造每次迭代的凸训练问题，并证明训练迭代线性收敛到各训练问题的最优解（受参考解精度影响）。摘要未说明如何具体利用PET重建问题的结构（如系统矩阵或图表示），材料未说明。",
+      "challenges": [
+        "展开式训练需要存储所有迭代的中间量，内存随迭代数增长，三维PET下数百次迭代不可行",
+        "预处理矩阵与步长人工选取，未必最优",
+        "既有贪心学习优化仅适用于光滑问题上的确定性方法，需扩展到随机方法与凸约束",
+        "需保证逐次迭代训练问题的凸性与训练迭代的收敛性"
+      ],
+      "corresponding_authors": [
+        "证据未提供"
+      ],
+      "evidence": [
+        {
+          "claim": "人工选取的预处理矩阵和步长未必最优，作者改为从数据中学习迭代相关的预处理矩阵",
+          "location": "abstract",
+          "quote": "their preconditioners and step sizes are chosen by hand and need not be optimal. We instead learn iteration-dependent preconditioners from data."
+        },
+        {
+          "claim": "展开训练的内存随迭代次数增长，使三维PET上数百次迭代的训练不可行",
+          "location": "abstract",
+          "quote": "Its memory grows with the number of iterations, which makes training over hundreds of iterations infeasible for three-dimensional PET."
+        },
+        {
+          "claim": "贪心学习优化逐次学习参数，内存与迭代数无关",
+          "location": "abstract",
+          "quote": "Greedy learning-to-optimize avoids this by learning the parameters one iteration at a time, with memory independent of the number of iterations"
+        },
+        {
+          "claim": "作者将贪心学习优化扩展到带凸约束的随机方法，并给出凸性与线性收敛的证明",
+          "location": "abstract",
+          "quote": "We extend it to stochastic methods with convex constraints, such as nonnegativity. A Fenchel--Young loss makes the training problem of each iteration convex, and we prove that the training iterates converge linearly to the minimizers of the training problems"
+        },
+        {
+          "claim": "在PETRIC1和PETRIC2体模数据上，达到相同精度时所学方法比PETRIC2冠军少2至5倍epoch、少约2至3.5倍时间",
+          "location": "abstract",
+          "quote": "To reach the same accuracy, the thresholds of the challenges, the learned method needs 2 to 5 times fewer epochs, and about 2 to 3.5 times less time, than the winner of PETRIC2."
+        }
+      ],
+      "experiments": [
+        "训练数据由Positrigo NeuroLF脑部扫描仪的几何模拟生成",
+        "测试集为PET Rapid Image Reconstruction Challenges（PETRIC1与PETRIC2）的六个体模数据集",
+        "在达到相同精度、满足挑战阈值时，所学方法相比PETRIC2冠军需要少2至5倍的epoch、约少2至3.5倍的时间",
+        "摘要未给出与挑战冠军之外的其他基线对比、内存消耗数值、不同体模上的分项结果或消融实验，材料未说明"
+      ],
+      "first_affiliation": "证据未提供",
+      "insight": "将学习优化器的训练由整体展开改为逐次迭代的贪心学习，使每次迭代的训练问题独立且内存不随迭代数增长；引入Fenchel–Young损失使每次迭代的训练问题成为凸问题，从而可以获得理论上的线性收敛保证，并使该贪心框架能够推广到带凸约束的随机方法。",
+      "limitations": [
+        "材料未说明"
+      ],
+      "method": [
+        "以预处理随机方差缩减梯度法为优化器骨架，学习随迭代变化的预条件矩阵，替代人工选取的预条件矩阵与步长",
+        "采用贪心学习优化：逐次迭代学习参数，使内存开销与迭代次数无关",
+        "将贪心框架扩展到带凸约束（如非负性）的随机方法",
+        "使用Fenchel–Young损失使每次迭代的训练问题成为凸问题，并证明训练迭代线性收敛到训练问题的最优解",
+        "在按Positrigo NeuroLF脑部扫描仪几何模拟的数据上训练，并在PETRIC1和PETRIC2的六个体模数据集上测试"
+      ],
+      "motivation": "预处理随机方差缩减梯度法是PET惩罚似然重建的快速算法，但预处理矩阵和步长需要人工选取且未必最优；而用展开法端到端训练需要反向传播所有迭代，内存随迭代次数增长，使三维PET上训练数百次迭代不可行。作者希望在不依赖与迭代次数成正比的内存开销的情况下，从数据中学习迭代相关的预条件矩阵。",
+      "primary_topic": "基于贪心学习优化的随机方差缩减梯度方法及其在PET重建中的应用",
+      "relation_to_research": "论文核心属于学习优化（learning to optimize）与随机优化理论，研究对象是医学图像重建，而非智能优化、生产调度或神经网络辅助的组合优化求解，因此相关性较弱。其贪心逐次迭代学习、内存不随迭代数增长，以及通过损失设计获得凸性与收敛保证的思路，推测可迁移到大规模迭代求解器（如带约束的随机梯度类或原始-对偶类方法）的参数学习中；但迁移到生产调度问题需要重新定义可学习的预处理/步长参数、构造合适的损失函数并处理调度问题的组合与约束结构，摘要没有涉及任何调度实验或迁移验证。",
+      "relevance_score": 4,
+      "setting": "论文研究带惩罚似然的PET图像重建，决策对象是迭代优化过程中随迭代变化的预条件矩阵与学习到的优化参数；目标是在满足非负性等凸约束的前提下学习加速重建的优化器；信息假设是从模拟数据中学习参数，并在真实挑战基准的体模数据上测试；环境包含预处理随机方差缩减梯度法、三维PET重建的计算与内存限制，以及PETRIC挑战数据。动态扰动等要素材料未说明。",
+      "tags": [
+        "学习优化",
+        "随机优化",
+        "预处理矩阵学习",
+        "PET重建",
+        "凸约束",
+        "Fenchel–Young损失"
+      ],
+      "title_zh": "面向PET重建的贪心学习优化",
+      "uncertainty": "仅获得标题与摘要，未提供正文，因此方法细节（预条件矩阵参数化形式、损失的具体构造、约束处理方式、基线与消融实验、内存实测数据）均无法核实；作者单位与通讯作者在输入中未给出，无法判断；相关性与迁移价值为基于摘要的判断。",
+      "why_recommended": "对关注学习优化器训练效率、迭代式训练内存瓶颈、随机优化与凸约束下理论保证的读者有一定参考价值；对以柔性作业车间、流水车间调度、多智能体与强化学习调度为核心的研究者，仅可作为学习优化方法论上的旁证，而非直接相关文献。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-26T03:44:00.107578Z",
+      "input_hash": "a2709047a82c8650f526f9af0240609dac15a09964a2e730a57013b2c4f0436d",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "abstract"
+    }
+  },
   "94c78c54f6e4bde0afc5a12f3101b0f02004dfa4be2abd6d5d0ff08aa6b61d0c": {
     "analysis": {
       "analysis": "材料未说明作者如何分析问题结构、分解或推导下界；从摘要看，作者主要通过区分已知攻击与未知攻击两类检测需求，分别设计监督式和无监督式模型，并针对量化与硬件映射进行协同优化。",
@@ -85330,6 +85769,87 @@
       "reading_scope": "abstract"
     }
   },
+  "9a355c4e0034e61fe8675158b5281d159d2f914761ac91642abaa94975e3f8ca": {
+    "analysis": {
+      "analysis": "作者从Benders割的有效性要求出发，区分连续松弛域上的有效性与整数点上的有效性，分析分数点处冗余有效性对割斜率与下界的限制；随后利用当前主问题解邻域的可行二进制点与连续残差区域构造汉明析取，将割的有效域限制在该析取上，并推导一个直接选择Benders割系数的割生成线性规划。材料未说明更具体的结构分解、下界推导或图表示分析。",
+      "challenges": [
+        "普通Benders割在分数点处强制有效，可能导致割斜率受限、下界变弱",
+        "如何在仅要求整数有效的前提下构造合法割，并保持割在汉明析取上的正确性",
+        "如何在割生成中直接选择割系数，同时兼顾大规模问题的求解效率",
+        "当前主问题解邻域的可行二进制点集合如何刻画与使用，材料未详细说明"
+      ],
+      "corresponding_authors": [
+        "证据未提供"
+      ],
+      "evidence": [
+        {
+          "claim": "论文研究Benders分解中割的强度问题，且主问题决策变量全为二进制。",
+          "location": "abstract",
+          "quote": "We consider problems in which all master decision variables are binary."
+        },
+        {
+          "claim": "作者指出分数点处的冗余有效性会限制割斜率并削弱其他二进制点处的下界。",
+          "location": "abstract",
+          "quote": "we show that the redundant validity at fractional points can restrict cut slopes and weaken the lower bounds at other binary points."
+        },
+        {
+          "claim": "作者通过汉明析取限制二进制主变量连续副本的取值区域，以放松被排除分数点处的有效性要求。",
+          "location": "abstract",
+          "quote": "we impose a Hamming disjunction on the continuous copies of the binary master variables in the subproblem, restricting the copies either to the feasible binary points in a neighborhood of the current master solution or to a continuous residual region."
+        },
+        {
+          "claim": "作者推导了直接选择Benders割系数的割生成线性规划。",
+          "location": "abstract",
+          "quote": "We derive a cut-generation linear program that directly selects the coefficients of a Benders cut valid on the Hamming disjunction."
+        },
+        {
+          "claim": "计算实验表明所提框架在大规模问题上相比现有割生成方法具有更优的整体计算性能。",
+          "location": "abstract",
+          "quote": "Computational experiments confirm the effectiveness of the proposed framework, demonstrating superior overall computational performance compared with existing cut-generation methods on the large-scale problems."
+        }
+      ],
+      "experiments": [
+        "摘要称计算实验证实了所提框架的有效性",
+        "摘要称在大规模问题上，所提框架相比现有割生成方法表现出更优的整体计算性能",
+        "材料未提供基线方法名称、实例规模、约束可行性、解质量、运行时间、训练开销、公平计算预算、泛化或消融实验的具体信息"
+      ],
+      "first_affiliation": "证据未提供",
+      "insight": "作者的核心洞察是：通过在当前主问题解的邻域可行二进制点集与连续残差区域之间施加汉明析取，把子问题中二进制主变量的连续副本限制在两个区域之一，从而放松被排除分数点处的有效性要求；这扩大了可行割斜率的集合，使在当前主问题解处紧的Benders割能够在其他整数点处提供更强的下界。",
+      "limitations": [
+        "材料未说明"
+      ],
+      "method": [
+        "识别主问题变量全为二进制，且Benders割只需在可行整数点处有效",
+        "在子问题中为二进制主变量的连续副本施加汉明析取，使其要么属于当前主问题解邻域的可行二进制点，要么属于连续残差区域",
+        "放松被该析取排除的分数点处的有效性要求，以扩大可接受的割斜率集合",
+        "推导割生成线性规划，直接选择在汉明析取上有效的Benders割系数",
+        "将生成的割嵌入Benders分解迭代中，以提升当前主问题解处紧且在其他整数点处更紧的下界"
+      ],
+      "motivation": "普通Benders割必须在主问题连续松弛的整个可行域上有效，而实际只要求割在可行整数点处有效。作者指出，分数点处的冗余有效性会限制割斜率，并削弱其他二进制点处的下界，因此需要一种只在整数有效条件下生成割的机制。",
+      "primary_topic": "混合整数规划中的Benders分解割生成与数学规划求解",
+      "relation_to_research": "论文事实：该工作研究混合整数规划中Benders分解的割生成机制，属于数学规划与优化求解方法，与AI4OR中的学习辅助搜索和精神上可结合的学习型割选择相邻，但不涉及神经网络、强化学习、智能体或生产调度本身。迁移设想（推测）：若生产调度或分布式制造问题被建模为具有二进制主变量的混合整数规划并采用Benders分解，则可在主问题全为二进制、可接受整数有效割且能构造邻域汉明析取的条件下，尝试将该割生成机制作为精确求解器的加速组件；其与学习型方法的结合方式及在调度实例上的效果需要额外验证，不能视为作者结论。",
+      "relevance_score": 6,
+      "setting": "论文考虑一类大规模混合整数规划问题，其中主问题的所有决策变量均为二进制变量；求解采用Benders分解框架，决策对象是主问题的二进制解以及用于生成子问题割的系数；目标是生成在可行整数点处有效且能提供更强下界的Benders割；关键约束是割仅需在所有可行整数点上有效，而不必在主问题连续松弛区域内的分数点处有效；信息假设为可获得主问题的连续松弛及当前主问题解附近可行二进制点的邻域信息，环境是静态数学规划优化，而非动态调度环境，材料未说明具体实例来源与问题维度。",
+      "tags": [
+        "Benders分解",
+        "割生成",
+        "混合整数规划",
+        "汉明析取",
+        "线性规划",
+        "下界质量"
+      ],
+      "title_zh": "通过汉明析取构造整数有效割的Benders分解方法",
+      "uncertainty": "仅依据标题与摘要，未提供全文，因此无法确认割生成线性规划的具体形式、汉明析取邻域的构造细节、实验基线、实例规模、计算时间与下界提升幅度；相关性评分依据其为混合整数规划求解方法且具有向调度问题迁移的路径，但未直接涉及学习、智能体或生产调度，故不确定性较高。",
+      "why_recommended": "对于关注AI4OR与数学规划结合的研究者，该论文提供了在整数有效条件下强化Benders割下界的明确机制，可作为学习辅助割生成、精确求解器加速以及调度问题分解求解的潜在工具；但其与神经网络、强化学习或智能体的直接联系有限，属于相邻方向的具体方法贡献，适合作为求解器层面的参考而非核心推荐。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-26T03:43:47.157894Z",
+      "input_hash": "0035f0b1c23974daf7fbfcf11ca6e4de3d463567124a979e79588f2230313c20",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "abstract"
+    }
+  },
   "9a5d5d6e9daeef42a2b4e849478d96c4efe88a08ede703254b1d0a1925443d6a": {
     "analysis": {
       "analysis": "作者从被引工作的粒子更新方程出发，在分量解释下证明更新保持坐标子空间，即每一样本路径都限制在由初始坐标确定的不变子空间内；据此构造光滑双目标问题与特定初始化，使粒子与 Pareto 最优集之间始终存在固定正下界；并进一步分析重合种群零速度情形下分量式与标量距离幅度的障碍，同时指出原证明中两状态马尔可夫链与命中概率论证缺失的条件。",
@@ -88532,6 +89052,89 @@
       "model": "deepseek-v4-flash",
       "prompt_version": "optimization-analysis-v1",
       "reading_scope": "abstract"
+    }
+  },
+  "a1290e379a955a678c5a7141baea2910cf1cc4bfcf86f96f4dea00d4718b39c1": {
+    "analysis": {
+      "analysis": "作者从问题结构出发建立两阶段机会约束混合整数规划WD-CCP，并引入均匀配置对照模型UWD-CCP；利用波长对称性将容量松弛为“合并容量”模型（pooled capacity relaxation）以获得紧下界，提出容量修复、流量聚合、割几何与单调性等命题；再通过可行性割跨场景复用（材料提及Theorem 4.6及Propositions 4.4–4.5、7.2–7.4）将第一阶段下界信息传递到第二阶段，用于指导波长相容的设计构造与收敛加速。",
+      "challenges": [
+        "抽样平均近似的组合复杂度随场景数增长",
+        "候选波长在链路间的排列对称性导致大量等价解",
+        "波长连续性约束使容量松弛解难以直接转为可行设计",
+        "机会约束的联合可靠性与非均匀维度划分的耦合使对偶信息难以直接跨场景复用",
+        "需要在大规模场景样本下兼顾下界质量、最优性间隙和求解时间"
+      ],
+      "corresponding_authors": [
+        "证据未提供"
+      ],
+      "evidence": [
+        {
+          "claim": "论文建立两阶段机会约束混合整数规划，第一阶段选择非均匀波长结构并用阻塞率联合机会约束保证可靠性，第二阶段用RWA模型评估场景可靠性",
+          "location": "abstract",
+          "quote": "First-stage decisions choose a non-uniform wavelength structure on each link, with service reliability enforced by a joint chance constraint on the blocking rate. In recourse, a routing and wavelength assignment (RWA) model determines whether each scenario meets the blocking target, enabling a network-level reliability assessment."
+        },
+        {
+          "claim": "两阶段分支割算法通过Phase I合并容量松弛获得紧下界，Phase II复用可行性割指导波长相容设计构造",
+          "location": "abstract",
+          "quote": "Phase I solves a pooled capacity relaxation for tight lower bounds, while Phase II leverages the resulting feasibility cuts across scenarios to guide wavelength-compatible design construction and accelerate convergence."
+        },
+        {
+          "claim": "实验表明非均匀设计、灵活RWA追索与机会约束规划分别带来容量节省",
+          "location": "abstract",
+          "quote": "on average, non-uniform designs save over 20% versus uniform provisioning, flexible RWA recourse saves over 15% versus shortest-path routing, and chance constraints cut capacity by more than 7% relative to a conservative single-scenario baseline."
+        },
+        {
+          "claim": "作者将考虑链路故障后重路由容量与多阶段自适应建模列为未来工作",
+          "location": "supplied_full_text",
+          "quote": "Future research could extend our framework to account for the capacity needed to reroute traffic after link failures. A multistage formulation would allow planners to adapt wavelength investments as traffic evolves."
+        }
+      ],
+      "experiments": [
+        "使用SNDlib中的ABILENE、POLSKA、ATLANTA真实骨干拓扑，每场景30、40或50个独立请求，训练场景中至少95%要求完全服务（ε=0.05，p=0）；每种设置5个训练样本，样本量50至1000个场景；基准波长数W≥⌊N/10⌋；Gurobi 12.0.2单线程，Phase I限1800秒、Phase II限7200秒",
+        "与均匀配置相比，非均匀设计在可比平均测试可靠性下平均节省20.9%容量（摘要表述为超过20%）；灵活RWA追索相比最短路径路由平均节省15.25%；机会约束规划相比保守单场景基线节省7.2%–17.6%容量",
+        "报告了第二阶段下界与Phase I下界及SAA-LP最优值的夹逼关系用于最优性认证",
+        "消融实验表明Phase I下界与各算法组件对降低平均最优性间隙有贡献；敏感性分析刻画了可靠性、容量成本与参数之间的权衡以及流量集中时的容量再配置",
+        "在流量集中度c=0.5至0.9时平均容量从173.42下降到156.18通道；ABILENE在N=40时外围链路节省29.2通道但全网仅节省4.4通道"
+      ],
+      "first_affiliation": "多伦多大学机械与工业工程系",
+      "insight": "核心洞察在于将“容量放置”与“波长连续性”解耦：第一阶段用合并容量的松弛消除波长对称性，同时不削弱下界，从而得到紧的下界；第二阶段把松弛产生的跨场景可行性割和连接对偶价格迁移到波长相容设计中，引导可行构造并加速分支割收敛。其有效性来源于结构化松弛下界与跨场景割复用两者的结合。",
+      "limitations": [
+        "作者指出未来可扩展框架以考虑链路故障后重路由所需容量",
+        "多阶段建模尚未解决，尚不能随流量演化自适应调整波长投资",
+        "网络拓扑、流量相关性与流量中心位置如何共同塑造容量放置尚待研究"
+      ],
+      "method": [
+        "第一阶段决策：在每个链路选择非均匀波长结构，用阻塞率的联合机会约束刻画服务可靠性",
+        "第二阶段的RWA追索模型：对每个流量场景判断是否满足阻塞目标，从而给出网络级可靠性评估",
+        "抽样平均近似（SAA）将机会约束转化为场景集合上的问题",
+        "两阶段分支割算法：Phase I求解合并容量松弛以获得紧下界",
+        "Phase II利用第一阶段产生的可行性割跨场景复用，引导波长相容设计构造并加速收敛",
+        "配套的容量修复、流量聚合、割几何与单调性性质支撑割的有效性与终止条件"
+      ],
+      "motivation": "现有波长维度划分文献依赖静态确定性需求、均匀配置或固定最短路径路由等简化假设，难以刻画流量不确定性、链路负载不均与路由灵活性。作者希望建立在交通不确定下的非均匀维度划分与机会约束可靠性评估框架，并克服抽样平均近似的组合复杂性与波长对称性问题。",
+      "primary_topic": "WDM光网络波长维度划分的两阶段机会约束混合整数规划与分支割求解",
+      "relation_to_research": "论文属于运筹优化与随机/机会约束网络设计方向，核心是两阶段混合整数规划、松弛下界、割复用与分支割算法，不涉及神经网络、强化学习或智能体方法。与本研究画像中的生产调度、柔性作业车间等主题属于相邻但不同的应用域。作者结论中“合并同类可互换离散资源、跨场景割复用”的思路在理论上可能迁移到考虑不可靠性和场景不确定性的生产/产能规划问题，但这种迁移是推测，需要将链路容量与波长连续性替换为机器容量与工序约束，并重新验证割的有效性与对偶价格复用条件。",
+      "relevance_score": 4,
+      "setting": "该研究针对WDM光骨干网的波长维度划分问题：第一阶段在每个链路上选择非均匀的波长集合以最小化容量成本，第二阶段对每个交通场景求解路由与波长分配（RWA）来检验阻塞率是否达标，服务可靠性通过阻塞率的联合机会约束加以保证，目标是在满足网络级阻塞目标与波长连续性等约束下最小化投资。未来流量规模与空间分布存在不确定性，以场景样本描述；环境为静态规划问题而非在线决策。",
+      "tags": [
+        "机会约束规划",
+        "两阶段随机规划",
+        "网络设计",
+        "分支割算法",
+        "资源分配",
+        "容量规划",
+        "抽样平均近似"
+      ],
+      "title_zh": "WDM网络波长维度划分的两阶段机会约束规划方法",
+      "uncertainty": "输入材料为全文节选，部分证明、实验表格与实现细节被截断，无法核实全部基线设置、最优性间隙数值与消融细节；通讯作者信息未提供；迁移可行性属于推测而非作者结论。",
+      "why_recommended": "该文为AI4OR与智能优化研究者提供了两点可借鉴的方法论：一是通过合并可互换离散资源消除对称性而不削弱LP下界的技术，二是跨场景可行性割复用来加速大规模场景分支割收敛的机制；其机会约束下可靠性—成本的权衡刻画与严格的下界认证脉络，对约束可行性和公平计算预算的分析具有参考价值。但其应用域与生产调度距离较远，故相关性评分偏低。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-26T03:43:21.464516Z",
+      "input_hash": "47a566a012dc922b0f1160efaf797857ed51e52dd75d8ca7c7f5b3b9ce55bbf5",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "full_text"
     }
   },
   "a13365ae19bc1e4810eca5d4f97443eda8b40c437f36afd06871dbc633b1a129": {
@@ -95619,6 +96222,102 @@
       "reading_scope": "abstract"
     }
   },
+  "aee22d24dbf1c169d7532273b8d19b3317e38c73babb68555aff613903cfce22": {
+    "analysis": {
+      "analysis": "作者先从数据依赖训练范式的两个失效机制（泛化天花板、能力锚定）出发论证方法必要性，再据此设计“无外部数据 + 求解器接地反馈”的结构：把 LLM 拆为 Proposer 与 Solver 两个角色形成闭环，题目基于求解器执行结果进行规范验证与难度筛选（材料显示在规范验证通过的提案中有 32.3% 被八次预打分 rollout 中一至六次解出，作为部分可解候选用于课程构建），并用文本多样性指标（Vendi Score 244 vs 178、最近邻冗余 0.32 vs 0.56）分析自生成课程相对于 OptMATH-Train 的质量。为证明协同机制，作者分别从两个方向做归因：跟踪每轮 Proposer 生成题目的正确率以检验 Solver 训练对 Proposer 的助益，并比较 Solver-only 与联合训练（75.1 vs 81.6 Macro Avg.）以检验 Proposer 训练对 Solver 的贡献。",
+      "challenges": [
+        "在完全没有外部数据的情况下，需要保证 Proposer 生成的题目具有结构合法性、可求解性及与自然语言描述的一致性",
+        "仅依赖外部求解器执行反馈作为奖励信号，如何刻画题目难度与有效性，避免奖励被退化为简单语法匹配",
+        "双角色共享参数并交替更新，如何避免角色之间的能力失衡或退化为自说自话",
+        "生成题目与公式、求解代码之间可能存在语义不一致，作者在展望中也指出这一点",
+        "跨求解器零样本迁移的验证与泛化性保障"
+      ],
+      "corresponding_authors": [
+        "Yingqian Zhang"
+      ],
+      "evidence": [
+        {
+          "claim": "论文提出首个无需任何外部训练数据的优化建模自博弈训练框架，使用单个 LLM 承担双重角色，并以求解器执行反馈驱动强化学习交替训练",
+          "location": "abstract",
+          "quote": "OPT-Zero employs a single LLM in a dual-role closed loop: a Proposer that synthesizes increasingly challenging optimization problems alongside their mathematical formulations and solving code, and a Solver that attempts to resolve the problems given only natural-language problem descriptions. Grounded in execution feedback from external optimization solvers, we alternately train both roles using reinforcement learning."
+        },
+        {
+          "claim": "研究动机是既有依赖标注或教师生成数据的训练范式导致泛化天花板与能力锚定",
+          "location": "abstract",
+          "quote": "This dependence introduces a Generalization Ceiling, where models overfit to narrow data distributions, and Capability Anchoring, where models' reasoning is bounded by annotator proficiency and teacher model capability."
+        },
+        {
+          "claim": "联合训练优于仅训练 Solver，说明 Proposer 训练对 Solver 有实质贡献",
+          "location": "supplied_full_text",
+          "quote": "Solver-only training underperforms joint training by a clear margin (75.1 vs. 81.6 Macro Avg.), suggesting that Proposer training supplies more informative problem instances for Solver improvement."
+        },
+        {
+          "claim": "自生成课程具有部分可解候选和更高文本多样性、更低冗余",
+          "location": "supplied_full_text",
+          "quote": "Among canonically verified proposals, 32.3% are solved by one to six of the eight pre-scoring rollouts, providing partially solvable candidates for curriculum construction"
+        },
+        {
+          "claim": "作者明确将非线性/随机规划扩展、更精细奖励机制、语义验证列为未来方向",
+          "location": "supplied_full_text",
+          "quote": "Future directions include: 1) extending the framework to broader problem classes, such as nonlinear programming and stochastic programming; 2) developing more refined reward mechanisms (e.g., training a reward model) to better assess Proposer and Solver outputs"
+        },
+        {
+          "claim": "论文在多个基准上报告了模型微调前后指标提升",
+          "location": "supplied_full_text",
+          "quote": "Qwen3-8B-Base\n70.4\n83.7\n15.3\n66.3\n35.7\n65.5\n56.2\n68.4\n+\nOPT-Zero\n93.0\n96.7\n58.6\n96.6\n54.8\n89.8\n81.6\n90.3"
+        }
+      ],
+      "experiments": [
+        "在六个基准（NL4Opt、EasyLP、ComplexLP、NLP4LP、IndOR、ReSocratic）上评测，报告 Macro Avg. 与 Micro Avg.",
+        "Qwen3-8B-Base 由 56.2/68.4 提升至 81.6/90.3；Qwen3.5-4B 由 13.8/16.8 提升至 80.8/89.9；Qwen3.5-9B 由 46.4/52.7 提升至 82.0/88.5；Granite-4.1-8B 由 39.8/44.7 提升至 65.3/79.7；Gemma4-31B-IT 由 73.5/80.4 提升至 89.1/92.8；GPT-OSS-20B 由 78.3/86.9 提升至 84.5/92.4",
+        "与数据依赖的 SOTA 方法比较，作者声称在零策展数据下达到相当甚至更好的表现，并展示图 1 中平均性能与标注训练数据规模（含 0）的关系，对比方法包括 ORLM、LLMOPT、OptMATH、SIRL、StepORLM、OR-PRM，数据量从 0 到 200k 不等",
+        "消融/归因实验显示：仅训练 Solver 的效果明显低于联合训练（75.1 vs 81.6 Macro Avg.）；仅训练 Solver 也能提升 Proposer 的正确率，而联合训练最佳",
+        "跨求解器零样本迁移在附录 F.4 验证；在不同求解器下 OPT-Zero 均一致提升性能",
+        "自生成课程性质分析：32.3% 的规范验证通过提案在八次 rollout 中被一至六次解出；文本多样性 Vendi Score 244 vs 178、最近邻冗余 0.32 vs 0.56（相对 OptMATH-Train）",
+        "材料未给出各基准上逐项的求解器类型、实例规模、运行时间、训练开销或统一计算预算的详细数字"
+      ],
+      "first_affiliation": "Eindhoven University of Technology",
+      "insight": "贡献的关键不在于简单把生成与求解做成两个模块，而在于让同一 LLM 以共享参数的双角色在闭环中互为“出题者”和“解题者”，并把外部求解器的执行结果作为对齐奖励信号。作者论证的有效性逻辑是：Proposer 若学会生成结构合法且难度递增的题目，就为 Solver 提供超出当前能力的自适应监督；Solver 若变强，又能把 Proposer 的题目质量推得更高，从而形成自动课程，使监督随模型当前建模前沿同步升级。这从机制上绕开了静态数据集带来的泛化天花板与能力锚定，而不是靠扩充数据规模解决。",
+      "limitations": [
+        "作者在展望中指出未来需要把框架扩展到非线性规划与随机规划等更广泛的问题类别，暗示当前覆盖的问题类别有限",
+        "作者指出需要更精细的奖励机制（例如训练奖励模型）以更好评估 Proposer 与 Solver 输出",
+        "作者指出需要探索语义验证方法，以更好评估故事与公式之间的一致性并缓解自生成训练数据中的不一致",
+        "作者提出未来需将求解器调用代码生成与自动启发式发现结合以进一步增强优化性能"
+      ],
+      "method": [
+        "使用单个 LLM 承担双重角色：Proposer 合成难度递增的优化问题及其数学公式与求解代码；Solver 仅凭自然语言题目描述尝试建模并求解",
+        "以外部优化求解器（如 Gurobi、CPLEX）的执行反馈作为奖励信号，基于强化学习交替更新 Proposer 与 Solver 的策略，两个角色共享参数",
+        "在训练中形成自动课程：Proposer 生成合法且更难的题目，Solver 逐步提升建模能力以应对更难题目，二者协同演化",
+        "对自生成题目进行规范验证与难度筛选，并按可解性等性质组织课程（材料提到基于八次预打分 rollout 的可解比例）",
+        "论文还报告了不同架构与规模的模型适配设置，例如对 Gemma4-31B-IT 使用 rank-128 LoRA，并给出代码仓库地址"
+      ],
+      "motivation": "现有 LLM 优化建模微调范式依赖人工标注或教师模型生成的数据集，带来两个被作者指出的根本问题：一是泛化天花板，模型容易过拟合特定建模习惯或与求解器相关的语法模式，在未见求解器或新场景中鲁棒性下降；二是能力锚定，静态监督把模型推理能力绑定在标注者或当前教师模型的能力水平上，随着 LLM 能力演进，旧数据集可能失去训练价值。因此作者希望以自演化训练闭环替代外部数据策展，用求解器执行反馈作为可靠监督持续扩展模型能力边界。",
+      "primary_topic": "大语言模型驱动的优化建模自动化：通过双角色自博弈与求解器反馈强化学习实现无外部数据微调",
+      "relation_to_research": "论文直接研究 AI4OR 中的自动建模问题，核心是大模型在数学规划建模与求解器代码生成上的自博弈强化学习训练，属于大模型智能体与学习驱动运筹优化的交叉，与当前研究画像中“大模型智能体、学习辅助搜索、自动建模”直接相关。其特征是为无标注数据条件下的约束决策模型自动化提供了一条可复用的机制：求解器执行反馈驱动的双角色协同训练。需说明的是，本文评测集中在数学规划建模基准，未直接涉及柔性作业车间、流水车间、分布式制造、生产运输协同或动态扰动等生产调度场景，将其迁移到具体调度问题（如需要处理时间窗、机器能力、能耗与多目标约束，并保证生成模型与原问题语义一致）仍属推测，需要额外的语义验证与调度专用基准验证。",
+      "relevance_score": 8,
+      "setting": "研究问题是将自然语言描述的问题自动转化为数学规划模型并生成可调用外部优化求解器（如 Gurobi、CPLEX）的求解代码。决策对象是单个 LLM 在 Proposer 与 Solver 两个角色上的策略；目标是使模型在无人工标注、无教师蒸馏数据的条件下获得高正确率的建模与求解能力，并提升跨求解器与跨基准的泛化性。关键约束是训练监督必须完全来自外部求解器的执行反馈，且生成的题目需结构化有效、与实际求解结果一致；信息假设为仅给定自然语言题目描述，Solver 不可见参考公式；环境方面，论文考察的是模型训练与基准评测过程，材料未说明是否涉及在线部署或动态扰动等运行环境细节。",
+      "tags": [
+        "大语言模型",
+        "自动优化建模",
+        "自博弈",
+        "强化学习",
+        "求解器反馈",
+        "无数据微调",
+        "数学规划",
+        "课程学习"
+      ],
+      "title_zh": "OPT-Zero：面向优化建模的语言模型无数据微调",
+      "uncertainty": "输入材料包含摘要与部分正文节选（含引言、部分实验与结论），部分实验细节（如训练超参数、奖励函数具体形式、各基准实例规模与求解时间、附录 F.4 等具体数值）未在提供文本中完整出现，因此对方法实现细节与实验充分性的判断存在不确定性；正文中关于与数据依赖方法“比肩或超越”的表述来自作者自述，缺少文本内逐项公平比较细节。此外，论文发表时间标注为 2026 年，材料来源为 arXiv 预印本，未提供同行评审信息。",
+      "why_recommended": "对关注 AI4OR 与大模型智能体的研究者而言，该工作给出了一个不依赖人工标注或教师蒸馏的自进化训练范式，其“双角色共享参数 + 求解器接地奖励 + 自动课程”的设计思想可直接迁移为生产调度与组合优化问题中“问题生成器—求解器”智能体协同训练的原型，尤其在训练数据稀缺、约束种类繁多的调度建模场景具有参考价值；同时其对消融归因、跨求解器迁移、数据多样性与课程难度的分析方式，也契合当前研究对公平计算预算、泛化与可复现性的重视。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-26T03:43:19.714994Z",
+      "input_hash": "e4a97f0c94608ed43a94df7a15a769b9022d5687bc49897174f73a6b667e41c6",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "full_text"
+    }
+  },
   "aef43385fc0a5ca5e228661570ee1dda8c05e4fdda5294ade796c655fc06f31c": {
     "analysis": {
       "analysis": "作者首先实证发现轻量级任务特定EBM在错误定位上可与更大LLM竞争甚至更优且更快，然后基于此发现设计两种文本修订变体：一种由EBM定位错误片段后指示LLM编辑，另一种进一步用EBM对编辑候选进行重排。材料未说明作者是否使用问题结构分解、下界或图表示等分析工具。",
@@ -99721,6 +100420,90 @@
     "provenance": {
       "analyzed_at": "2026-12-09T19:30:10.791076Z",
       "input_hash": "66248d0554c27975c31c2e6ad40ce7d0aa83717f6fd1528f655703d2e0377463",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "abstract"
+    }
+  },
+  "b5d317b33cb3f6beaf4a96302b3d40fe5a627d1e03c0431a5a991efc102ba894": {
+    "analysis": {
+      "analysis": "摘要仅说明将录音划分为短片段并转为频谱图，再结合增强、自编码器表示学习与对比目标来提升潜在表示的判别力；对问题结构如何被利用（例如片段聚合方式、对比正负样本构造、类别不平衡处理、跨数据集对齐机制）材料未说明。",
+      "challenges": [
+        "可用于认知障碍检测的标注语音数据有限",
+        "不同语音数据集之间存在分布与采集差异，影响鲁棒筛查",
+        "三类临床状态分类相较二分类更困难，类别判别边界不清晰",
+        "需要从短片段层面获得稳定且可用的表示，而非仅依赖整体录音"
+      ],
+      "corresponding_authors": [
+        "证据未提供"
+      ],
+      "evidence": [
+        {
+          "claim": "研究将语音录音切分为短片段并转换为频谱图表示",
+          "location": "abstract",
+          "quote": "Speech recordings were divided into short segments and converted into spectrogram representations."
+        },
+        {
+          "claim": "研究结合离线与在线增强、自编码器表示学习与对比目标以增强判别性潜在表示",
+          "location": "abstract",
+          "quote": "To improve robustness under limited-data conditions, offline and online augmentation strategies were combined with autoencoder-based representation learning and contrastive objectives to enhance discriminative latent representations."
+        },
+        {
+          "claim": "研究在四个独立普通话语音数据集上进行二分类和三分类实验",
+          "location": "abstract",
+          "quote": "Experiments conducted on four independent Mandarin Chinese speech datasets demonstrated stable and competitive performance in both binary and three-class classification tasks, with particularly notable improvements in the clinically challenging three-class setting."
+        },
+        {
+          "claim": "研究进行了消融研究以支持框架有效性",
+          "location": "abstract",
+          "quote": "Ablation studies further supported the effectiveness of the proposed framework."
+        },
+        {
+          "claim": "研究动机是标注数据有限与跨数据集变异带来的鲁棒筛查挑战",
+          "location": "abstract",
+          "quote": "However, limited labeled data and cross-dataset variability remain major challenges for robust speech-based screening systems."
+        }
+      ],
+      "experiments": [
+        "在四个独立的普通话语音数据集上开展实验",
+        "报告了二分类与三分类任务中稳定且具有竞争力的表现",
+        "在三分类这一临床上具挑战性的设定中取得较为明显的改进",
+        "进行了消融研究以支持所提出框架的有效性",
+        "具体基线、实例规模、评价指标、运行时间、训练开销与公平计算预算等数字材料未说明"
+      ],
+      "first_affiliation": "证据未提供",
+      "insight": "将长语音切分为短片段并转化为频谱图后，用自编码器组织潜在表示，同时通过离线与在线数据增强以及对比目标拉近同类表示、推远异类表示，使模型在有限标注下仍获得判别性隐空间；这一组合针对的是数据稀缺与跨数据集差异，而非单纯增加模型容量。",
+      "limitations": [
+        "材料未说明"
+      ],
+      "method": [
+        "将语音录音划分为短片段，并转换为频谱图作为输入表示",
+        "采用离线与在线两类数据增强，在有限数据条件下扩充训练样本多样性",
+        "使用基于自编码器的表示学习获得片段级潜在表示",
+        "引入对比学习目标以增强潜在表示的判别性",
+        "在片段级表示基础上完成二分类与三分类检测任务；具体网络结构、损失权重、状态/动作/奖励等强化学习要素材料未说明"
+      ],
+      "motivation": "语音可作为低成本、非侵入式的数字生物标志物，但标注数据稀缺和跨数据集变异会削弱筛查模型的鲁棒性，尤其在三分类等临床上更具有挑战性的设定中更明显。",
+      "primary_topic": "语音驱动的认知障碍检测（表示学习）",
+      "relation_to_research": "论文事实：该工作聚焦语音认知障碍检测的分段级表示学习，属于医疗语音识别与筛查方向，不涉及生产调度、约束优化或智能优化求解。迁移设想（推测）：其“短片段切分 + 增强 + 自编码表示 + 对比判别”的组合，若要迁移到生产调度或智能优化，需要将片段替换为可学习的局部调度状态/子问题表示，并重新设计与调度质量或可行性相关的对比信号与奖励，否则仅共享表示学习组件，缺乏与约束决策问题的实质联系。",
+      "relevance_score": 1,
+      "setting": "该研究面向普通话语音认知障碍筛查，以短时语音片段为基本决策单元，目标是区分二分类（认知障碍与正常）以及更困难的三分类临床状态；输入为按照摘要描述切分的语音片段及转换得到的频谱图表示。约束条件包括标注数据有限和跨数据集分布差异，环境属于静态批量分类而非在线或序贯决策；具体数据集规模、采样条件与标签定义材料未说明。",
+      "tags": [
+        "语音信号处理",
+        "自编码器",
+        "对比学习",
+        "数据增强",
+        "医疗筛查",
+        "类别不平衡",
+        "跨数据集泛化"
+      ],
+      "title_zh": "基于对比学习自编码器的分段级普通话语音认知障碍检测",
+      "uncertainty": "仅依据标题与摘要判断，未提供全文；方法细节（网络结构、对比正负样本构造、片段聚合与跨数据集处理）、实验基线与数字均未知，因此对迁移价值与相关性的判断存在较大不确定性。",
+      "why_recommended": "该论文与当前研究主题相关性很弱，仅在表示学习和数据稀缺条件下的判别式特征学习机制上有一般性借鉴价值；若研究者关注跨领域表示学习或少量标注下的鲁棒特征提取，可作为外围参考，但不建议作为智能优化或生产调度方向的核心文献阅读。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-26T03:43:40.048905Z",
+      "input_hash": "94af9af633f02ffa73a9eef55a54f3b9e38bf9177c2743ec9471f8f290562f05",
       "model": "deepseek-v4-flash",
       "prompt_version": "optimization-analysis-v1",
       "reading_scope": "abstract"
@@ -124934,6 +125717,94 @@
     "provenance": {
       "analyzed_at": "2026-12-25T03:46:31.652356Z",
       "input_hash": "61b427c46800b3d60be0ad82a6fc770c29087a9f4e4f04dd8aef9743fbe1f5b9",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "abstract"
+    }
+  },
+  "e47dbef94419eab57bc63d159fc77c748b16b859d8e441736749f9b374adb585": {
+    "analysis": {
+      "analysis": "作者通过实证对比求解器集成推理、精确组合算法和启发式搜索在不同问题结构与规模上的表现，识别出三者互补性这一结构特征；据此把问题重新表述为策略选择与组合的元求解问题，并设计正确性门控的分层多样性奖励，使学习信号同时覆盖跨策略与策略内探索，再以混合格式训练统一文本与文件实例。摘要未提供更细的问题分解或下界分析，材料未说明。",
+      "challenges": [
+        "从教材规模扩展到真实工业级优化问题的规模与结构多样性",
+        "现有方法绑定求解器集成范式，难以适应异构优化负载",
+        "强化学习中策略过早坍缩（premature strategy collapse）导致无法利用不同策略的互补性",
+        "同时处理自包含文本问题与文件承载实例的混合格式训练",
+        "在奖励设计中保证正确性约束，避免多样性探索以牺牲正确性为代价"
+      ],
+      "corresponding_authors": [
+        "证据未提供"
+      ],
+      "evidence": [
+        {
+          "claim": "现有基于大语言模型的优化方法主要在小规模、自包含文本问题上评估，并绑定求解器集成范式，难以应对实际优化负载的规模与结构多样性。",
+          "location": "abstract",
+          "quote": "Existing approaches are predominantly evaluated on small, self-contained textual problems and often commit to a solver-integrated paradigm, limiting their ability to handle the scale and structural diversity of practical optimization workloads."
+        },
+        {
+          "claim": "作者实证表明求解器集成推理、精确组合算法与启发式搜索在不同问题结构与规模上具有互补优势。",
+          "location": "abstract",
+          "quote": "We first show empirically that solver-integrated reasoning, exact combinatorial algorithm, and heuristic search exhibit complementary strengths across different problem structures and scales."
+        },
+        {
+          "claim": "SDRL通过正确性门控的分层多样性奖励促进跨策略与策略内探索，防止策略过早坍缩。",
+          "location": "abstract",
+          "quote": "SDRL leverages this complementarity through a correctness-gated hierarchical diversity reward that promotes robust exploration across varying strategies and within each strategy, effectively preventing premature strategy collapse."
+        },
+        {
+          "claim": "作者提出混合格式训练方案，同时支持自包含文本问题与文件承载实例。",
+          "location": "abstract",
+          "quote": "We further introduce a mixed-format training scheme that jointly supports both self-contained textual problems and file-grounded instances."
+        },
+        {
+          "claim": "该框架在基准平均表现和工业级优化任务上优于现有微调方法和前沿模型。",
+          "location": "abstract",
+          "quote": "Across comprehensive evaluations, our framework outperforms existing fine-tuned methods and frontier models including DeepSeek-V4-Pro and GPT-5.5, both on average across benchmarks and on industrial-scale optimization tasks."
+        },
+        {
+          "claim": "作者发布代码与训练数据。",
+          "location": "abstract",
+          "quote": "We release our code and training data to facilitate future research"
+        }
+      ],
+      "experiments": [
+        "实证显示求解器集成推理、精确组合算法和启发式搜索在不同问题结构与规模上具有互补优势（摘要未给出具体数字）",
+        "在综合评测中，该框架在基准平均表现和工业级优化任务上均优于现有微调方法与前沿模型，摘要点名DeepSeek-V4-Pro和GPT-5.5",
+        "摘要未提供实例规模、约束可行性、运行时间、训练开销、计算预算公平性、泛化分析或消融实验的具体信息"
+      ],
+      "first_affiliation": "证据未提供",
+      "insight": "作者先经验性地表明求解器集成推理、精确组合算法与启发式搜索在不同问题结构和规模上具有互补优势，因此关键不在于固定一种求解范式，而在于让模型学会识别问题结构并在多种策略间自适应切换。SDRL通过正确性门控的分层多样性奖励同时鼓励策略间与策略内的探索，避免模型过早坍缩到单一策略，从而保留并利用这种互补性。",
+      "limitations": [
+        "材料未说明"
+      ],
+      "method": [
+        "实证分析求解器集成推理、精确组合算法与启发式搜索在不同问题结构和规模上的互补表现，作为框架设计依据",
+        "提出Strategy-Diverse Reinforcement Learning (SDRL)，训练开源大语言模型作为自适应优化元求解器",
+        "采用正确性门控的分层多样性奖励：先以正确性作为门槛，再在策略间与策略内两个层级鼓励多样性探索，防止策略过早坍缩",
+        "设计混合格式训练方案，同时支持自包含文本问题和文件承载实例",
+        "开源代码与训练数据以促进复现"
+      ],
+      "motivation": "现有基于大语言模型的优化方法主要在小型、自包含文本问题上评测，并普遍绑定求解器集成范式，难以应对实际优化负载的规模与结构多样性。作者希望训练开源大语言模型成为能针对不同结构与规模自适应选择策略的元求解器。",
+      "primary_topic": "大语言模型驱动的工业级优化求解（策略多样性强化学习元求解）",
+      "relation_to_research": "论文直接面向AI4OR中的核心问题之一：让大语言模型成为工业级优化任务的元求解器，并通过强化学习在求解器集成、精确算法与启发式之间自适应选择策略。这与学习辅助搜索、强化学习驱动策略选择、大模型智能体在组合优化中的部署高度相关。迁移到生产调度场景（如柔性作业车间、分布式制造、生产运输协同）属于推测：需要把调度问题实例编码为模型可处理的文件或文本格式，构造正确性/可行性奖励（如约束满足与目标改进）以替换或扩展策略多样性奖励，并在统一计算预算下与专用启发式、精确求解器和学习型求解器基线对比泛化能力。",
+      "relevance_score": 8,
+      "setting": "论文研究如何把开源大语言模型从教材规模、自包含文本问题扩展到真实工业级优化任务。决策对象是面对不同问题结构与规模时应选择或组合的求解策略（求解器集成推理、精确组合算法、启发式搜索），目标是获得对工业规模实例稳健的求解能力。关键约束和规模特征来自真实工业优化负载的结构多样性；信息假设方面，训练同时支持自包含文本问题与以文件为载体的实例；动态或静态环境材料未说明。",
+      "tags": [
+        "大语言模型",
+        "强化学习",
+        "元求解器",
+        "策略多样性",
+        "工业级优化",
+        "混合格式训练",
+        "AI4OR"
+      ],
+      "title_zh": "大语言模型作为自适应元求解器：面向工业级优化的策略多样性强化学习",
+      "uncertainty": "仅依据标题与摘要，未提供全文，因此方法细节（如奖励函数具体形式、状态/动作定义、训练算法与超参数）、实验规模、基线公平性、局限与可复现代码实际内容均无法核实；相关性与可迁移性判断基于摘要陈述。",
+      "why_recommended": "对从事AI4OR与学习辅助搜索的研究者，该工作提供了一个把大语言模型与强化学习结合为跨策略元求解器的框架，其正确性门控的分层多样性奖励思路可直接启发求解器选择、策略组合与自适应算法切换机制的设计，并强调工业规模与结构多样性这一实际问题设定。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-26T03:43:32.988699Z",
+      "input_hash": "0d83d3332c72017fa6cfab29f115baffc6071325ff87dd41f44b6e0cbf079df3",
       "model": "deepseek-v4-flash",
       "prompt_version": "optimization-analysis-v1",
       "reading_scope": "abstract"

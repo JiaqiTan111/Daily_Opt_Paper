@@ -477,12 +477,12 @@
         "why_recommended": "对研究大模型智能体与进化算法/学习辅助搜索结合的读者有参考价值：它展示了离线LLM规则合成、零部署开销、统计检验、种子方差和计算开销对比的完整评价方式，可启发调度启发式规则自动配置的研究设计；但因效果仅与已有基线持平且非调度领域，关联为相邻且有明确迁移路径。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-24T11:58:22.104580+08:00",
+        "checked_at": "2026-12-26T11:42:33.520969+08:00",
         "figures": [],
         "html_url": "https://arxiv.org/html/2405.10999v2",
         "status": "not_found"
       },
-      "final_score": 0.5038837274305158,
+      "final_score": 0.5017479565294953,
       "provenance": {
         "analyzed_at": "2026-12-24T04:00:57.058104Z",
         "input_hash": "8f5ea587a0b3c99ab23d176a79c3acf809c4d14eac9c11ec4fd12742feaeb544",
@@ -511,20 +511,20 @@
           "url": "https://arxiv.org/abs/2405.10999",
           "version": 2
         },
-        "rank": 39,
+        "rank": 29,
         "score": {
-          "base_score": 0.425243140782756,
-          "exploration": 0.5700871609100151,
+          "base_score": 0.4213599209627186,
+          "exploration": 0.7016109396461003,
           "matched_terms": [
             "algorithm configuration"
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.6920140739409228,
+          "recency": 0.539132586194632,
           "topic": 0.30763886841549143
         }
       },
-      "tier": "browse"
+      "tier": "explore"
     },
     "arxiv:2409.14848:v2": {
       "analysis": {
@@ -4348,99 +4348,82 @@
     },
     "arxiv:2605.08756:v3": {
       "analysis": {
-        "analysis": "作者从问题结构出发指出固定工作流+人工有限上下文的局限：上下文无法反映状态相关失败模式，导致低效试错；据此将AHD重新建模为多轮、工具集成的智能体决策过程——智能体可以生成启发式、调用工具检索求解环境的定向证据并进行评估，形成“生成—诊断—评估—修订”的闭环。作者进一步设计环境合成流水线与多域联合训练，利用强化学习优化这一动态决策策略，并通过消融（去除RL、用仅评估器替代完整诊断工具库）量化各组成部分的作用。",
+        "analysis": "作者将问题结构刻画为策略决策问题：在求解过程中依据求解环境反馈选择生成启发式或调用工具检索证据，而不是在固定工作流中用有限上下文一次性生成；进而用智能体强化学习系统结合环境合成流水线训练紧凑模型，使策略学习到何时获取证据与何时生成候选。具体如何利用问题结构、如何设计奖励与学习信号，材料未说明。",
         "challenges": [
-          "如何训练一个动态决策智能体，使其学会在生成启发式与调用工具之间主动权衡，而非依赖人工固定工作流",
-          "如何构建可扩展的合成环境，以支持多域、多轮智能体强化学习训练",
-          "如何在紧凑模型（4B参数）上获得可泛化到未见任务与不同评估协议的启发式设计能力",
-          "如何在显著减少评估次数的同时保持或超越大模型基线的启发式质量"
+          "现有固定工作流中模型被动生成、上下文有限，难以捕捉状态相关信息和特定失败模式",
+          "试错探索效率低，需要反复评估候选启发式",
+          "需要让大语言模型自主决定生成还是调用工具，形成多轮动态决策",
+          "需要训练紧凑模型获得可泛化的自动启发式设计能力",
+          "需在较少求解器评估次数下保持与更大模型基线相当或更优的启发式质量",
+          "摘要未说明约束可行性保证与推理开销控制的具体机制"
         ],
         "corresponding_authors": [
           "证据未提供"
         ],
         "evidence": [
           {
-            "claim": "现有LLM-AHD框架把LLM当作固定工作流中的被动生成器，上下文有限，导致低效试错",
+            "claim": "现有LLM-AHD框架将大语言模型视为固定工作流中的被动生成器，上下文有限并可能导致低效试错探索",
             "location": "abstract",
-            "quote": "existing LLM-AHD frameworks typically treat LLMs as passive generators within fixed workflows, where the model generates heuristics from manually designed, limited context"
+            "quote": "existing LLM-AHD frameworks typically treat LLMs as passive generators within fixed workflows, where the model generates heuristics from manually designed, limited context."
           },
           {
-            "claim": "AHD Agent让LLM主动决定生成启发式或调用工具检索求解环境中的定向证据",
+            "claim": "所提框架让大语言模型主动决定生成启发式或调用工具检索求解环境中的证据",
             "location": "abstract",
-            "quote": "we propose AHD Agent, a novel tool-integrated, multi-turn framework that empowers LLMs to proactively decide whether to generate heuristics or invoke tools to retrieve targeted evidence from the solving environment"
+            "quote": "we propose AHD Agent, a novel tool-integrated, multi-turn framework that empowers LLMs to proactively decide whether to generate heuristics or invoke tools to retrieve targeted evidence from the solving environment."
           },
           {
-            "claim": "引入智能体强化学习系统，并借助环境合成流水线优化紧凑模型的可泛化AHD能力",
+            "claim": "提出智能体强化学习系统并利用环境合成流水线训练紧凑模型的通用自动启发式设计能力",
             "location": "abstract",
-            "quote": "we introduce an agentic reinforcement learning (RL) system, which leverages a novel environment synthesis pipeline to optimize a compact model's generalizable AHD capabilities"
+            "quote": "we introduce an agentic reinforcement learning (RL) system, which leverages a novel environment synthesis pipeline to optimize a compact model's generalizable AHD capabilities."
           },
           {
-            "claim": "4B参数智能体在八个领域（含四个留出任务）上匹配或超越使用更大模型的基线，且评估次数显著更少",
+            "claim": "在八个领域含四个留出任务的实验中，四B参数智能体匹配或超过使用更大模型的基线且评估次数更少",
             "location": "abstract",
             "quote": "Experiments across eight diverse domains, including four held-out tasks, demonstrate that our 4B-parameter agent matches or surpasses state-of-the-art baselines using much larger models, while requiring significantly fewer evaluations."
           },
           {
-            "claim": "学习到的策略控制多轮设计过程本身：决定何时评估、调用哪些工具、如何依据反馈修订候选启发式",
-            "location": "supplied_full_text",
-            "quote": "The learned policy controls the multi-turn design process itself: it decides when to evaluate, which tools to invoke, and how to revise candidate heuristics based on feedback."
-          },
-          {
-            "claim": "去除RL后性能明显下降",
-            "location": "supplied_full_text",
-            "quote": "Removing RL while keeping the same multi-turn framework increases the mean gap from 21.20% to 37.59% on CVRP-Constructive, and from 30.00% to 125.81% on CVRP-ACO."
-          },
-          {
-            "claim": "用仅评估器替代完整诊断工具库会降低性能",
-            "location": "supplied_full_text",
-            "quote": "Replacing the full diagnostic tool library with the evaluator-only setting also degrades performance, increasing the mean gap from 21.20% to 22.90% on CVRP-Constructive and from 30.00% to 33.21% on CVRP-ACO."
-          },
-          {
-            "claim": "使用GRPO在跨域启发式设计任务上特化紧凑基座模型",
-            "location": "supplied_full_text",
-            "quote": "specializing a compact base model with GRPO on cross-domain heuristic-design tasks"
+            "claim": "模型与推理规模扩展分析表明该方法为更自主的启发式设计提供了有前景路径",
+            "location": "abstract",
+            "quote": "Model and inference scaling analysis further suggest that AHD Agent provides a promising path toward more autonomous heuristic design."
           }
         ],
         "experiments": [
-          "在八个不同领域（含四个留出任务）上评估，覆盖不同问题域、实例规模和求解器后端",
-          "4B参数智能体与使用更大模型的先进基线相比达到或超越其性能，且所需评估次数显著更少",
-          "消融：去除RL但保留相同多轮框架，CVRP-Constructive平均差距从21.20%升至37.59%，CVRP-ACO从30.00%升至125.81%",
-          "消融：用仅评估器设置替代完整诊断工具库，CVRP-Constructive平均差距从21.20%升至22.90%，CVRP-ACO从30.00%升至33.21%",
-          "进行了模型规模与推理规模分析（model and inference scaling analysis）",
-          "结果表明学习到的策略能在有限评估反馈下修订启发式，泛化到未见领域，并跨评估协议迁移；具体运行时间、训练开销与各域详细数字材料未提供"
+          "实验覆盖八个不同领域，其中四个为留出任务，用于检验泛化能力",
+          "四B参数智能体在多个任务上与使用更大模型的最先进基线相当或更优，且所需求解器评估次数显著更少",
+          "提供模型规模扩展与推理规模扩展分析，表明该路线有望实现更自主的启发式设计",
+          "摘要未给出具体基线名称、数值结果、评估次数、运行时间、训练开销、约束可行性与消融实验细节"
         ],
-        "first_affiliation": "南方科技大学计算机科学与工程系，广东省类脑智能计算重点实验室",
-        "insight": "贡献的有效性不在于简单堆叠“智能体+R L”模块，而在于把启发式设计流程的控制权交给一个经跨域强化学习训练的策略：该策略学会根据求解环境反馈决定评估、调用哪些诊断工具以及如何修订候选启发式，从而用更少的评估获得更有针对性的修订信号；且多域联合训练与环境合成使这种设计策略可迁移到未见问题族与不同评估协议。",
+        "first_affiliation": "证据未提供",
+        "insight": "贡献的有效性不在于堆叠模块，而在于把自动启发式设计从一次性上下文生成转化为多轮、工具集成的主动信息获取与决策过程：模型依据求解反馈自主选择生成或检索证据，从而用求解环境中状态相关的证据弥补被动生成上下文的不足；再通过智能体强化学习系统与环境合成流水线训练紧凑模型，使其在较少评估下具备可泛化的设计能力。",
         "limitations": [
-          "材料中作者未明确陈述局限；仅提到推理/模型规模分析“suggest a promising path”，属于展望而非局限性陈述，具体局限证据未提供"
+          "材料未说明作者明确陈述的局限；摘要仅给出未来展望措辞，未报告失败情形、具体约束可行性保证或训练成本等局限。"
         ],
         "method": [
-          "提出AHD Agent：工具集成、多轮框架，让LLM主动决定是生成启发式还是调用工具从求解环境检索定向证据",
-          "智能体可执行的动作包括：生成候选启发式、调用诊断/评估工具、执行评估、基于反馈修订候选启发式（原文：decide when to evaluate, which tools to invoke, and how to revise candidate heuristics based on feedback）",
-          "设计环境合成流水线，用于构建多域强化学习训练环境",
-          "采用智能体强化学习系统，通过多域联合训练（GRPO）优化紧凑基座模型（4B参数）的可泛化AHD能力",
-          "学习到的策略在多轮设计过程中控制工具调用、评估时机与候选修订，而不仅作为候选生成器"
+          "构建工具集成、多轮交互框架AHD Agent，由大语言模型主动决定生成启发式或调用工具从求解环境检索针对性证据",
+          "将启发式设计表述为动态决策过程，使模型可根据求解状态与失败模式选择信息获取动作",
+          "引入智能体强化学习系统训练上述动态决策智能体",
+          "使用新的环境合成流水线生成训练环境，优化紧凑模型的通用自动启发式设计能力",
+          "以四B参数模型作为被训练智能体，与更大模型基线对比"
         ],
-        "motivation": "现有LLM-AHD框架（如EOH、ReEvo）通常把LLM当作固定工作流中的被动生成器，仅依据人工设计的有限上下文生成启发式，这种上下文难以捕捉状态相关信息（例如具体失败模式），导致低效的试错式探索。作者希望让LLM主动决定何时生成启发式、何时调用工具检索求解环境中的定向证据。",
-        "primary_topic": "基于大模型智能体与强化学习的自动启发式设计（Automatic Heuristic Design, AHD），用于求解NP-hard组合优化问题",
-        "relation_to_research": "论文事实：该工作直接研究组合优化的自动启发式设计，用强化学习训练LLM智能体在生成启发式与调用诊断工具之间做多轮决策，并在八个领域含留出任务上验证跨域泛化与跨协议迁移，属于AI4OR/自动建模与学习辅助搜索方向的直接相关工作。迁移设想（推测）：若能接入生产调度求解器（如柔性作业车间、流水车间、分布式制造）的评估与诊断接口（例如约束违反、瓶颈工序、机器负载失衡等证据），该“主动诊断—生成/修订启发式”的智能体强化学习范式原则上可用于自动设计调度规则、解码启发式或局部搜索算子；但需要构造相应调度域的合成训练环境，并验证约束可行性、解质量与评估预算约束下的效果，材料未验证这一点。",
-        "relevance_score": 7,
-        "setting": "论文研究NP-hard组合优化问题中的自动启发式设计：决策对象是大模型智能体中“生成启发式代码”与“调用工具从求解环境检索定向证据（如特定失败模式）”之间的动态选择以及多轮设计流程；目标是在有限评估次数下发现高性能启发式，使其跨问题域、实例规模和求解器后端可泛化。关键约束包括评估预算（实验强调“significantly fewer evaluations”）、以求解环境反馈作为证据来源、紧凑模型（4B参数）的能力限制；信息假设是求解环境可提供诊断与评估反馈，但具体状态信息细节材料未完全说明；环境为多轮、与求解环境交互的动态设计过程，而非一次性生成。",
+        "motivation": "现有LLM-AHD框架将大语言模型视为固定工作流中的被动生成器，只能基于人工设计且有限的上下文生成启发式，难以捕捉状态相关信息（如特定失败模式），导致低效的试错探索；因此需要让模型主动决定生成启发式还是调用工具检索求解环境中的针对性证据，并有效训练这种动态决策智能体。",
+        "primary_topic": "大语言模型智能体与强化学习驱动的自动启发式设计",
+        "relation_to_research": "论文核心是组合优化中的自动启发式设计，属于智能优化与人工智能驱动运筹优化的直接相邻方向：它把大语言模型从被动生成器升级为主动调用工具的多轮决策智能体，并以强化学习训练紧凑模型，这与学习辅助搜索、智能体优化和自动算法设计直接相关。推测可迁移至柔性作业车间、流水车间、分布式制造或生产运输协同调度：可将调度求解器、可行性检查器与仿真环境封装为工具，让智能体根据当前调度状态与失败模式生成调度规则或邻域算子，并用强化学习训练生成与检索决策；迁移需要额外的可行性检查机制、状态与失败模式表示、奖励设计与公平评估预算控制，这些均需另行验证，不属作者结论。",
+        "relevance_score": 8,
+        "setting": "研究面向NP难组合优化问题的自动启发式设计，决策对象是智能体在求解过程中何时生成新启发式、何时调用工具从求解环境检索证据；目标是自动发现高性能启发式并减少试错评估次数；关键约束包括有限上下文导致状态相关信息缺失、需要状态相关的失败模式信息，以及训练紧凑模型以形成可泛化能力；信息假设为可从求解环境主动获取目标证据；静态或动态环境、具体问题实例与求解预算细节材料未说明。",
         "tags": [
           "自动启发式设计",
-          "大模型智能体",
-          "强化学习",
           "组合优化",
-          "GRPO",
+          "大语言模型智能体",
+          "强化学习",
           "工具调用",
-          "跨域泛化",
-          "启发式代码生成"
+          "四B参数小模型"
         ],
         "title_zh": "AHD Agent：面向自动启发式设计的智能体强化学习",
-        "uncertainty": "仅依据摘要与部分正文节选：缺失实验细节（基线完整列表、实例规模、运行时间、训练开销、统计显著性）、工具库具体构成、环境合成流水线细节以及作者明确局限；通讯作者标注在节选中不清晰，故未填；相关性评分7基于其方法可直接迁移至调度启发式设计，但论文本身未以生产调度为主要实验对象。",
-        "why_recommended": "该文展示了“学习控制搜索/设计流程本身”的思路：RL训练的策略决定何时调用诊断工具、如何根据失败模式修订候选启发式，而非固定工作流；其消融显示RL与诊断工具均有实质贡献。这对研究学习辅助搜索、智能体优化与LLM自动设计启发式的研究者具有方法迁移价值，尤其其强调评估预算效率与跨域泛化的实验设计值得借鉴。"
+        "uncertainty": "仅依据标题与摘要，未提供正文，因此无法核验具体基线、数值、奖励与训练细节、工具接口、环境合成流水线的实现方式、约束可行性处理与公平计算预算设置；评分8基于方法机制可直接迁移的邻近强度，而非作者在某具体调度问题上的结论。",
+        "why_recommended": "该工作给出了把大语言模型智能体、工具调用与强化学习结合用于启发式自动设计的明确范式，与当前关注的智能体优化、学习辅助搜索和自动建模高度契合；其在八个领域含四个留出任务上的泛化设定、以及小型模型在更少评估下匹配大模型基线的结论，为在调度问题中构建低成本、可泛化的启发式生成智能体提供了可借鉴的实验框架与迁移思路。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-25T11:44:36.289391+08:00",
+        "checked_at": "2026-12-26T11:42:33.520969+08:00",
         "figures": [
           {
             "caption": "Traditional LLM-based AHD vs. our AHD Agent. Traditional AHD places the LLM inside a fixed loop. AHD Agent enables the LLM to design heuristics by actively calling tools, generating candidates, and performing evaluations.",
@@ -4459,13 +4442,13 @@
         "html_url": "https://arxiv.org/html/2605.08756v3",
         "status": "available"
       },
-      "final_score": 0.6247098570537024,
+      "final_score": 0.6137705247674846,
       "provenance": {
-        "analyzed_at": "2026-12-25T03:45:31.343995Z",
-        "input_hash": "d0e5f2bc3fab2997cd1f0315b86913d1ef862f17e98b6b84a61b58b70dbf3a61",
+        "analyzed_at": "2026-12-24T04:00:36.685395Z",
+        "input_hash": "0806d62c4a35948377033a9d9d1d242554b4d6917b6969a94d670322212f2ef7",
         "model": "deepseek-v4-flash",
         "prompt_version": "optimization-analysis-v1",
-        "reading_scope": "full_text"
+        "reading_scope": "abstract"
       },
       "ranked": {
         "paper": {
@@ -4491,10 +4474,10 @@
           "url": "https://arxiv.org/abs/2605.08756",
           "version": 3
         },
-        "rank": 9,
+        "rank": 18,
         "score": {
-          "base_score": 0.5631088310067315,
-          "exploration": 0.5317317444038665,
+          "base_score": 0.46140095412269916,
+          "exploration": 0.12162872813201302,
           "matched_terms": [
             "combinatorial optimization",
             "reinforcement learning",
@@ -4502,11 +4485,11 @@
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.6757586859365599,
+          "recency": 0.5264683793462355,
           "topic": 0.5398880400561705
         }
       },
-      "tier": "deep_read"
+      "tier": "browse"
     },
     "arxiv:2605.19376:v6": {
       "analysis": {
@@ -6982,79 +6965,94 @@
     },
     "arxiv:2609.34205:v2": {
       "analysis": {
-        "analysis": "材料未说明作者的具体分析过程；仅从摘要可知，作者将现有数据依赖训练范式归纳为泛化天花板与能力锚定两个失效机制，并据此设计以执行反馈为训练信号的出题者-解题者闭环，用自动课程机制解释能力共演。具体问题结构分析、课程难度度量与学习信号构造材料未说明。",
+        "analysis": "作者先从数据依赖训练范式的两个失效机制（泛化天花板、能力锚定）出发论证方法必要性，再据此设计“无外部数据 + 求解器接地反馈”的结构：把 LLM 拆为 Proposer 与 Solver 两个角色形成闭环，题目基于求解器执行结果进行规范验证与难度筛选（材料显示在规范验证通过的提案中有 32.3% 被八次预打分 rollout 中一至六次解出，作为部分可解候选用于课程构建），并用文本多样性指标（Vendi Score 244 vs 178、最近邻冗余 0.32 vs 0.56）分析自生成课程相对于 OptMATH-Train 的质量。为证明协同机制，作者分别从两个方向做归因：跟踪每轮 Proposer 生成题目的正确率以检验 Solver 训练对 Proposer 的助益，并比较 Solver-only 与联合训练（75.1 vs 81.6 Macro Avg.）以检验 Proposer 训练对 Solver 的贡献。",
         "challenges": [
-          "如何在无人工标注条件下生成同时具备难度递增性与数学合法性、可执行性的优化问题及参考建模",
-          "解题者仅凭自然语言描述还原数学模型并生成正确求解代码，结构推理错误会直接导致求解失败",
-          "外部优化求解器的执行反馈可能稀疏或不完整，如何稳定转化为强化学习信号并交替训练两个角色",
-          "出题者与解题者共同演化时如何避免难度失控、退化或共谋性地产生无效问题",
-          "零数据训练模型的泛化能力与公平计算预算下的效率评估"
+          "在完全没有外部数据的情况下，需要保证 Proposer 生成的题目具有结构合法性、可求解性及与自然语言描述的一致性",
+          "仅依赖外部求解器执行反馈作为奖励信号，如何刻画题目难度与有效性，避免奖励被退化为简单语法匹配",
+          "双角色共享参数并交替更新，如何避免角色之间的能力失衡或退化为自说自话",
+          "生成题目与公式、求解代码之间可能存在语义不一致，作者在展望中也指出这一点",
+          "跨求解器零样本迁移的验证与泛化性保障"
         ],
         "corresponding_authors": [
-          "证据未提供"
+          "Yingqian Zhang"
         ],
         "evidence": [
           {
-            "claim": "现有训练范式依赖人工标注或教师生成数据，导致泛化天花板与能力锚定。",
+            "claim": "论文提出首个无需任何外部训练数据的优化建模自博弈训练框架，使用单个 LLM 承担双重角色，并以求解器执行反馈驱动强化学习交替训练",
             "location": "abstract",
-            "quote": "current training paradigms mainly rely on human-annotated or teacher-generated datasets. This dependence introduces a Generalization Ceiling, where models overfit to narrow data distributions, and Capability Anchoring, where models' reasoning is bounded by annotator proficiency and teacher model capability."
+            "quote": "OPT-Zero employs a single LLM in a dual-role closed loop: a Proposer that synthesizes increasingly challenging optimization problems alongside their mathematical formulations and solving code, and a Solver that attempts to resolve the problems given only natural-language problem descriptions. Grounded in execution feedback from external optimization solvers, we alternately train both roles using reinforcement learning."
           },
           {
-            "claim": "OPT-Zero 是首个完全自博弈、无需外部训练数据的优化建模训练框架。",
+            "claim": "研究动机是既有依赖标注或教师生成数据的训练范式导致泛化天花板与能力锚定",
             "location": "abstract",
-            "quote": "we propose OPT-Zero, the first fully self-play training framework for optimization modeling that requires zero external training data."
+            "quote": "This dependence introduces a Generalization Ceiling, where models overfit to narrow data distributions, and Capability Anchoring, where models' reasoning is bounded by annotator proficiency and teacher model capability."
           },
           {
-            "claim": "单一语言模型担任出题者与解题者双角色：出题者合成问题及数学建模与求解代码，解题者仅凭自然语言描述求解。",
-            "location": "abstract",
-            "quote": "OPT-Zero employs a single LLM in a dual-role closed loop: a Proposer that synthesizes increasingly challenging optimization problems alongside their mathematical formulations and solving code, and a Solver that attempts to resolve the problems given only natural-language problem descriptions."
+            "claim": "联合训练优于仅训练 Solver，说明 Proposer 训练对 Solver 有实质贡献",
+            "location": "supplied_full_text",
+            "quote": "Solver-only training underperforms joint training by a clear margin (75.1 vs. 81.6 Macro Avg.), suggesting that Proposer training supplies more informative problem instances for Solver improvement."
           },
           {
-            "claim": "训练信号来自外部优化求解器的执行反馈，并交替强化学习两个角色，形成自动课程。",
-            "location": "abstract",
-            "quote": "Grounded in execution feedback from external optimization solvers, we alternately train both roles using reinforcement learning. This process fosters an auto-curriculum in which the Proposer and Solver co-evolve"
+            "claim": "自生成课程具有部分可解候选和更高文本多样性、更低冗余",
+            "location": "supplied_full_text",
+            "quote": "Among canonically verified proposals, 32.3% are solved by one to six of the eight pre-scoring rollouts, providing partially solvable candidates for curriculum construction"
           },
           {
-            "claim": "摘要声称在零人工整理数据下可匹配依赖数据的最先进方法并具有更强泛化性。",
-            "location": "abstract",
-            "quote": "with zero curated data, OPT-Zero matches state-of-the-art data-dependent methods while exhibiting substantially stronger generalizability"
+            "claim": "作者明确将非线性/随机规划扩展、更精细奖励机制、语义验证列为未来方向",
+            "location": "supplied_full_text",
+            "quote": "Future directions include: 1) extending the framework to broader problem classes, such as nonlinear programming and stochastic programming; 2) developing more refined reward mechanisms (e.g., training a reward model) to better assess Proposer and Solver outputs"
+          },
+          {
+            "claim": "论文在多个基准上报告了模型微调前后指标提升",
+            "location": "supplied_full_text",
+            "quote": "Qwen3-8B-Base\n70.4\n83.7\n15.3\n66.3\n35.7\n65.5\n56.2\n68.4\n+\nOPT-Zero\n93.0\n96.7\n58.6\n96.6\n54.8\n89.8\n81.6\n90.3"
           }
         ],
         "experiments": [
-          "摘要声称广泛结果表明，在零人工整理数据条件下，OPT-Zero 与依赖数据的最先进方法表现相当，并展现出显著更强的泛化能力",
-          "材料未说明具体基线方法、数据集、实例规模、求解器、约束可行性指标、求解质量或运行时间数字、训练开销、计算预算公平性、消融实验与统计显著性，这些内容均未提供"
+          "在六个基准（NL4Opt、EasyLP、ComplexLP、NLP4LP、IndOR、ReSocratic）上评测，报告 Macro Avg. 与 Micro Avg.",
+          "Qwen3-8B-Base 由 56.2/68.4 提升至 81.6/90.3；Qwen3.5-4B 由 13.8/16.8 提升至 80.8/89.9；Qwen3.5-9B 由 46.4/52.7 提升至 82.0/88.5；Granite-4.1-8B 由 39.8/44.7 提升至 65.3/79.7；Gemma4-31B-IT 由 73.5/80.4 提升至 89.1/92.8；GPT-OSS-20B 由 78.3/86.9 提升至 84.5/92.4",
+          "与数据依赖的 SOTA 方法比较，作者声称在零策展数据下达到相当甚至更好的表现，并展示图 1 中平均性能与标注训练数据规模（含 0）的关系，对比方法包括 ORLM、LLMOPT、OptMATH、SIRL、StepORLM、OR-PRM，数据量从 0 到 200k 不等",
+          "消融/归因实验显示：仅训练 Solver 的效果明显低于联合训练（75.1 vs 81.6 Macro Avg.）；仅训练 Solver 也能提升 Proposer 的正确率，而联合训练最佳",
+          "跨求解器零样本迁移在附录 F.4 验证；在不同求解器下 OPT-Zero 均一致提升性能",
+          "自生成课程性质分析：32.3% 的规范验证通过提案在八次 rollout 中被一至六次解出；文本多样性 Vendi Score 244 vs 178、最近邻冗余 0.32 vs 0.56（相对 OptMATH-Train）",
+          "材料未给出各基准上逐项的求解器类型、实例规模、运行时间、训练开销或统一计算预算的详细数字"
         ],
-        "first_affiliation": "证据未提供",
-        "insight": "核心洞察在于将训练数据生成与解题能力提升放入同一个闭环，使二者互为教材与经济信号。单个大语言模型兼任出题者与解题者：出题者合成问题、数学模型和求解代码，解题者只看到自然语言描述来求解，二者都依据外部优化求解器的执行反馈而非人工答案进行强化学习更新。这样形成自动课程：当出题者生成更难且合法的问题时，解题者被迫发展更强的结构推理能力；解题能力的提升又反过来支撑对更难问题的一致性与可执行性要求。因此无需标注数据也能形成难度递进与能力共进的正反馈，而不是仅仅把“自博弈”当作模块堆叠。",
+        "first_affiliation": "Eindhoven University of Technology",
+        "insight": "贡献的关键不在于简单把生成与求解做成两个模块，而在于让同一 LLM 以共享参数的双角色在闭环中互为“出题者”和“解题者”，并把外部求解器的执行结果作为对齐奖励信号。作者论证的有效性逻辑是：Proposer 若学会生成结构合法且难度递增的题目，就为 Solver 提供超出当前能力的自适应监督；Solver 若变强，又能把 Proposer 的题目质量推得更高，从而形成自动课程，使监督随模型当前建模前沿同步升级。这从机制上绕开了静态数据集带来的泛化天花板与能力锚定，而不是靠扩充数据规模解决。",
         "limitations": [
-          "材料未说明作者明确陈述的局限，例如与有监督数据方法在特定任务上的差距、自博弈训练成本、生成问题质量或可扩展性边界"
+          "作者在展望中指出未来需要把框架扩展到非线性规划与随机规划等更广泛的问题类别，暗示当前覆盖的问题类别有限",
+          "作者指出需要更精细的奖励机制（例如训练奖励模型）以更好评估 Proposer 与 Solver 输出",
+          "作者指出需要探索语义验证方法，以更好评估故事与公式之间的一致性并缓解自生成训练数据中的不一致",
+          "作者提出未来需将求解器调用代码生成与自动启发式发现结合以进一步增强优化性能"
         ],
         "method": [
-          "采用单一大型语言模型充当两个角色：Proposer 负责合成优化问题及其数学模型与求解代码，Solver 仅依据自然语言问题描述尝试求解",
-          "两个角色构成闭环自博弈：Proposer 生成的问题成为 Solver 的训练输入，Solver 的求解表现反馈到下一轮问题生成",
-          "以外部优化求解器的执行反馈作为强化学习奖励信号来源，而非人工标注或教师模型输出",
-          "交替使用强化学习训练 Proposer 与 Solver，形成自动课程，使问题难度提升与解题推理能力共同演化",
-          "整个训练过程不使用任何外部训练数据"
+          "使用单个 LLM 承担双重角色：Proposer 合成难度递增的优化问题及其数学公式与求解代码；Solver 仅凭自然语言题目描述尝试建模并求解",
+          "以外部优化求解器（如 Gurobi、CPLEX）的执行反馈作为奖励信号，基于强化学习交替更新 Proposer 与 Solver 的策略，两个角色共享参数",
+          "在训练中形成自动课程：Proposer 生成合法且更难的题目，Solver 逐步提升建模能力以应对更难题目，二者协同演化",
+          "对自生成题目进行规范验证与难度筛选，并按可解性等性质组织课程（材料提到基于八次预打分 rollout 的可解比例）",
+          "论文还报告了不同架构与规模的模型适配设置，例如对 Gemma4-31B-IT 使用 rank-128 LoRA，并给出代码仓库地址"
         ],
-        "motivation": "优化建模通常依赖大量领域专业知识，而现有大语言模型训练范式主要依赖人工标注或教师模型生成的数据集。这种依赖产生两类问题：一是“泛化天花板”，模型过拟合于狭窄的数据分布；二是“能力锚定”，模型推理能力受限于标注者水平和教师模型能力。作者据此提出不依赖任何外部训练数据的自博弈训练框架，以突破数据依赖。",
-        "primary_topic": "面向优化建模的大语言模型自博弈训练与强化学习",
-        "relation_to_research": "直接相关的是其中的自动建模方向：论文研究大语言模型从自然语言描述生成优化数学模型与求解代码，并以外部求解器反馈进行强化学习，这属于人工智能驱动运筹优化中的学习辅助建模与求解。对生产调度等具体领域，若把出题者的问题合成器替换为柔性作业车间、流水车间、分布式制造或生产运输协同的问题模板与扰动生成器，并将解题者的模型/代码与调度求解器闭环，推测可形成面向调度建模的自动课程训练；但论文材料未给出调度实例、约束可行性或求解时间结果，因此迁移需要额外验证领域约束表达、问题合法性与公平计算预算。本文不涉及进化算法与数学规划混合、智能体分工调度策略本身。",
-        "relevance_score": 7,
-        "setting": "研究非凸的语言模型训练问题与优化建模自动化的结合：决策对象是优化问题的自然语言描述、数学模型及其求解代码，目标是让大语言模型仅依据自然语言问题描述完成数学建模并生成可执行求解代码，且在零外部标注数据下提升结构推理与泛化能力；关键约束是训练过程不依赖人工标注或教师模型生成数据，并要求模型输出能被外部优化求解器执行验证；信息假设是可通过外部求解器的执行反馈获得训练信号；静态或动态环境材料未说明。",
+        "motivation": "现有 LLM 优化建模微调范式依赖人工标注或教师模型生成的数据集，带来两个被作者指出的根本问题：一是泛化天花板，模型容易过拟合特定建模习惯或与求解器相关的语法模式，在未见求解器或新场景中鲁棒性下降；二是能力锚定，静态监督把模型推理能力绑定在标注者或当前教师模型的能力水平上，随着 LLM 能力演进，旧数据集可能失去训练价值。因此作者希望以自演化训练闭环替代外部数据策展，用求解器执行反馈作为可靠监督持续扩展模型能力边界。",
+        "primary_topic": "大语言模型驱动的优化建模自动化：通过双角色自博弈与求解器反馈强化学习实现无外部数据微调",
+        "relation_to_research": "论文直接研究 AI4OR 中的自动建模问题，核心是大模型在数学规划建模与求解器代码生成上的自博弈强化学习训练，属于大模型智能体与学习驱动运筹优化的交叉，与当前研究画像中“大模型智能体、学习辅助搜索、自动建模”直接相关。其特征是为无标注数据条件下的约束决策模型自动化提供了一条可复用的机制：求解器执行反馈驱动的双角色协同训练。需说明的是，本文评测集中在数学规划建模基准，未直接涉及柔性作业车间、流水车间、分布式制造、生产运输协同或动态扰动等生产调度场景，将其迁移到具体调度问题（如需要处理时间窗、机器能力、能耗与多目标约束，并保证生成模型与原问题语义一致）仍属推测，需要额外的语义验证与调度专用基准验证。",
+        "relevance_score": 8,
+        "setting": "研究问题是将自然语言描述的问题自动转化为数学规划模型并生成可调用外部优化求解器（如 Gurobi、CPLEX）的求解代码。决策对象是单个 LLM 在 Proposer 与 Solver 两个角色上的策略；目标是使模型在无人工标注、无教师蒸馏数据的条件下获得高正确率的建模与求解能力，并提升跨求解器与跨基准的泛化性。关键约束是训练监督必须完全来自外部求解器的执行反馈，且生成的题目需结构化有效、与实际求解结果一致；信息假设为仅给定自然语言题目描述，Solver 不可见参考公式；环境方面，论文考察的是模型训练与基准评测过程，材料未说明是否涉及在线部署或动态扰动等运行环境细节。",
         "tags": [
           "大语言模型",
-          "优化建模",
+          "自动优化建模",
           "自博弈",
           "强化学习",
-          "自动建模",
+          "求解器反馈",
+          "无数据微调",
+          "数学规划",
           "课程学习"
         ],
         "title_zh": "OPT-Zero：面向优化建模的语言模型无数据微调",
-        "uncertainty": "仅有标题与摘要，未提供全文，因此具体网络结构、奖励函数定义、课程难度调度规则、训练算法、实验设置、对比基线、计算预算与真实局限均无法核实；摘要中“匹配最先进方法”“显著更强泛化”属作者自述，缺乏可检验细节；相关性判断为 7，因为方法机制可迁移到调度自动建模，但论文本身未涉及生产调度问题。",
-        "why_recommended": "适合关注大模型自动建模与 AI4OR 的研究者：它给出了一条不依赖人工标注或教师数据、以求解器执行反馈驱动强化学习的自博弈训练路径，并明确提出数据依赖导致泛化天花板与能力锚定的问题框架。对于希望把大语言模型用于生产调度建模与求解代码生成的研究者，其“问题生成与求解能力共演化”的机制值得作为可迁移的训练设计参考，同时摘要中关于泛化能力的声称也提示在调度场景下需做公平预算与约束可行性的严格验证。"
+        "uncertainty": "输入材料包含摘要与部分正文节选（含引言、部分实验与结论），部分实验细节（如训练超参数、奖励函数具体形式、各基准实例规模与求解时间、附录 F.4 等具体数值）未在提供文本中完整出现，因此对方法实现细节与实验充分性的判断存在不确定性；正文中关于与数据依赖方法“比肩或超越”的表述来自作者自述，缺少文本内逐项公平比较细节。此外，论文发表时间标注为 2026 年，材料来源为 arXiv 预印本，未提供同行评审信息。",
+        "why_recommended": "对关注 AI4OR 与大模型智能体的研究者而言，该工作给出了一个不依赖人工标注或教师蒸馏的自进化训练范式，其“双角色共享参数 + 求解器接地奖励 + 自动课程”的设计思想可直接迁移为生产调度与组合优化问题中“问题生成器—求解器”智能体协同训练的原型，尤其在训练数据稀缺、约束种类繁多的调度建模场景具有参考价值；同时其对消融归因、跨求解器迁移、数据多样性与课程难度的分析方式，也契合当前研究对公平计算预算、泛化与可复现性的重视。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-25T11:44:36.289391+08:00",
+        "checked_at": "2026-12-26T11:42:33.520969+08:00",
         "figures": [
           {
             "caption": "The overall framework of OPT-Zero .",
@@ -7073,13 +7071,13 @@
         "html_url": "https://arxiv.org/html/2609.34205v2",
         "status": "available"
       },
-      "final_score": 0.6008055100407355,
+      "final_score": 0.6530946932601956,
       "provenance": {
-        "analyzed_at": "2026-12-24T04:00:50.033971Z",
-        "input_hash": "32e90da6d61e5c1a3766f20d62c71b6c1640a79ba1c67ec6120da58e9642fa9f",
+        "analyzed_at": "2026-12-26T03:43:19.714994Z",
+        "input_hash": "e4a97f0c94608ed43a94df7a15a769b9022d5687bc49897174f73a6b667e41c6",
         "model": "deepseek-v4-flash",
         "prompt_version": "optimization-analysis-v1",
-        "reading_scope": "abstract"
+        "reading_scope": "full_text"
       },
       "ranked": {
         "paper": {
@@ -7105,122 +7103,104 @@
           "url": "https://arxiv.org/abs/2609.34205",
           "version": 2
         },
-        "rank": 16,
+        "rank": 9,
         "score": {
-          "base_score": 0.5196463818922461,
-          "exploration": 0.4200030290407696,
+          "base_score": 0.5328994422912647,
+          "exploration": 0.6447587711982966,
           "matched_terms": [
             "optimization modeling",
             "reinforcement learning"
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.6874080345976402,
+          "recency": 0.5355441246347155,
           "topic": 0.5001840105054125
         }
       },
-      "tier": "browse"
+      "tier": "deep_read"
     },
     "arxiv:2609.34427:v3": {
       "analysis": {
-        "analysis": "作者首先通过在 MIPLIB-NL 基准上按策略类别给出提示的实证分析，证明 solver-based、algorithmic 与 heuristic 三类方法的成功集合仅部分重叠，从而论证策略互补性与自适应路由的必要性。在此基础上，将大语言模型优化问题形式化为可验证强化学习问题（基于 GRPO），设计由正确性指示函数门控的分层多样性奖励 R_div，其中包含跨策略的宏观多样性 R_macro 与策略内部/运行模式的微观多样性 R_micro，并以 λ=0.7 权衡两者；同时在系统层面设计混合格式训练，将自包含文本实例与文件落地实例统一洗牌、共享响应格式与奖励，文件落地实例在隔离工作区中执行 rollout、提示仅暴露路径与列名。",
+        "analysis": "作者通过实证对比求解器集成推理、精确组合算法和启发式搜索在不同问题结构与规模上的表现，识别出三者互补性这一结构特征；据此把问题重新表述为策略选择与组合的元求解问题，并设计正确性门控的分层多样性奖励，使学习信号同时覆盖跨策略与策略内探索，再以混合格式训练统一文本与文件实例。摘要未提供更细的问题分解或下界分析，材料未说明。",
         "challenges": [
-          "工业级实例规模大（数千至数百万变量与约束）且数据分散在外部文件，需要模型具备跨文件读取与数据处理的智能体能力",
-          "不同问题结构与规模偏好不同求解范式，单一策略类别存在系统性盲区",
-          "强化学习中易出现策略坍缩，导致模型只保留一种求解路径",
-          "如何在不奖励无意义文件读取的前提下，使文件读取成为获得正确解的必要环节",
-          "严格的正确性判定标准（目标值须在严格容差内与参考值匹配）可能低估高效近优启发式解的价值"
+          "从教材规模扩展到真实工业级优化问题的规模与结构多样性",
+          "现有方法绑定求解器集成范式，难以适应异构优化负载",
+          "强化学习中策略过早坍缩（premature strategy collapse）导致无法利用不同策略的互补性",
+          "同时处理自包含文本问题与文件承载实例的混合格式训练",
+          "在奖励设计中保证正确性约束，避免多样性探索以牺牲正确性为代价"
         ],
         "corresponding_authors": [
-          "Yitian Chen"
+          "证据未提供"
         ],
         "evidence": [
           {
-            "claim": "既有方法多在小规模自包含文本问题上评估并绑定求解器集成范式，难以处理实际规模与结构多样性",
+            "claim": "现有基于大语言模型的优化方法主要在小规模、自包含文本问题上评估，并绑定求解器集成范式，难以应对实际优化负载的规模与结构多样性。",
             "location": "abstract",
             "quote": "Existing approaches are predominantly evaluated on small, self-contained textual problems and often commit to a solver-integrated paradigm, limiting their ability to handle the scale and structural diversity of practical optimization workloads."
           },
           {
-            "claim": "求解器集成推理、精确组合算法与启发式搜索在不同问题结构和规模上具有互补优势",
+            "claim": "作者实证表明求解器集成推理、精确组合算法与启发式搜索在不同问题结构与规模上具有互补优势。",
             "location": "abstract",
             "quote": "We first show empirically that solver-integrated reasoning, exact combinatorial algorithm, and heuristic search exhibit complementary strengths across different problem structures and scales."
           },
           {
-            "claim": "SDRL 使用正确性门控的分层多样性奖励，同时鼓励跨策略与策略内探索，防止过早策略坍缩",
+            "claim": "SDRL通过正确性门控的分层多样性奖励促进跨策略与策略内探索，防止策略过早坍缩。",
             "location": "abstract",
             "quote": "SDRL leverages this complementarity through a correctness-gated hierarchical diversity reward that promotes robust exploration across varying strategies and within each strategy, effectively preventing premature strategy collapse."
           },
           {
-            "claim": "混合格式训练同时支持自包含文本问题与文件落地实例",
+            "claim": "作者提出混合格式训练方案，同时支持自包含文本问题与文件承载实例。",
             "location": "abstract",
             "quote": "We further introduce a mixed-format training scheme that jointly supports both self-contained textual problems and file-grounded instances."
           },
           {
-            "claim": "在平均指标与工业规模优化任务上优于现有微调方法和前沿模型并开源代码与训练数据",
+            "claim": "该框架在基准平均表现和工业级优化任务上优于现有微调方法和前沿模型。",
             "location": "abstract",
-            "quote": "our framework outperforms existing fine-tuned methods and frontier models including DeepSeek-V4-Pro and GPT-5.5, both on average across benchmarks and on industrial-scale optimization tasks. We release our code and training data to facilitate future research"
+            "quote": "Across comprehensive evaluations, our framework outperforms existing fine-tuned methods and frontier models including DeepSeek-V4-Pro and GPT-5.5, both on average across benchmarks and on industrial-scale optimization tasks."
           },
           {
-            "claim": "文件落地实例的 rollout 在隔离工作区执行，提示仅暴露路径与列名，正确性只能通过真正读取文件达成",
-            "location": "supplied_full_text",
-            "quote": "Each rollout executes in an isolated workspace that contains the instance’s structured input files but not the reference optimum, and the prompt exposes only file paths and column names rather than table contents."
-          },
-          {
-            "claim": "论文明确指出的局限：严格容差判定可能低估高效近优启发式解的价值，未来可引入同时考虑解质量与计算成本的指标",
-            "location": "supplied_full_text",
-            "quote": "However, our current evaluation counts a solution as correct only when its objective value matches the reference within a strict tolerance. This may not fully reflect the value of heuristics that produce high-quality solutions at lower computational cost."
-          },
-          {
-            "claim": "分层多样性奖励 R_div 由正确性指示函数门控，并以 λ=0.7 权衡宏观与微观多样性",
-            "location": "supplied_full_text",
-            "quote": "Compared with conventional RLVR, which primarily rewards correctness, SDRL further differentiates successful trajectories by their contribution to strategy and runtime-mode diversity, promoting broader exploration and mitigating premature strategy collapse."
+            "claim": "作者发布代码与训练数据。",
+            "location": "abstract",
+            "quote": "We release our code and training data to facilitate future research"
           }
         ],
         "experiments": [
-          "基准：七个 NL-to-Opt 基准，包括 NL4Opt、MAMO-EasyLP、MAMO-ComplexLP、IndustryOR、OptMATH-Bench、OptiBench（自包含文本）与 MIPLIB-NL（文件落地工业规模）",
-          "基线：Qwen3 基础模型、前沿大模型以及代表性微调 NL-to-Opt 模型（如 OptMATH-Qwen2.5-32B、SIRL-Qwen2.5-32B）",
-          "主结果：SDRL-Qwen3-4B 在所有现有微调基线之上，包括更大的 32B 参数模型；SDRL-Qwen3-32B 在平均 Pass@1 上超过 DeepSeek-V4-Pro 与 GPT-5.5，并与其它前沿模型（如 Claude-Opus-4.8、Gemini-3.1-Pro-Preview、Qwen3.5-397B-A17B）具有竞争力；在最困难的 MIPLIB-NL 上提升尤为明显，文件落地智能体建模能力与前沿模型相当",
-          "消融：在固定纯文本训练实例与 GRPO 超参数下比较 Base model、SDRL w/o R_div（标准 RL）、SDRL w/o R_micro、SDRL w/o R_macro 与 Full SDRL 五个变体；标准 RL 已显著优于基模型，Full SDRL 在训练过程中保持最高的分层多样性得分",
-          "Pass@k 评估：SDRL 在多次采样的 Pass@k 下优势更明显，提示覆盖了更广的可行策略",
-          "可行性检查（Feasibility Check）章节存在，但正文节选未给出具体数值",
-          "论文开源代码与训练数据"
+          "实证显示求解器集成推理、精确组合算法和启发式搜索在不同问题结构与规模上具有互补优势（摘要未给出具体数字）",
+          "在综合评测中，该框架在基准平均表现和工业级优化任务上均优于现有微调方法与前沿模型，摘要点名DeepSeek-V4-Pro和GPT-5.5",
+          "摘要未提供实例规模、约束可行性、运行时间、训练开销、计算预算公平性、泛化分析或消融实验的具体信息"
         ],
         "first_affiliation": "证据未提供",
-        "insight": "贡献的核心在于：不同求解范式在不同问题结构与规模上的成功集合仅部分重叠，因此通过强化学习显式保留多条计算路径、而非收敛到单一范式，能在更广的问题分布上获得鲁棒性。正确性门控的分层多样性奖励只对正确且可执行的解给予多样性信用，并在跨策略与策略内部两个层级上鼓励被低估的策略与运行模式，从而避免过早的策略坍缩；同时混合格式训练让模型在自包含文本与文件落地实例之间共享响应格式与奖励，使文件读取成为取得正确解的必要条件而非单独奖励项。",
+        "insight": "作者先经验性地表明求解器集成推理、精确组合算法与启发式搜索在不同问题结构和规模上具有互补优势，因此关键不在于固定一种求解范式，而在于让模型学会识别问题结构并在多种策略间自适应切换。SDRL通过正确性门控的分层多样性奖励同时鼓励策略间与策略内的探索，避免模型过早坍缩到单一策略，从而保留并利用这种互补性。",
         "limitations": [
-          "当前评估仅在目标值与参考值在严格容差内匹配时才判定解正确，可能无法充分体现以更低计算成本产生高质量解的启发式方法的价值",
-          "未来工作可发展同时考虑解质量与计算成本的评价指标，为高效近优解给予适当信用"
+          "材料未说明"
         ],
         "method": [
-          "经验分析：在 MIPLIB-NL 上以策略特定提示比较求解器集成、精确组合算法与启发式搜索三类范式，展示成功集合的部分重叠",
-          "策略多样性强化学习 SDRL：在可验证强化学习基础上增加正确性门控的分层多样性奖励 R_div(y_i, B(x)) = I[y_i∈B(x)]·[λ·R_macro(y_i) + (1−λ)·R_micro(y_i)]，仅对正确可执行解给予多样性信用",
-          "宏观多样性 R_macro 鼓励跨不同求解策略的探索，微观多样性 R_micro 鼓励同一策略内不同运行模式的探索，防止过早策略坍缩；主实验取 λ=0.7 并附敏感性分析",
-          "混合格式训练：自包含文本与文件落地实例合并、均匀洗牌，使用相同响应格式与同一奖励；文件落地实例的每个 rollout 在隔离工作区执行，工作区含结构化输入文件但不含参考最优值，提示仅暴露文件路径与列名",
-          "文件落地实例的正确性只能通过真正读取数据文件达成，读取文件本身不被额外奖励，rollout 按与自包含文本实例相同的可执行正确性标准评分",
-          "训练基于开源 Qwen3 模型（4B 与 32B）与 GRPO 超参数"
+          "实证分析求解器集成推理、精确组合算法与启发式搜索在不同问题结构和规模上的互补表现，作为框架设计依据",
+          "提出Strategy-Diverse Reinforcement Learning (SDRL)，训练开源大语言模型作为自适应优化元求解器",
+          "采用正确性门控的分层多样性奖励：先以正确性作为门槛，再在策略间与策略内两个层级鼓励多样性探索，防止策略过早坍缩",
+          "设计混合格式训练方案，同时支持自包含文本问题和文件承载实例",
+          "开源代码与训练数据以促进复现"
         ],
-        "motivation": "既有大语言模型优化方法主要在小型自包含文本问题上评估，并普遍锁定单一的 solver-integrated 范式，难以应对实际优化工作负载的规模与结构多样性。论文通过实验发现求解器集成推理、精确组合算法与启发式搜索在不同问题结构和规模上呈现互补性，单一策略类别无法覆盖全部问题类别，因此需要让大语言模型在多个求解范式之间自适应路由。",
-        "primary_topic": "大语言模型驱动的优化求解：自适应策略选择与多样性强化学习",
-        "relation_to_research": "论文直接研究大语言模型作为优化元求解器，通过强化学习在求解器集成、精确组合算法与启发式搜索之间自适应选择，属于人工智能驱动运筹优化与学习辅助搜索的结合，与生产调度中的神经网络辅助求解、学习辅助搜索、强化学习调度等方向高度相邻。论文的多样性奖励设计（正确性门控、跨策略与策略内层级）以及文件落地实例的混合格式训练机制具有可迁移性；推测将 SDRL 迁移到柔性作业车间、流水车间或生产运输协同等问题，需要重新定义求解策略空间（如 MIP 求解器、精确调度算法、启发式/元启发式）、设计可验证的正确性与可行性判定（包括约束可行性检查），并构造对应结构的文件落地实例，因此不能把论文结论直接计为生产调度场景的已验证结论。论文本身关注的是 NL-to-Opt 问题求解而非生产调度建模，因此相关性评分为 8 而非 9-10。",
+        "motivation": "现有基于大语言模型的优化方法主要在小型、自包含文本问题上评测，并普遍绑定求解器集成范式，难以应对实际优化负载的规模与结构多样性。作者希望训练开源大语言模型成为能针对不同结构与规模自适应选择策略的元求解器。",
+        "primary_topic": "大语言模型驱动的工业级优化求解（策略多样性强化学习元求解）",
+        "relation_to_research": "论文直接面向AI4OR中的核心问题之一：让大语言模型成为工业级优化任务的元求解器，并通过强化学习在求解器集成、精确算法与启发式之间自适应选择策略。这与学习辅助搜索、强化学习驱动策略选择、大模型智能体在组合优化中的部署高度相关。迁移到生产调度场景（如柔性作业车间、分布式制造、生产运输协同）属于推测：需要把调度问题实例编码为模型可处理的文件或文本格式，构造正确性/可行性奖励（如约束满足与目标改进）以替换或扩展策略多样性奖励，并在统一计算预算下与专用启发式、精确求解器和学习型求解器基线对比泛化能力。",
         "relevance_score": 8,
-        "setting": "论文面向将大语言模型用于真实工业级优化求解的问题：既有工作多在小规模、自包含文本问题上评估并绑定单一求解器集成范式，而实际实例往往以外部文件形式给出、包含数千至数百万变量与约束，问题描述与实例数据分散在多个文件而非单一提示中。决策对象是大语言模型在求解过程中选择的计算策略及生成的最终可执行解；目标是使模型能够解释问题上下文、访问和分析外部数据、识别问题结构、选择合适计算策略并构造可执行解；关键约束是来自自包含文本问题与文件落地实例的混合训练、正确性门槛以及模型须真正读取数据文件才能求解；信息假设是提示仅暴露文件路径与列名而非表内容；评估覆盖自包含文本基准与文件落地的工业规模基准 MIPLIB-NL。",
+        "setting": "论文研究如何把开源大语言模型从教材规模、自包含文本问题扩展到真实工业级优化任务。决策对象是面对不同问题结构与规模时应选择或组合的求解策略（求解器集成推理、精确组合算法、启发式搜索），目标是获得对工业规模实例稳健的求解能力。关键约束和规模特征来自真实工业优化负载的结构多样性；信息假设方面，训练同时支持自包含文本问题与以文件为载体的实例；动态或静态环境材料未说明。",
         "tags": [
           "大语言模型",
           "强化学习",
           "元求解器",
-          "策略选择",
-          "多样性奖励",
-          "NL-to-Opt",
+          "策略多样性",
           "工业级优化",
-          "文件落地实例",
-          "混合格式训练"
+          "混合格式训练",
+          "AI4OR"
         ],
         "title_zh": "大语言模型作为自适应元求解器：面向工业级优化的策略多样性强化学习",
-        "uncertainty": "第一作者单位在节选中无法确定（作者机构列表与姓名未明确对应），故写证据未提供；通讯作者依据脚注 chenyitian@tokentide.cn 推断为 Yitian Chen。摘要在结论中称 SDRL-Qwen3-32B exceeds DeepSeek-V4-Pro and GPT-5.5，但正文节选同时写为 competitive with frontier LLMs，表述存在张力，应以表格细项为准而节选未完整给出。此外消融表、敏感性分析、可行性检查与基线对比的具体数值在节选中不完整，无法核实各消融变体的精确数值；基准实例规模细节在附录中未提供。相关性评分基于方法与系统的可迁移性判断，存在一定主观性。",
-        "why_recommended": "当前研究者关注学习与搜索/优化求解器的结合以及约束可行性与公平评估，本文提供了三点参考价值：第一，以实证方式量化不同求解范式在大规模问题上的互补性，为自适应策略路由提供依据；第二，正确性门控的分层多样性奖励是一种可复用的 RLVR 改进思路，可用于缓解调度/优化智能体的策略坍缩；第三，文件落地实例的隔离工作区、仅暴露路径列名的提示设计与混合格式训练，为将大模型优化从教科书式文本问题扩展到真实工业实例提供了可借鉴的系统设计。同时其明确指出的严格容差评估局限也提醒注意计算成本与解质量的平衡。"
+        "uncertainty": "仅依据标题与摘要，未提供全文，因此方法细节（如奖励函数具体形式、状态/动作定义、训练算法与超参数）、实验规模、基线公平性、局限与可复现代码实际内容均无法核实；相关性与可迁移性判断基于摘要陈述。",
+        "why_recommended": "对从事AI4OR与学习辅助搜索的研究者，该工作提供了一个把大语言模型与强化学习结合为跨策略元求解器的框架，其正确性门控的分层多样性奖励思路可直接启发求解器选择、策略组合与自适应算法切换机制的设计，并强调工业规模与结构多样性这一实际问题设定。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-25T11:44:36.289391+08:00",
+        "checked_at": "2026-12-26T11:42:33.520969+08:00",
         "figures": [
           {
             "caption": "Motivating evidence for strategy complementarity. Left: Pass@8 success sets of DeepSeek-V4-Pro on MIPLIB-NL under three strategies. The partial overlap indicates that different strategies solve complementary subsets of instances. Right: a single TSP instance solved successfully by all three strategies, illustrating that one optimization problem can admit multiple valid computational solution paths.",
@@ -7252,13 +7232,13 @@
         "html_url": "https://arxiv.org/html/2609.34427v3",
         "status": "available"
       },
-      "final_score": 0.681002586144787,
+      "final_score": 0.6355496408254704,
       "provenance": {
-        "analyzed_at": "2026-12-25T03:45:25.344969Z",
-        "input_hash": "72b3f4425ba1ac976a8a8dd969e56b4f4a74c3367c3d0853bb573ef7e161217a",
+        "analyzed_at": "2026-12-26T03:43:32.988699Z",
+        "input_hash": "0d83d3332c72017fa6cfab29f115baffc6071325ff87dd41f44b6e0cbf079df3",
         "model": "deepseek-v4-flash",
         "prompt_version": "optimization-analysis-v1",
-        "reading_scope": "full_text"
+        "reading_scope": "abstract"
       },
       "ranked": {
         "paper": {
@@ -7286,21 +7266,21 @@
           "url": "https://arxiv.org/abs/2609.34427",
           "version": 3
         },
-        "rank": 7,
+        "rank": 12,
         "score": {
-          "base_score": 0.5836410657177946,
-          "exploration": 0.45725394070476044,
+          "base_score": 0.5009993469554007,
+          "exploration": 0.17438612233670941,
           "matched_terms": [
             "heuristic search",
             "reinforcement learning"
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.7770219207431096,
+          "recency": 0.6053602859179942,
           "topic": 0.5645
         }
       },
-      "tier": "deep_read"
+      "tier": "browse"
     },
     "arxiv:2609.35651:v3": {
       "analysis": {
@@ -7660,7 +7640,7 @@
         "html_url": "https://arxiv.org/html/2610.14539v4",
         "status": "not_found"
       },
-      "final_score": 0.5189166827005205,
+      "final_score": 0.5158052661797875,
       "provenance": {
         "analyzed_at": "2026-12-25T03:46:10.584216Z",
         "input_hash": "1647368c9be47959e4d0d0e0e821ff147749dad604a633669c04d37daaf4cabc",
@@ -7708,20 +7688,20 @@
           "url": "https://arxiv.org/abs/2610.14539",
           "version": 4
         },
-        "rank": 27,
+        "rank": 16,
         "score": {
-          "base_score": 0.4525757867282191,
-          "exploration": 0.580713475242872,
+          "base_score": 0.4469186657814317,
+          "exploration": 0.7190255485294663,
           "matched_terms": [
             "combinatorial optimization"
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.7669034574495888,
+          "recency": 0.5974772189556637,
           "topic": 0.32615711266078395
         }
       },
-      "tier": "browse"
+      "tier": "explore"
     },
     "arxiv:2610.24087:v2": {
       "analysis": {
@@ -8558,7 +8538,7 @@
         "why_recommended": "该工作把“约束集”而非实例表示作为跨任务共享的核心来源，给出了约束编码、条件化骨干、稳定性与泛化分析、以及消融与零样本/微调迁移的系统实验，为生产调度与组合优化中构建可复用求解模型提供了可借鉴的机制，也对约束可行性与公平计算预算下的评估有参考价值。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-25T11:44:36.289391+08:00",
+        "checked_at": "2026-12-26T11:42:33.520969+08:00",
         "figures": [
           {
             "caption": "a) Methodology Overview. b) Constraint encoder parses each constraint into a DAG and then encodes it with a GNN. c) Constraint-conditioning block: each node attends to all constraints.",
@@ -8577,7 +8557,7 @@
         "html_url": "https://arxiv.org/html/2611.10627v2",
         "status": "available"
       },
-      "final_score": 0.7119322562676331,
+      "final_score": 0.6756675831960256,
       "provenance": {
         "analyzed_at": "2026-12-24T03:59:29.779496Z",
         "input_hash": "0f47788766dc4b8217129c603cda5112fc00a9dffb34cbf2e17a6fc386fb0ebc",
@@ -8609,10 +8589,10 @@
           "url": "https://arxiv.org/abs/2611.10627",
           "version": 2
         },
-        "rank": 2,
+        "rank": 3,
         "score": {
-          "base_score": 0.7216950113956966,
-          "exploration": 0.423167269567121,
+          "base_score": 0.6557592421745919,
+          "exploration": 0.2013929481716613,
           "matched_terms": [
             "mixed integer",
             "mixed-integer",
@@ -8622,7 +8602,7 @@
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.6376552931092108,
+          "recency": 0.4967828837885938,
           "topic": 0.831
         }
       },
@@ -9195,7 +9175,7 @@
         "html_url": "https://arxiv.org/html/2611.26171v3",
         "status": "not_found"
       },
-      "final_score": 0.6510426701093195,
+      "final_score": 0.6272282656175827,
       "provenance": {
         "analyzed_at": "2026-12-25T03:45:41.565017Z",
         "input_hash": "3348256ff2b5f42e727190ef689d55cacafc7fcadf87a4ecf0643add64d8564c",
@@ -9234,8 +9214,8 @@
         },
         "rank": 17,
         "score": {
-          "base_score": 0.5291684911078535,
-          "exploration": 0.38316573214060057,
+          "base_score": 0.4858695738501503,
+          "exploration": 0.3369745502667293,
           "matched_terms": [
             "operations research",
             "agentic",
@@ -9243,7 +9223,7 @@
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.8688696369817782,
+          "recency": 0.6769167739382819,
           "topic": 0.4738260948488043
         }
       },
@@ -19635,7 +19615,7 @@
         "why_recommended": "该综述将智能体强化学习定位为协调多模态编码、模型部署、通信、资源分配与任务调度的控制器，并强调自我反思与从决策结果中学习，这对研究动态扰动下的分布式调度、学习辅助搜索与多智能体优化具有参考意义；同时提醒研究者注意资源受限与公平计算预算问题。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-24T11:58:22.104580+08:00",
+        "checked_at": "2026-12-26T11:42:33.520969+08:00",
         "figures": [
           {
             "caption": "Workflow of edge LMM deployment in an emergency rescue scenario: Distributed LMMs process multimodal data to support timely emergency notifications and rescue scheduling, while a joint optimization mechanism coordinates LMM placement across drones, vehicles, and smartphones, together with wireless network planning and computing and storage resource allocation.",
@@ -19654,7 +19634,7 @@
         "html_url": "https://arxiv.org/html/2612.18534v2",
         "status": "available"
       },
-      "final_score": 0.562704364687667,
+      "final_score": 0.5525599753276864,
       "provenance": {
         "analyzed_at": "2026-12-24T04:00:35.931648Z",
         "input_hash": "bbdfdf199e94e25d57da865325a864657a89d605a6be839440924a16ba7c8cfc",
@@ -19685,10 +19665,10 @@
           "url": "https://arxiv.org/abs/2612.18534",
           "version": 2
         },
-        "rank": 12,
+        "rank": 13,
         "score": {
-          "base_score": 0.5321897539775765,
-          "exploration": 0.2684313119727341,
+          "base_score": 0.5137454096867025,
+          "exploration": 0.3142645981213388,
           "matched_terms": [
             "resource-constrained",
             "reinforcement learning",
@@ -19697,7 +19677,7 @@
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.6666463196993591,
+          "recency": 0.519369139950948,
           "topic": 0.5691331472013077
         }
       },
@@ -26694,12 +26674,12 @@
         "why_recommended": "对关注大模型驱动自动建模与数学规划耦合的研究者而言，该文提供了清晰的消融式比较：纯 LLM 直接求解、LLM 规则翻译加精确求解器、双翻译双重检查以及无求解器代码基线，还给出了合规率提升与成本倍数之间的权衡、随规则数量增加而扩大的差距，以及在不可能实例上的冲突检测能力，这些机制和评估视角可用于设计生产调度问题的自然语言约束自动建模与可验证求解流程。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-24T11:58:22.104580+08:00",
+        "checked_at": "2026-12-26T11:42:33.520969+08:00",
         "figures": [],
         "html_url": "https://arxiv.org/html/2612.38286v1",
         "status": "not_found"
       },
-      "final_score": 0.5776161207895372,
+      "final_score": 0.5317565578100474,
       "provenance": {
         "analyzed_at": "2026-12-24T03:59:54.863842Z",
         "input_hash": "dd6a01a159a934d483f9790e523247190ae1098db2c18f092d518c3415c64b34",
@@ -26728,10 +26708,10 @@
           "url": "https://arxiv.org/abs/2612.38286",
           "version": 1
         },
-        "rank": 13,
+        "rank": 20,
         "score": {
-          "base_score": 0.5593020377991584,
-          "exploration": 0.6201021899712931,
+          "base_score": 0.47592101420008615,
+          "exploration": 0.2962445414222678,
           "matched_terms": [
             "mixed integer",
             "mixed-integer",
@@ -26739,7 +26719,7 @@
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.6098879641416485,
+          "recency": 0.47514998289577626,
           "topic": 0.527477443937837
         }
       },
@@ -26747,90 +26727,90 @@
     },
     "arxiv:2612.38359:v1": {
       "analysis": {
-        "analysis": "作者将Benders割斜率与有效性域联系起来，比较在整个主问题多面体上有效与仅在可行二值点上有效两类要求，利用子问题对偶乘子刻画割斜率，并通过汉明析取定义新的有效性区域；进一步利用邻域二值点信息与支配约束设计割选择线性规划。",
+        "analysis": "作者从Benders割的有效性要求出发，区分连续松弛域上的有效性与整数点上的有效性，分析分数点处冗余有效性对割斜率与下界的限制；随后利用当前主问题解邻域的可行二进制点与连续残差区域构造汉明析取，将割的有效域限制在该析取上，并推导一个直接选择Benders割系数的割生成线性规划。材料未说明更具体的结构分解、下界推导或图表示分析。",
         "challenges": [
-          "如何在不枚举所有可行二值点的情况下排除限制割斜率的分数点",
-          "如何在扩大割斜率集合的同时保持割在可行整数点上的有效性",
-          "如何选择参考点邻域与支配条件以平衡割强度与子问题评估开销"
+          "普通Benders割在分数点处强制有效，可能导致割斜率受限、下界变弱",
+          "如何在仅要求整数有效的前提下构造合法割，并保持割在汉明析取上的正确性",
+          "如何在割生成中直接选择割系数，同时兼顾大规模问题的求解效率",
+          "当前主问题解邻域的可行二进制点集合如何刻画与使用，材料未详细说明"
         ],
         "corresponding_authors": [
-          "Hanbin Yang"
+          "证据未提供"
         ],
         "evidence": [
           {
-            "claim": "普通Benders割在分数点上的冗余有效性会限制割斜率并削弱其他二值点处下界",
+            "claim": "论文研究Benders分解中割的强度问题，且主问题决策变量全为二进制。",
             "location": "abstract",
-            "quote": "we show that the redundant validity at fractional points can restrict cut slopes and weaken the lower bounds at other binary points"
+            "quote": "We consider problems in which all master decision variables are binary."
           },
           {
-            "claim": "方法通过对子问题中主变量的连续副本施加汉明析取来放宽分数点有效性",
+            "claim": "作者指出分数点处的冗余有效性会限制割斜率并削弱其他二进制点处的下界。",
             "location": "abstract",
-            "quote": "we impose a Hamming disjunction on the continuous copies of the binary master variables in the subproblem"
+            "quote": "we show that the redundant validity at fractional points can restrict cut slopes and weaken the lower bounds at other binary points."
           },
           {
-            "claim": "作者推导了直接选择割系数的割生成线性规划",
+            "claim": "作者通过汉明析取限制二进制主变量连续副本的取值区域，以放松被排除分数点处的有效性要求。",
+            "location": "abstract",
+            "quote": "we impose a Hamming disjunction on the continuous copies of the binary master variables in the subproblem, restricting the copies either to the feasible binary points in a neighborhood of the current master solution or to a continuous residual region."
+          },
+          {
+            "claim": "作者推导了直接选择Benders割系数的割生成线性规划。",
             "location": "abstract",
             "quote": "We derive a cut-generation linear program that directly selects the coefficients of a Benders cut valid on the Hamming disjunction."
           },
           {
-            "claim": "计算实验表明所提框架在大规模问题上整体性能优于现有割生成方法",
+            "claim": "计算实验表明所提框架在大规模问题上相比现有割生成方法具有更优的整体计算性能。",
             "location": "abstract",
             "quote": "Computational experiments confirm the effectiveness of the proposed framework, demonstrating superior overall computational performance compared with existing cut-generation methods on the large-scale problems."
-          },
-          {
-            "claim": "评估更多汉明邻居可减少迭代但额外子问题评估成本可能抵消收益",
-            "location": "supplied_full_text",
-            "quote": "Evaluating additional Hamming neighbors can reduce the number of iterations, but the cost of additional subproblem evaluations\nmay outweigh the savings."
           }
         ],
         "experiments": [
-          "计算实验确认所提框架在大规模问题上相比现有割生成方法具有更优的整体计算性能",
-          "作者报告结合汉明析取、参考点选择和支配可改善求解早期下界并加速在较大规模随机服务器选址与多阶段发电扩展实例上的收敛",
-          "材料指出评估更多汉明邻居可减少迭代次数，但额外子问题评估成本可能抵消收益",
-          "摘要与节选未给出具体数值、运行时间、训练开销或完整消融结果"
+          "摘要称计算实验证实了所提框架的有效性",
+          "摘要称在大规模问题上，所提框架相比现有割生成方法表现出更优的整体计算性能",
+          "材料未提供基线方法名称、实例规模、约束可行性、解质量、运行时间、训练开销、公平计算预算、泛化或消融实验的具体信息"
         ],
-        "first_affiliation": "School of Computing and Augmented Intelligence, Arizona State University",
-        "insight": "通过在当前主解邻域的可行二值点与连续残余区域之间施加汉明析取，可以排除限制割斜率的分数点而不枚举全部整数点，从而放宽有效性要求、扩大允许割斜率集合，使在当前主解处紧的割在其他二值点提供更强下界。",
+        "first_affiliation": "证据未提供",
+        "insight": "作者的核心洞察是：通过在当前主问题解的邻域可行二进制点集与连续残差区域之间施加汉明析取，把子问题中二进制主变量的连续副本限制在两个区域之一，从而放松被排除分数点处的有效性要求；这扩大了可行割斜率的集合，使在当前主问题解处紧的Benders割能够在其他整数点处提供更强的下界。",
         "limitations": [
-          "作者指出评估更多汉明邻居虽可减少迭代次数，但额外子问题评估的成本可能超过节省",
-          "材料未说明其他局限"
+          "材料未说明"
         ],
         "method": [
-          "在子问题中为二值主变量引入连续副本变量，并施加汉明析取，将副本限制在当前主解邻域的可行二值点或连续残余区域",
+          "识别主问题变量全为二进制，且Benders割只需在可行整数点处有效",
+          "在子问题中为二进制主变量的连续副本施加汉明析取，使其要么属于当前主问题解邻域的可行二进制点，要么属于连续残差区域",
+          "放松被该析取排除的分数点处的有效性要求，以扩大可接受的割斜率集合",
           "推导割生成线性规划，直接选择在汉明析取上有效的Benders割系数",
-          "将邻域二值主解处的子问题值纳入割族，扩大允许割斜率集合，并加入支配约束与参考点选择",
-          "将方法应用于混合整数子问题的强化线性松弛"
+          "将生成的割嵌入Benders分解迭代中，以提升当前主问题解处紧且在其他整数点处更紧的下界"
         ],
-        "motivation": "普通Benders割要求在整个主问题可行连续松弛上有效，但实际只需在可行整数点有效；在分数点上的冗余有效性会限制割斜率并削弱其他二值点处下界，因此需要构造更紧的整数有效割。",
-        "primary_topic": "混合整数规划中的Benders分解割强化",
-        "relation_to_research": "本文属于数学规划与分解算法研究，不直接涉及神经网络、强化学习或生产调度；但其面向二值主变量的割强化机制可推测迁移到生产调度等含二值决策的Benders分解模型中，迁移需要主变量为二值、子问题为线性规划且能构造可行的邻域析取，具体迁移效果未经验证。",
-        "relevance_score": 7,
-        "setting": "论文研究主问题决策变量全为二值的大规模混合整数线性规划，目标是最小化主问题与连续子问题变量构成的线性目标，约束包括主问题多面体约束和耦合子问题约束；子问题在固定二值主变量后为线性规划，材料未说明动态环境或不确定性假设。",
+        "motivation": "普通Benders割必须在主问题连续松弛的整个可行域上有效，而实际只要求割在可行整数点处有效。作者指出，分数点处的冗余有效性会限制割斜率，并削弱其他二进制点处的下界，因此需要一种只在整数有效条件下生成割的机制。",
+        "primary_topic": "混合整数规划中的Benders分解割生成与数学规划求解",
+        "relation_to_research": "论文事实：该工作研究混合整数规划中Benders分解的割生成机制，属于数学规划与优化求解方法，与AI4OR中的学习辅助搜索和精神上可结合的学习型割选择相邻，但不涉及神经网络、强化学习、智能体或生产调度本身。迁移设想（推测）：若生产调度或分布式制造问题被建模为具有二进制主变量的混合整数规划并采用Benders分解，则可在主问题全为二进制、可接受整数有效割且能构造邻域汉明析取的条件下，尝试将该割生成机制作为精确求解器的加速组件；其与学习型方法的结合方式及在调度实例上的效果需要额外验证，不能视为作者结论。",
+        "relevance_score": 6,
+        "setting": "论文考虑一类大规模混合整数规划问题，其中主问题的所有决策变量均为二进制变量；求解采用Benders分解框架，决策对象是主问题的二进制解以及用于生成子问题割的系数；目标是生成在可行整数点处有效且能提供更强下界的Benders割；关键约束是割仅需在所有可行整数点上有效，而不必在主问题连续松弛区域内的分数点处有效；信息假设为可获得主问题的连续松弛及当前主问题解附近可行二进制点的邻域信息，环境是静态数学规划优化，而非动态调度环境，材料未说明具体实例来源与问题维度。",
         "tags": [
           "Benders分解",
           "割生成",
+          "混合整数规划",
           "汉明析取",
-          "析取规划",
-          "混合整数线性规划",
-          "割选择"
+          "线性规划",
+          "下界质量"
         ],
-        "title_zh": "通过汉明析取构造整数有效割的Benders分解",
-        "uncertainty": "输入仅含摘要与部分全文节选，缺少完整实验设置、实例规模、基线细节与数值结果，无法确认具体性能提升幅度；相关性评分基于方法可迁移性而非直接研究主题。",
-        "why_recommended": "对研究混合整数优化、分解算法以及学习辅助搜索中割选择与下界强化的读者有方法价值；其利用有效性域结构构造LP选割的思路可为调度模型中的分解求解提供可迁移的工具。"
+        "title_zh": "通过汉明析取构造整数有效割的Benders分解方法",
+        "uncertainty": "仅依据标题与摘要，未提供全文，因此无法确认割生成线性规划的具体形式、汉明析取邻域的构造细节、实验基线、实例规模、计算时间与下界提升幅度；相关性评分依据其为混合整数规划求解方法且具有向调度问题迁移的路径，但未直接涉及学习、智能体或生产调度，故不确定性较高。",
+        "why_recommended": "对于关注AI4OR与数学规划结合的研究者，该论文提供了在整数有效条件下强化Benders割下界的明确机制，可作为学习辅助割生成、精确求解器加速以及调度问题分解求解的潜在工具；但其与神经网络、强化学习或智能体的直接联系有限，属于相邻方向的具体方法贡献，适合作为求解器层面的参考而非核心推荐。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-24T11:58:22.104580+08:00",
+        "checked_at": "2026-12-26T11:42:33.520969+08:00",
         "figures": [],
         "html_url": "https://arxiv.org/html/2612.38359v1",
         "status": "not_found"
       },
-      "final_score": 0.6857928510548192,
+      "final_score": 0.5310326643918966,
       "provenance": {
-        "analyzed_at": "2026-12-24T03:59:44.853381Z",
-        "input_hash": "229210125869e8ec5aed470ead9172a8da49e9a273ca80829bb3912d4c16b35b",
+        "analyzed_at": "2026-12-26T03:43:47.157894Z",
+        "input_hash": "0035f0b1c23974daf7fbfcf11ca6e4de3d463567124a979e79588f2230313c20",
         "model": "deepseek-v4-flash",
         "prompt_version": "optimization-analysis-v1",
-        "reading_scope": "full_text"
+        "reading_scope": "abstract"
       },
       "ranked": {
         "paper": {
@@ -26853,10 +26833,10 @@
           "url": "https://arxiv.org/abs/2612.38359",
           "version": 1
         },
-        "rank": 6,
+        "rank": 22,
         "score": {
-          "base_score": 0.6741688200996712,
-          "exploration": 0.902715107813899,
+          "base_score": 0.47460484434890277,
+          "exploration": 0.11462408817508409,
           "matched_terms": [
             "mixed integer",
             "mixed-integer",
@@ -26864,11 +26844,11 @@
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.7899669328941971,
+          "recency": 0.480456085903786,
           "topic": 0.5757847056685985
         }
       },
-      "tier": "deep_read"
+      "tier": "browse"
     },
     "arxiv:2612.38432:v1": {
       "analysis": {
@@ -26962,12 +26942,12 @@
         "why_recommended": "若研究者关注路径与调度的耦合决策、搜索过程中嵌入调度子问题评估的机制，该文提供了可借鉴的分解-局部搜索框架：CDA聚类处理车场归属与负载均衡，MCTS配合TD-MILP-C调度子问题作为奖励反馈。它对理解“如何让路由搜索感知调度可行性”和大规模分解策略具有参考价值，也提示在迁移到生产调度问题时需补充机器、工艺与扰动建模。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-24T11:58:22.104580+08:00",
+        "checked_at": "2026-12-26T11:42:33.520969+08:00",
         "figures": [],
         "html_url": "https://arxiv.org/html/2612.38432v1",
         "status": "not_found"
       },
-      "final_score": 0.7336109491505849,
+      "final_score": 0.7309746799686749,
       "provenance": {
         "analyzed_at": "2026-12-24T03:59:31.117918Z",
         "input_hash": "59f95f35e6c8a1fba75ab4c08f18797c57be1f3febe9326d1037453c929a537d",
@@ -27000,10 +26980,10 @@
           "url": "https://arxiv.org/abs/2612.38432",
           "version": 1
         },
-        "rank": 3,
+        "rank": 2,
         "score": {
-          "base_score": 0.7611108166374271,
-          "exploration": 0.7888028771663305,
+          "base_score": 0.7563175999430454,
+          "exploration": 0.9006138607057069,
           "matched_terms": [
             "mixed integer",
             "mixed-integer",
@@ -27011,7 +26991,7 @@
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.6254395440924055,
+          "recency": 0.48726586873393046,
           "topic": 0.7919620200706036
         }
       },
@@ -27115,7 +27095,7 @@
         "why_recommended": "对关注可复现性、约束可行性、求解质量与公平计算预算的研究者，该文展示了一种把大语言模型智能体的程序生成能力与严格证据管理、独立认证层结合的完整工作流：它以明确的结果分类区分“能宣称什么”，并把上下界两侧的搜索组织成累积过程；实验同时报告了闭合实例数、百万工序实例上的差距缩小幅度以及单轨迹、多种子受限等复现细节。其证据范围管理与证书核验设计可迁移到其他调度优化问题的求解可信度评估，而其对静态确定性假设与动态真实车间的差距也有清晰说明，便于判断迁移边界。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-25T11:44:36.289391+08:00",
+        "checked_at": "2026-12-26T11:42:33.520969+08:00",
         "figures": [
           {
             "caption": "The SchedAgent framework. (a) Agents for the two bound directions. (b) Outcome types of a run; hatching marks excluded schedules. (c) Certification and shared records. (d) Worked example on Vdata abz8 (Section VII-A ); gold marks idle time, widened on M10 for visibility.",
@@ -27134,7 +27114,7 @@
         "html_url": "https://arxiv.org/html/2612.38480v1",
         "status": "available"
       },
-      "final_score": 0.7387469990573845,
+      "final_score": 0.7027791465152287,
       "provenance": {
         "analyzed_at": "2026-12-24T04:00:08.519769Z",
         "input_hash": "5f0dd541aa6e2dc761cee1e9af9bdf5fb6baa32040d94013a005f3dc10db3186",
@@ -27163,10 +27143,10 @@
           "url": "https://arxiv.org/abs/2612.38480",
           "version": 1
         },
-        "rank": 4,
+        "rank": 5,
         "score": {
-          "base_score": 0.6886309073770627,
-          "exploration": 0.905381196551845,
+          "base_score": 0.6232348118458702,
+          "exploration": 0.6848565379882461,
           "matched_terms": [
             "job shop",
             "job-shop",
@@ -27174,7 +27154,7 @@
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.6298763553950667,
+          "recency": 0.4907224885371073,
           "topic": 0.6434892681791236
         }
       },
@@ -27273,12 +27253,12 @@
         "why_recommended": "对关注流水车间调度算法评价与精确求解边界的研究者，本文给出了困难 50×20 Taillard 实例的最新下界、独立复核结果，以及关于单机与二机下界剪枝效果和树规模增长率的定量证据，有助于判断启发式或学习方法的解质量差距并评估最优性证明成本；但应注意到其搜索机制为经典分支定界，未涉及学习辅助搜索，因此与 AI4OR 方法层面的直接关联有限。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-24T11:58:22.104580+08:00",
+        "checked_at": "2026-12-26T11:42:33.520969+08:00",
         "figures": [],
         "html_url": "https://arxiv.org/html/2612.38657v1",
         "status": "not_found"
       },
-      "final_score": 0.6339010453692344,
+      "final_score": 0.5785380254385231,
       "provenance": {
         "analyzed_at": "2026-12-24T04:00:25.537763Z",
         "input_hash": "c72d8139588c5a26d870dafbeee91856923e42c0c69eb26857d37f681c92b5e7",
@@ -27305,10 +27285,10 @@
           "url": "https://arxiv.org/abs/2612.38657",
           "version": 1
         },
-        "rank": 16,
+        "rank": 21,
         "score": {
-          "base_score": 0.5798200824895171,
-          "exploration": 0.2682353042916604,
+          "base_score": 0.47916004625186015,
+          "exploration": 0.036890908420469846,
           "matched_terms": [
             "flow shop",
             "flow-shop",
@@ -27317,7 +27297,7 @@
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.8225725532116994,
+          "recency": 0.5002867497757766,
           "topic": 0.5994864560539954
         }
       },
@@ -27399,7 +27379,7 @@
         "why_recommended": "该工作展示了LLM智能体与经典元启发式协同演化的具体机制：以完整求解器执行作为评估信号并对LLM做RL对齐，这一设计对“学习辅助搜索”和自动启发式设计方向具有可迁移的方法论价值；其跨变体零样本泛化与消融分析也回应了泛化与可复现性关注，尽管本文领域为VRP而非生产调度。"
       },
       "figure_gallery": {
-        "checked_at": "2026-12-25T11:44:36.289391+08:00",
+        "checked_at": "2026-12-26T11:42:33.520969+08:00",
         "figures": [
           {
             "caption": "The framework of EvoHGS . During data generation, we (1) generate VRP training instances following the MVMoE ( Zhou et al., 2024 ) setup; (2) derive HGS-compatible operator implementations through ReEvo ( Ye et al., 2024 ) ; and (3) extract conceptual modification ideas through LLM-based code analysis. See § \\lx@sectionsign B.1 for comprehensive details.",
@@ -27431,7 +27411,7 @@
         "html_url": "https://arxiv.org/html/2612.39417v1",
         "status": "available"
       },
-      "final_score": 0.7932369525733693,
+      "final_score": 0.7577253211164013,
       "provenance": {
         "analyzed_at": "2026-12-25T03:45:32.224662Z",
         "input_hash": "0fae6a7610edaa5a986828feb9ad9a202f8e53c3a55797bdd0b9e7cb2bdc9291",
@@ -27470,8 +27450,8 @@
         },
         "rank": 1,
         "score": {
-          "base_score": 0.8695217319515804,
-          "exploration": 0.8692026032498614,
+          "base_score": 0.8049551293025479,
+          "exploration": 0.6665388424575954,
           "matched_terms": [
             "combinatorial optimization",
             "operations research",
@@ -27481,7 +27461,7 @@
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.690072515498298,
+          "recency": 0.537619961720885,
           "topic": 0.9208841162815806
         }
       },
@@ -27555,8 +27535,13 @@
         "uncertainty": "仅有标题与摘要，未提供全文，无法确认算法细节、实验基线、运行时间、割平面与定价稀疏化的具体形式，也无法核对实例规模以外的性能证据；研究设定要素如约束、信息假设与环境动态性均未说明。",
         "why_recommended": "对关注精确优化与学习辅助搜索结合的研究者，该摘要展示了一个在不改变框架的前提下通过组件级改造扩大可精确求解规模的案例，其中的对偶信息自适应稀疏化与标号树结构利用，可作为学习辅助定价或求解器加速机制的参照；但其与柔性作业车间、分布式制造等调度主题距离较远，宜作为相邻方向方法参考而非核心文献。"
       },
-      "figure_gallery": null,
-      "final_score": 0.5051283960645871,
+      "figure_gallery": {
+        "checked_at": "2026-12-26T11:42:33.520969+08:00",
+        "figures": [],
+        "html_url": "https://arxiv.org/html/2612.39929v1",
+        "status": "not_found"
+      },
+      "final_score": 0.5028483425712058,
       "provenance": {
         "analyzed_at": "2026-12-25T03:46:33.407712Z",
         "input_hash": "272da51c3075db37375344c5e68791e0408a79dde37d60bf9c46f469c42611c5",
@@ -27583,20 +27568,173 @@
           "url": "https://arxiv.org/abs/2612.39929",
           "version": 1
         },
-        "rank": 43,
+        "rank": 34,
         "score": {
-          "base_score": 0.42750617466288554,
-          "exploration": 0.75826749922024,
+          "base_score": 0.4233606228567377,
+          "exploration": 0.8948268007232278,
           "matched_terms": [
             "traveling salesman"
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.7213381506216101,
+          "recency": 0.561978314184809,
           "topic": 0.24905094594400576
         }
       },
       "tier": "explore"
+    },
+    "arxiv:2612.40346:v1": {
+      "analysis": {
+        "analysis": "作者将问题表述为平方电网交换量最小化的调度问题，以滚动时域混合整数二次规划（MIQP）构造含预测器、持续性预测与完美信息三类基准，并把在线凸学习作为基于反馈的轻量控制器进行对照；通过改变基础发电容量、电池容量、小时内波动性、预测精度和更新频率开展敏感性实验，并利用无储能实验分离出完美信息基准优势的来源（事后电池调度）。更细的问题结构分析与推导材料未说明。",
+        "challenges": [
+          "运行条件不确定且负载在小时内快速波动，预测难以精确",
+          "预测-再优化控制器需重复求解优化问题，部署与计算开销高",
+          "需在不使用预测信息的条件下仍能有效利用电池在盈余/缺额交替时段的调节能力",
+          "需在公平条件下与强基准（含完美信息滚动时域MIQP）比较"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "在线凸学习是一种无需预测、可频繁更新的轻量反馈式方法",
+            "location": "abstract",
+            "quote": "online convex learning (OCL), a lightweight feedback-based approach that does not require forecasts and supports frequent updates as a competitive alternative"
+          },
+          {
+            "claim": "以平方电网交换最小化作为自消纳最大化的代理目标，并与三类基准比较",
+            "location": "abstract",
+            "quote": "benchmarked against forecaster-based, persistence-based, and perfect-information rolling-horizon mixed-integer quadratic programming (MIQP) controllers for squared grid-exchange minimization as a proxy for self-consumption maximization"
+          },
+          {
+            "claim": "实验变化基础发电容量、电池容量、小时内波动性、预测精度与更新频率",
+            "location": "abstract",
+            "quote": "Experiments vary base power generation, battery sizing, within-hour variability, forecast accuracy, and update frequency"
+          },
+          {
+            "claim": "完美信息基准的优势主要来自事后电池调度",
+            "location": "abstract",
+            "quote": "OCL's superior performance in experiments without storage indicates that the advantage of the perfect-information benchmark stems mainly from scheduling the battery with hindsight"
+          }
+        ],
+        "experiments": [
+          "基准：基于预测器的MIQP、持续性预测控制器、完美信息滚动时域MIQP",
+          "数据：校园需求与光伏数据，以及由住宅能耗和GPU功率测量派生的小时内波动的合成AI数据中心推理/训练负载",
+          "OCL在校园需求上当基础发电容量达到净需求中位数时与基于预测器的MIQP持平或更优",
+          "OCL在AI推理需求上于多数测试范围内与基于预测器的MIQP持平或更优，在AI训练需求上与之相当",
+          "更频繁的反馈改善了OCL对短期波动的响应",
+          "无储能实验中OCL表现更优，表明完美信息基准的优势主要来自事后电池调度",
+          "摘要未给出具体数值结果、运行时间、训练开销、公平计算预算与系统消融的细节"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "优势并非来自更复杂的模型，而是来自在线凸学习以低成本反馈快速跟踪盈余与缺额交替出现的时段，从而抓住电池动作显著降低电网交换的机会；同时，无储能时完美信息基准的优势消失，说明该基准的优势主要来自事后（hindsight）电池调度，而非预测本身带来的价值。",
+        "limitations": [
+          "材料未说明（摘要未明确陈述算法局限）"
+        ],
+        "method": [
+          "采用在线凸学习（OCL）作为仅依赖反馈、无需预测的控制器，支持频繁更新",
+          "以平方电网交换最小化作为自消纳最大化的代理目标进行建模",
+          "构造基于预测器的滚动时域MIQP控制器作为主要基准",
+          "构造持续性预测基准与完美信息滚动时域MIQP基准作对照",
+          "使用校园需求与光伏数据，并基于住宅能耗与GPU功率测量派生出小时内的合成AI数据中心推理与训练负载",
+          "通过系统改变基础发电容量、电池容量、小时内波动性、预测精度与更新频率进行敏感性分析",
+          "通过无储能实验识别完美信息基准优势的来源"
+        ],
+        "motivation": "基于“预测-再优化”的控制器部署成本高，依赖预测且需反复求解优化问题，作者因此考察无需预测、可频繁更新的轻量反馈式在线凸学习是否可作为有竞争力的替代方案。",
+        "primary_topic": "不确定性条件下微电网发电与储能调度的无预测在线学习控制",
+        "relation_to_research": "论文事实：该工作属于不确定性下的能源调度优化，采用在线凸学习替代预测-再优化流程，并与滚动时域MIQP对比，涉及约束下的发电与储能决策与反馈式学习控制。迁移设想（推测）：其无需预测、可频繁更新的反馈控制思路可能为生产调度中面对需求或设备状态不确定、且在线重优化成本高的场景提供参考，但迁移需要将电网交换目标替换为调度目标函数（如拖期、能耗），并处理离散决策与约束可行性的映射，其有效性需在该领域重新验证。",
+        "relevance_score": 6,
+        "setting": "研究校园微电网与含可调度发电的AI数据中心微电网中的局部发电机与电池储能调度问题，决策对象为发电机出力与电池充放电动作，目标是最小化平方电网交换量（作为自消纳最大化的代理目标），运行条件存在不确定性且负载具有小时内波动。信息假设为控制器不需要预测信息、仅依赖反馈；研究同时考察有预测器、持续性预测、完美信息滚动时域MIQP等对照设定，并在校园负荷/光伏数据与合成AI数据中心推理、训练负载上评估，变化基础发电容量、电池容量、小时内波动性、预测精度与更新频率，静态与动态环境的区分材料未明确说明。",
+        "tags": [
+          "在线凸学习",
+          "微电网调度",
+          "储能调度",
+          "无预测控制",
+          "MIQP",
+          "滚动时域优化",
+          "AI数据中心负载"
+        ],
+        "title_zh": "面向校园与AI数据中心微电网的无预测能源管理：基于在线凸学习的案例论证",
+        "uncertainty": "仅基于标题与摘要，未提供全文，因此方法的具体数学形式、实验规模、数值结果、运行时间与公平计算预算均无法核实；相关性评为6，因为该文是能源调度领域，与生产调度属于相邻方向，但反馈式在线控制与基准诊断思路存在明确迁移路径。",
+        "why_recommended": "该文提供了一个清晰的对照实验框架：用完美信息基准与无储能实验分离“预测价值”和“事后电池调度价值”，并系统考察更新频率与波动性，这种诊断式实验设计与对反复求解优化问题计算开销的关注，对AI4OR中学习辅助搜索与在线调度的公平比较有借鉴意义。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-26T11:42:33.520969+08:00",
+        "figures": [
+          {
+            "caption": "Campus net load in study period",
+            "label": "Figure 1",
+            "number": 1,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2612.40346/v1/fig1-panel1.png",
+                "original_url": "https://arxiv.org/html/2612.40346v1/plots/campus_demand_test_set.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2612.40346v1#S2.F1"
+          },
+          {
+            "caption": "Synthetic AIDC training demand during the study period.",
+            "label": "Figure 2",
+            "number": 2,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2612.40346/v1/fig2-panel1.png",
+                "original_url": "https://arxiv.org/html/2612.40346v1/plots/aidc_training_demand_test_set_v5.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2612.40346v1#S2.F2"
+          }
+        ],
+        "html_url": "https://arxiv.org/html/2612.40346v1",
+        "status": "available"
+      },
+      "final_score": 0.5595124536084242,
+      "provenance": {
+        "analyzed_at": "2026-12-26T03:43:28.602850Z",
+        "input_hash": "971aa57822516445b1aa4672482b6876313bd6515025f20dbd50537913480462",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "University campus microgrids and data centers with dispatchable generation require scheduling of local generators and battery storage under uncertain operating conditions. Predict-and-optimize-based controllers for this task can be expensive to deploy due to forecasting requirements and repeatedly solved optimization problems. This study examines online convex learning (OCL), a lightweight feedback-based approach that does not require forecasts and supports frequent updates as a competitive alternative. The model is benchmarked against forecaster-based, persistence-based, and perfect-information rolling-horizon mixed-integer quadratic programming (MIQP) controllers for squared grid-exchange minimization as a proxy for self-consumption maximization. Campus demand and photovoltaic (PV) data are examined alongside synthetic AI data center loads representing inference and training workloads, with sub-hourly load fluctuations derived from residential energy and GPU power measurements. Experiments vary base power generation, battery sizing, within-hour variability, forecast accuracy, and update frequency. The results show that OCL matches or outperforms forecaster-based MIQP on campus demand once base generation capacity reaches median net demand and on AI inference demand over most of the tested range, and performs on par with it on AI training demand. In these ranges, alternating periods of surplus and deficit create opportunities for battery actions to substantially reduce grid exchanges, and more frequent feedback improves OCL's response to short-term fluctuations. OCL's superior performance in experiments without storage indicates that the advantage of the perfect-information benchmark stems mainly from scheduling the battery with hindsight.",
+          "authors": [
+            "Fuat Can Beylunioglu",
+            "Mostafa Farrokhabadi",
+            "Samira Ebrahimi Kahou"
+          ],
+          "canonical_id": "2612.40346",
+          "categories": [
+            "math.OC"
+          ],
+          "comment": null,
+          "pdf_url": "https://arxiv.org/pdf/2612.40346",
+          "published_at": "2026-12-24T05:24:41Z",
+          "source": "arxiv",
+          "title": "A Case for Forecast-Free Energy Management in Campus and AI Data Center Microgrids Using Online Convex Learning",
+          "updated_at": "2026-12-24T05:24:41Z",
+          "url": "https://arxiv.org/abs/2612.40346",
+          "version": 1
+        },
+        "rank": 11,
+        "score": {
+          "base_score": 0.5263862792880437,
+          "exploration": 0.2568149888287201,
+          "matched_terms": [
+            "mixed integer",
+            "mixed-integer"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.6173803305433336,
+          "topic": 0.5774083476320533
+        }
+      },
+      "tier": "browse"
     },
     "arxiv:2612.40635:v1": {
       "analysis": {
@@ -27681,7 +27819,7 @@
         "html_url": "https://arxiv.org/html/2612.40635v1",
         "status": "not_found"
       },
-      "final_score": 0.7096002410226192,
+      "final_score": 0.6631898351898322,
       "provenance": {
         "analyzed_at": "2026-12-25T03:45:21.766713Z",
         "input_hash": "92a433e28b10cfe7b0eeffc91f852038d1b07cf0ae8d07de9df4d68697b5094a",
@@ -27708,10 +27846,10 @@
           "url": "https://arxiv.org/abs/2612.40635",
           "version": 1
         },
-        "rank": 5,
+        "rank": 7,
         "score": {
-          "base_score": 0.6356368018593076,
-          "exploration": 0.2825551350062589,
+          "base_score": 0.5512542457996948,
+          "exploration": 0.0005073455880456119,
           "matched_terms": [
             "combinatorial optimization",
             "neural combinatorial",
@@ -27719,13 +27857,175 @@
           ],
           "negative_terms": [],
           "personal": 0.0,
-          "recency": 0.8240729612975177,
+          "recency": 0.6420166923878604,
           "topic": 0.6826783754064043
         }
       },
       "tier": "deep_read"
+    },
+    "arxiv:2612.41342:v1": {
+      "analysis": {
+        "analysis": "作者利用真实城市路网中的浮动车数据学习三类交通不确定性结构：时变行驶时间模式、其波动性以及不同道路间交通时间波动的相关性，再将其嵌入学习增强的自适应大邻域搜索，以联合优化车辆路径、充电站访问和出发时间，并进一步考察相邻停靠点之间的物理路径选择。可靠性通过客户迟到和路径不可行性评估；通过保持车辆路径固定来比较独立路径选择与路径感知路径选择，从而分析交通信息的利用方式如何影响成本与电池可行性。",
+        "challenges": [
+          "交通行驶时间波动与客户时间窗、电池约束和充电作业相互耦合，导致局部路径或时刻决策可能引发全局不可行。",
+          "更丰富的交通表示不一定带来更好的运行结果，需要区分对决策真正有价值的交通不确定性特征。",
+          "物理路径选择、充电站访问、车辆路径和出发时间存在多层决策，信息纳入的时机与决策自由度会影响其价值。",
+          "可靠性不能仅以成本衡量，还需评估迟到和电池导致的路径不可行。",
+          "历史数据学习的规律需在未见交通日上进行外推验证，且同日补充信息可能只带来有限边际收益。"
+        ],
+        "corresponding_authors": [
+          "证据未提供"
+        ],
+        "evidence": [
+          {
+            "claim": "论文研究交通不确定性下的电动汽车路径与充电决策，并联合优化路径、充电站访问和出发时间。",
+            "location": "abstract",
+            "quote": "We incorporate this information into a learning-enhanced adaptive large neighborhood search (ALNS) that optimizes vehicle routes, charging-station visits, and departure times, and further investigate physical path selection between consecutive stops."
+          },
+          {
+            "claim": "学习得到的不确定性信息在样本外评估中显著降低了不可行路线比例。",
+            "location": "abstract",
+            "quote": "Out-of-sample evaluation on seven unseen traffic days shows that learned uncertainty reduces the infeasible-route rate from 9.56% to 2.02%, compared with mean-based planning with optimized departure times."
+          },
+          {
+            "claim": "独立按历史均值选择物理路径会降低行驶成本，但增加电池相关不可行性，说明信息利用方式影响运行可靠性。",
+            "location": "abstract",
+            "quote": "When vehicle routes are held fixed, selecting road-network paths between consecutive stops independently based on historical mean costs reduces travel costs but increases battery-related route infeasibility."
+          },
+          {
+            "claim": "路径感知的物理路径选择相对自由流最短路径基线降低了惩罚运行损失。",
+            "location": "abstract",
+            "quote": "In contrast, route-aware path selection reduces penalized operational loss by 4.8% relative to the free-flow shortest-path baseline."
+          },
+          {
+            "claim": "论文强调交通学习的运行价值取决于如何将信息用于路径决策，而不只取决于学习了什么。",
+            "location": "abstract",
+            "quote": "The results highlight that the operational value of traffic learning depends not only on what is learned, but also on how that information is used in routing decisions."
+          }
+        ],
+        "experiments": [
+          "使用真实城市路网浮动车数据，并在七个未见交通日上进行样本外评估。",
+          "与采用优化出发时间的均值规划相比，学习不确定性将通过车辆路径的不可行率从9.56%降至2.02%。",
+          "当车辆路径固定时，基于历史平均成本独立选择相邻停靠点间道路路径可降低行驶成本，但会增加电池相关的路径不可行性。",
+          "路径感知的物理路径选择相对于自由流最短路径基线将惩罚后的运行损失降低4.8%。",
+          "同日额外交通信息仅带来有限的进一步改进。",
+          "摘要未说明基线数量、实例规模、训练开销、具体运行时间、公平计算预算、消融实验或跨更大范围的泛化结果。"
+        ],
+        "first_affiliation": "证据未提供",
+        "insight": "交通学习的运行价值并不只取决于预测或表示得更精细，还取决于信息是否与路径、充电及出发时间等决策结构相匹配。若只按历史均值独立选择道路路径，可能降低行驶成本却提高电池相关不可行性；相反，将路径选择与路径规划状态相协调，才能把不确定性信息转化为更可靠、惩罚损失更低的运行方案。",
+        "limitations": [
+          "同日额外交通信息相对于已有时变学习信息只提供有限的进一步改进。",
+          "摘要未系统说明模型或学习增强ALNS的可扩展性、训练成本以及外部路网或时间段上的泛化局限；这些方面材料未说明。"
+        ],
+        "method": [
+          "从真实城市道路网络的浮动车数据中学习时变行驶时间模式、行驶时间波动性以及跨道路的交通时间波动相关性。",
+          "将学习得到的交通不确定性信息纳入学习增强的自适应大邻域搜索，用于优化车辆路径、充电站访问和出发时间。",
+          "进一步研究连续停靠点之间的物理路径选择，并比较仅依据历史平均成本独立选择路径与路径感知选择两类方式。",
+          "以客户迟到和路线不可行性作为可靠性评价指标，并在未见交通日上进行样本外评估。",
+          "比较以均值规划配合优化出发时间、自由流最短路径基线以及纳入同日额外交通信息等情形，以分析学习内容和信息使用阶段的价值。"
+        ],
+        "motivation": "交通时间波动会同时影响客户时间窗、电池状态与充电安排，而历史交通数据虽可提高路径可靠性，更丰富或更精细的交通表示却未必自动转化为更好的运行决策。因此论文试图识别哪些交通不确定性特征值得学习，以及这些信息在何种决策灵活性和规划阶段下才真正有价值。",
+        "primary_topic": "学习增强型电动汽车路径规划与充电调度",
+        "relation_to_research": "论文属于学习增强型组合优化与城市车辆调度，直接连接神经网络或数据驱动信息学习、搜索算法和带时间窗及资源约束的路径优化，但与重点关注的柔性作业车间、流水车间或分布式生产调度没有直接对应。其可迁移的核心是分析“学习什么信息”以及“信息如何在搜索和决策层级中使用”；推测若要迁移到生产调度，需要把交通不确定性替换为加工时间、设备故障或运输时间等不确定性，并验证学习到的波动与相关性是否能在调度搜索、机器分配和开工时间决策中形成稳定的可行性与质量收益。",
+        "relevance_score": 6,
+        "setting": "论文研究城市道路网络中的电动汽车路径规划与充电问题：决策对象包括车辆路径、充电站访问和出发时间，近期还涉及相邻停靠点之间的物理路径选择；目标是在存在交通不确定性时降低客户迟到和路径不可行风险并控制运行成本；关键约束包括客户时间窗、电池约束与充电作业；信息假设为可利用历史浮动车交通数据学习时变行驶时间模式、波动性及其跨道路相关性，并在规划中纳入这些信息；动态环境为交通系统的同一日内变化，摘要讨论了在规划不同阶段纳入交通信息以及补充同日交通信息时的效果。",
+        "tags": [
+          "电动汽车路径规划",
+          "交通不确定性",
+          "自适应大邻域搜索",
+          "学习增强优化",
+          "充电站选择",
+          "需求时间窗",
+          "电池约束",
+          "路径选择"
+        ],
+        "title_zh": "电动汽车路径规划与充电中学习交通信息的运行价值",
+        "uncertainty": "仅提供标题与摘要，无法核实学习模型结构、ALNS中的具体学习增强方式、目标函数与惩罚参数、充电建模、实例规模、计算预算及消融细节，因此不能判断算法在更大规模问题上的表现，也无法确认实现可复现性。",
+        "why_recommended": "该论文提供了一个有价值的方法论视角：学习信息本身不是目标，必须与搜索、路径选择和出发时间等决策结构协同，且应以不可行率和惩罚运行损失而不仅是预测误差评价。这对智能优化中同时关注约束可行性、解质量和信息使用机制的博士生具有参考价值；但由于问题域是电动汽车路径与充电，而非生产调度，适合作为相邻领域的方法迁移参考，而非核心基线段落。"
+      },
+      "figure_gallery": {
+        "checked_at": "2026-12-26T11:42:33.520969+08:00",
+        "figures": [
+          {
+            "caption": "Physical path choice under uncertain traffic. (a) An EV route with two alternative road paths between consecutive stops. (b) Mean travel times and 10th-90th percentile bands across 18 training days.",
+            "label": "Figure 1",
+            "number": 1,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2612.41342/v1/fig1-panel1.png",
+                "original_url": "https://arxiv.org/html/2612.41342v1/figures/fig_problem_setting_final_a.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2612.41342v1#S3.F1"
+          },
+          {
+            "caption": "Detailed risk evaluation for the six-customer route in the motivating example. (a) Estimated arrival-time standard deviations along the route for departures at 07:30 and 08:00, together with the learned dispersion of incoming arcs. (b) Risk-aware route score and expected late customer visits across the departure grid, with an inset showing score differences among earlier departures.",
+            "label": "Figure 2",
+            "number": 2,
+            "panels": [
+              {
+                "cached_path": "figures/arxiv/2612.41342/v1/fig2-panel1.png",
+                "original_url": "https://arxiv.org/html/2612.41342v1/figures/fig_M_motivating_example_appendix_departure_score.png"
+              }
+            ],
+            "source": "arxiv_html",
+            "source_url": "https://arxiv.org/html/2612.41342v1#A2.F2"
+          }
+        ],
+        "html_url": "https://arxiv.org/html/2612.41342v1",
+        "status": "available"
+      },
+      "final_score": 0.4882161279620416,
+      "provenance": {
+        "analyzed_at": "2026-12-26T03:43:45.177276Z",
+        "input_hash": "909974c4af18b15fac24376e105c53b0cc8571338cbac518a58cd092aaf93e1a",
+        "model": "deepseek-v4-flash",
+        "prompt_version": "optimization-analysis-v1",
+        "reading_scope": "abstract"
+      },
+      "ranked": {
+        "paper": {
+          "abstract": "Traffic uncertainty poses a particular challenge for electric vehicle routing, where travel-time fluctuations interact with customer time windows, battery constraints, and recharging operations. Historical traffic data can improve routing reliability, but richer traffic representations do not necessarily lead to better operational decisions. This paper investigates which characteristics of traffic uncertainty are worth learning and how their operational value depends on the flexibility of routing decisions and the stage at which traffic information is incorporated into the planning process. Using floating-car data from a real urban road network, we learn time-dependent travel-time patterns, their variability, and correlations between travel-time fluctuations across roads. We incorporate this information into a learning-enhanced adaptive large neighborhood search (ALNS) that optimizes vehicle routes, charging-station visits, and departure times, and further investigate physical path selection between consecutive stops. Reliability is assessed through customer lateness and route infeasibility. Out-of-sample evaluation on seven unseen traffic days shows that learned uncertainty reduces the infeasible-route rate from 9.56% to 2.02%, compared with mean-based planning with optimized departure times. When vehicle routes are held fixed, selecting road-network paths between consecutive stops independently based on historical mean costs reduces travel costs but increases battery-related route infeasibility. In contrast, route-aware path selection reduces penalized operational loss by 4.8% relative to the free-flow shortest-path baseline. Additional same-day traffic information provides only limited further improvements. The results highlight that the operational value of traffic learning depends not only on what is learned, but also on how that information is used in routing decisions.",
+          "authors": [
+            "Golman Rahmanifar",
+            "Mostafa Mohammadi",
+            "Tom Van Woensel",
+            "Magnus Stalhane",
+            "Natalia Isaenko",
+            "Gaetano Fusco",
+            "Chiara Colombaroni"
+          ],
+          "canonical_id": "2612.41342",
+          "categories": [
+            "math.OC"
+          ],
+          "comment": "35 pages, 15 figures",
+          "pdf_url": "https://arxiv.org/pdf/2612.41342",
+          "published_at": "2026-12-24T18:00:17Z",
+          "source": "arxiv",
+          "title": "The Operational Value of Learned Traffic Information in Electric Vehicle Routing and Recharging",
+          "updated_at": "2026-12-24T18:00:17Z",
+          "url": "https://arxiv.org/abs/2612.41342",
+          "version": 1
+        },
+        "rank": 32,
+        "score": {
+          "base_score": 0.3967565962946211,
+          "exploration": 0.09130121298280824,
+          "matched_terms": [
+            "vehicle routing",
+            "neighborhood search"
+          ],
+          "negative_terms": [],
+          "personal": 0.0,
+          "recency": 0.7039207709676898,
+          "topic": 0.39626837019140515
+        }
+      },
+      "tier": "browse"
     }
   },
   "schema_version": 1,
-  "updated_at": "2026-12-25T11:44:36.289391+08:00"
+  "updated_at": "2026-12-26T11:42:33.520969+08:00"
 }
