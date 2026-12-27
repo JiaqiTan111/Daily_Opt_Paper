@@ -27485,6 +27485,108 @@
       "reading_scope": "full_text"
     }
   },
+  "2fae1bcd610f40ca8208a4455db2b8be1e5b48d9afcfecd75cd2258e433e93f4": {
+    "analysis": {
+      "analysis": "作者通过文献与基准结果分析问题结构：现行单一问题专用算法与新问题之间存在的适配成本，通用求解器在时限下仍有较大比例未达最优，已有LLM程序搜索与启发式演化工作以及CO-Bench、HeuriGym、ALE-Bench、FrontierOR等基准显示智能体跨问题一致性不足；据此设计竞赛机制，用Stage 1四轮共40题（分为四个问题类别与两种形式）、Stage 2完全来自发布基准之外的问题集与未见实例、独立检查器重算目标、私有实例跨问题平均打分来分离通用性与记忆/调参效应，并以两轨分别排名刻画固定计算预算与工具不受限两种条件。",
+      "challenges": [
+        "单一工作流需同时覆盖路由、调度、网络设计等多类差异巨大的问题，保证一致性",
+        "Stage 2要求工作流完全自主运行，不得人工编辑生成代码，需把Stage 1中的经验自主固化进工作流",
+        "Main track在仅开放开源依赖、网络隔离沙箱与固定计算预算下取得竞争力",
+        "每个解须独立检查器验证可行性并按固定参考目标评分，约束可行性不可妥协",
+        "对发布基准之外的问题与未见实例的外推能力",
+        "固定预算与公平计算口径下的比较：Main track沙箱受限，Self-hosted track允许任意软件与自有机器"
+      ],
+      "corresponding_authors": [
+        "通讯作者证据未提供（论文提供公共联系邮箱 frontieror.competition@gmail.com）"
+      ],
+      "evidence": [
+        {
+          "claim": "竞赛要求构建能跨多问题自动设计、测试并改进算法的智能体工作流",
+          "location": "abstract",
+          "quote": "The FrontierOR Challenge asks teams to build agentic workflows that design, test, and improve algorithms for many optimization problems at once."
+        },
+        {
+          "claim": "最强模型在一次性评估中仅约39%大规模实例达到Gurobi水平",
+          "location": "abstract",
+          "quote": "the strongest model matches Gurobi, with an objective within 1% of Gurobi's and no slower, on only 39% of the large instances"
+        },
+        {
+          "claim": "Stage 1为40题分4轮，Stage 2为基准外问题与未见实例",
+          "location": "abstract",
+          "quote": "Stage 1 features 40 problems in four weekly rounds of 10, combining problems from the published FrontierOR benchmark with additional problems outside it. Stage 2 evaluates teams on a separate set of problems drawn entirely from outside the published benchmark, using unseen instances."
+        },
+        {
+          "claim": "Main track在仅含开源依赖的隔离沙箱中运行，Self-hosted可用任意软件",
+          "location": "abstract",
+          "quote": "we run submitted Main track algorithms in a network-isolated sandbox with open-source dependencies only, while Self-hosted track teams solve the instances on their own machines, with any software, within a timed window"
+        },
+        {
+          "claim": "每个解先检查可行性再按固定参考目标打分，跨问题平均",
+          "location": "abstract",
+          "quote": "Every solution is checked for feasibility and scored against a fixed reference objective. Scores are averaged across private instances within each problem and then across problems."
+        },
+        {
+          "claim": "Gurobi在1小时时限内未能对46%的大规模实例达到最优",
+          "location": "supplied_full_text",
+          "quote": "Within a one-hour time limit, Gurobi does not reach optimality on 46% of the large FrontierOR instances"
+        },
+        {
+          "claim": "Stage 2要求工作流自主运行，禁止人工编辑生成代码",
+          "location": "supplied_full_text",
+          "quote": "In Stage 2, submitted workflows must operate autonomously during evaluation, without manual editing of generated algorithm code or other human intervention."
+        },
+        {
+          "claim": "Stage 1允许人工编辑生成代码以改进工作流",
+          "location": "supplied_full_text",
+          "quote": "They may manually edit the generated code and use the modified algorithms in scored submissions."
+        }
+      ],
+      "experiments": [
+        "摘要与引言引用的基准事实：FrontierOR一次性评估中，最强模型仅在全部180个问题的大型实例中的39%上达到可行解且目标不超过Gurobi参考目标1%（或无更慢），而Main track因仅允许开源库可能与基准条件不同",
+        "引言引用：Gurobi在1小时时限内对46%的大规模FrontierOR实例未达到最优",
+        "竞赛本身以独立检查器、私有/隐藏实例、Stage 2基准外问题与未见实例作为评测设计；具体参赛方法结果、运行时间与消融材料未提供"
+      ],
+      "first_affiliation": "FrontierOR（由FrontierOR、MIT与Alpha Z共同组织；第一作者具体单位证据未提供）",
+      "insight": "该竞赛的贡献不在于某个具体算法，而在于把'算法设计过程本身'作为受评对象：通过统一协议（独立可行性检查、隐藏实例、两阶段外推问题集、分轨计算预算、分轨排名）将通用性、约束可行性和真实计算预算同时纳入评价，使跨问题迁移能力而非对单一问题的调参结果成为可比较的科学信号；Main track禁止商业求解器且强制沙箱，Self-hosted track则放开软件与硬件，从而能分别刻画预算受限下的自主算法设计与工具不受限下的算法质量上限。",
+      "limitations": [
+        "作者明确陈述的局限：材料未说明（材料仅说明题目数据不含个人信息等伦理与可及性安排，未陈述方法层面局限）"
+      ],
+      "method": [
+        "组织方设计竞赛协议：Stage 1为4轮、每轮10题共40题，混合FrontierOR已发布基准问题与基准外新增问题；Stage 2使用完全来自已发布基准之外的问题集与未见实例",
+        "两条赛道分别排名：Main track在仅含开源依赖、网络隔离的沙箱中以固定计算运行提交的算法代码；Self-hosted track在自有机器的时限窗口内允许任意软件（含商业求解器）求解实例",
+        "评分方式：每个解先经独立检查器校验可行性，再相对固定参考目标打分；先在每问题的私有实例上平均，再跨问题平均",
+        "公平性规则：Stage 1允许人工编辑生成的算法代码以指导工作流改进，Stage 2要求提交的工作流自主运行、不得人工干预或修改生成代码",
+        "Stage 1 Main track禁止商业求解器与远程服务，额外依赖须为开源并可能被审计",
+        "议题设定：题目涉及路由、调度、网络设计等类别及不同形式分类，并按类别与形式设子赛道奖项",
+        "组织方提供门户、问题、实例、检查器、起始仓库与基线，并在赛后以聚合方式发布领先方法"
+      ],
+      "motivation": "传统运筹优化需要专家为每类新问题投入数周工作来定制分解、分支定价或问题特定启发式，通用求解器也常难以在时限内达到最优；现有基准显示最强模型在一次性评估中仅在部分大规模实例上达到Gurobi水平，跨问题一致性是最薄弱环节，因此需要检验智能体工作流能否在固定预算下跨多问题、面向未见实例设计算法。",
+      "primary_topic": "大语言模型智能体驱动的运筹优化算法自动设计基准与竞赛协议",
+      "relation_to_research": "论文直接提出面向运筹优化自动算法设计的大模型智能体评测协议，评测覆盖包括调度在内的组合优化问题并以跨问题泛化、私有实例、独立可行性检查与固定计算预算为核心指标，与生产调度、学习辅助搜索及智能体优化的评测标准高度一致，可作为设计调度智能体工作流与基准时的方法论参照。推测：若要迁移到柔性作业车间或分布式生产调度，需要在工作流中引入该问题的建模/检查器、可行性验证规则与固定预算评测接口，并可借用其Stage 2式基准外问题集考察泛化，这些迁移属于设想而非作者结论。",
+      "relevance_score": 8,
+      "setting": "论文提出FrontierOR Challenge竞赛，要求参赛队伍构建统一的智能体工作流，针对路由、调度与网络设计等多类组合优化问题，自动设计、测试并改进能在未见实例上可行、优质且快速的算法；目标是在固定计算预算下跨大量问题保持通用性，关键约束包括输出的每个解须经独立检查器验证可行性并按固定参考目标打分，Stage 1 Main track需在仅含开源依赖、网络隔离的沙箱中运行，每问题的私有实例上评分后再跨问题平均，静态问题实例材料未说明具体规模分布，环境动态性材料未说明。",
+      "tags": [
+        "LLM智能体",
+        "自动算法设计",
+        "运筹优化",
+        "组合优化",
+        "基准评测",
+        "可行性校验",
+        "泛化",
+        "计算预算"
+      ],
+      "title_zh": "FrontierOR挑战赛：面向运筹优化问题的智能体算法设计",
+      "uncertainty": "本文为竞赛白皮书，未报告参赛方法与结果；摘要中39%、180、46%、1小时等数字均来自所引用的FrontierOR基准与文献，不能视为本竞赛本身的实测结果；问题类别、形式分类与实例规模的细节在节选中未完整呈现，因此迁移到生产调度场景的可行性与收益仍不确定。",
+      "why_recommended": "该文给出了当前少见的、把智能体算法设计本身作为受评对象的统一竞赛协议，系统区分了沙箱固定预算与自有基础设施两种条件，并明确约束可行性校验与跨问题平均评分，对研究学习辅助搜索、自动建模与大模型智能体求解组合优化的博士生具有基准设计与实验公平性设计参考价值。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-27T03:16:04.880290Z",
+      "input_hash": "d5ee6c29aff0da1eac3f168c2caaad1fd1d09fcbf4644539a8dd3c89a9f5642a",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "full_text"
+    }
+  },
   "2faf2fb3d95b0d03dc1bfc9d09896c05faf6984cc0b867d72d95488a8e4e39e4": {
     "analysis": {
       "analysis": "作者从优化问题结构入手：将原非凸约束问题重构为一系列增广拉格子问题，并针对每个子问题设计一阶内层求解器（近端平均拟牛顿算法加自适应线搜索）；理论上建立解映射的局部适定性与外层迭代收敛性，并推导原问题与最终子问题之间的灵敏度对齐关系，从而用子问题的无矩阵灵敏度近似精确优化器灵敏度。摘要未说明对非凸性、约束违反或线搜索条件的具体分析细节。",
@@ -41544,6 +41646,106 @@
     "provenance": {
       "analyzed_at": "2026-10-07T03:08:56.963808Z",
       "input_hash": "9a36917fc7c757adc312f361102a4d4aaedc734d29a14782346c235ec1da41a0",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "full_text"
+    }
+  },
+  "4cf4243840de955f87f77f5eea08e4dca6d8d7ac5b23c7496f3f8e47227fc7a1": {
+    "analysis": {
+      "analysis": "作者将提示词优化形式化为以准确率最大化和推理成本最小化为目标的多目标搜索，成本取负后与准确率共同最大化；分析 GEPA 内置帕累托机制的结构性缺陷（仅跟踪各维度最优候选），据此设计帕累托支配接受与父代选择，并用多样性感知档案对候选池做距离过滤以压缩非支配集合；在评估上使用含噪声的 nR2 以及乐观/悲观超体积衡量前沿质量，并比较档案与完整候选池前沿的训练集超体积占比及测试集非支配率。",
+      "challenges": [
+        "在准确率与推理成本两个冲突目标间系统搜索并保留完整非支配集合",
+        "在反思式变异中避免模板化交叉改写导致的多样性损失",
+        "候选池规模增长与前沿质量保持之间的权衡（档案压缩）",
+        "评估中噪声对多目标指标（noisy R2、超体积）的影响",
+        "训练集前沿向测试集的泛化稳定性"
+      ],
+      "corresponding_authors": [
+        "证据未提供（作者仅列出邮箱，未明确标注通讯作者）"
+      ],
+      "evidence": [
+        {
+          "claim": "论文提出 MO-GEPA，在 GEPA 的基础上加入帕累托感知候选选择与多样性感知档案，以发现并保留不同的准确率—成本权衡",
+          "location": "abstract",
+          "quote": "We propose Multi-Objective GEPA (MO-GEPA), which extends GEPA's Pareto-based optimization with Pareto-aware candidate selection and a diversity-aware archive to discover and retain distinct accuracy--cost trade-offs."
+        },
+        {
+          "claim": "MO-GEPA 的变异来自对执行反馈的反思，而非 MO-CAPO 式的模板交叉与改写",
+          "location": "abstract",
+          "quote": "Unlike cost-aware methods such as MO-CAPO, which rely on template-based crossover and rephrasing, MO-GEPA generates mutations through reflection on execution feedback."
+        },
+        {
+          "claim": "在五种模型—数据集设定上，MO-GEPA 变体的 nR2 与超体积指标优于 MO-CAPO 与 NSGA-II-PO",
+          "location": "abstract",
+          "quote": "Evaluations across three tasks and two open-weight models show that all three MO-GEPA variants achieve better noisy R2 (nR2) and optimistic and pessimistic hypervolume than MO-CAPO and NSGA-II-PO in five of six model--dataset settings."
+        },
+        {
+          "claim": "多样性档案以少36%的提示词保留99.2%的训练集超体积",
+          "location": "abstract",
+          "quote": "The diversity-aware archive retains 36% fewer prompts than the full candidate-pool front while preserving 99.2% of its training-set hypervolume on average."
+        },
+        {
+          "claim": "从每个前沿选取最高准确率提示词时，准确率接近单目标 GEPA 而推理成本显著更低",
+          "location": "abstract",
+          "quote": "selecting the highest-accuracy prompt from each front achieves accuracy within 0.03 of single-objective GEPA at 2.3-9.2x lower inference cost."
+        },
+        {
+          "claim": "作者承认三个种子过少，难以进行可靠显著性检验",
+          "location": "supplied_full_text",
+          "quote": "First, three seeds are too few for reliable significance tests, so we report mean"
+        },
+        {
+          "claim": "实验使用两个开源模型与三个数据集，训练集300条实例、测试集500条",
+          "location": "supplied_full_text",
+          "quote": "a training (development) set of 300 instances for the optimization process, and a held-out test set of 500 instances to evaluate the generalization of the optimized prompts."
+        }
+      ],
+      "experiments": [
+        "在 Qwen3-30B 与 Mistral-3.2-24B 两个开源模型、三个任务（AG News 四分类、GSM8K 数学应用题、Subj 二分类）共六种模型—数据集设定上评估",
+        "基线包括 MO-CAPO、NSGA-II-PO、初始提示词、CAPO、EvoPromptGA 以及单目标 GEPA；GEPA 使用与 MO-GEPA 可比、限制为仅准确率的反射提示词",
+        "三种 MO-GEPA 变体在其中五种设定上取得更低 nR2 与更高的乐观、悲观超体积（优于 MO-CAPO 与 NSGA-II-PO）",
+        "多样性档案保留的提示词比同一运行完整候选池前沿少36%，平均保留该前沿训练集超体积的99.2%（至少96.1%）",
+        "档案所选提示词在测试集上保持非支配的比例为12/18次运行，帕累托变体为7次；档案提示词在前沿 epsilon 内比例为…（节选未给出完整对比，Naive-MO-GEPA 为52.3%，P-MO-GEPA 为59.2%，D-MO-GEPA(P) 为61.3%）",
+        "从各前沿选训练准确率最高提示词时，多样性变体准确率与单目标 GEPA 差距在0.03以内，推理成本低2.3–9.2倍",
+        "数值归一化边界等实验细节在节选中未完整说明；消融仅覆盖档案（P vs D），未分离非支配接受与前沿父代选择"
+      ],
+      "first_affiliation": "Huawei Canada, Toronto, Canada",
+      "insight": "作者认为，多目标提示优化的有效性不在于保留“每个维度最好”的候选，而在于保留完整非支配集合并维持其多样性：通过基于帕累托支配的候选接受与父代选择，能让不擅长任何单一维度但整体非支配的提示词继续参与反思变异；再以距离过滤的多样性档案压缩候选池，可在几乎不损失前沿质量的前提下得到更紧凑、在测试集上更稳定的准确率—成本权衡集合。",
+      "limitations": [
+        "仅使用三个随机种子，不足以进行可靠的显著性检验",
+        "P 与 D 变体的对比只隔离了档案的作用，没有配置分离非支配接受与帕累托前沿父代选择",
+        "归一化边界依赖于所报告的方法",
+        "仅使用一个 epsilon 值、同一模型进行反射与评估、三个任务和两个目标",
+        "作者在结论中说明未来工作才研究安全性、延迟等附加目标及偏好相关方向"
+      ],
+      "method": [
+        "在 GEPA 的帕累托优化框架上扩展帕累托感知候选选择：按帕累托支配关系接受子代并选择父代",
+        "每次变异由大语言模型基于执行反馈进行自然语言反思来诊断失败并提出提示词变异，而非模板化交叉或改写",
+        "多样性感知档案：对非支配候选进行距离过滤以保留差异化的准确率—成本权衡，减少候选数量",
+        "与 MO-CAPO 的区别在于变异来源为反思而非基于模板的交叉与改写",
+        "后处理式选择：优化结束后从发现的前沿中选训练准确率最高的提示词，仅用于评估不反馈到优化过程"
+      ],
+      "motivation": "大语言模型对提示词措辞高度敏感，实际应用中需同时最大化任务性能并最小化推理成本等冲突目标；现有反思式优化器 GEPA 虽支持基于帕累托的候选选择，但只跟踪在各前沿维度上最优的候选，可能排除全局非支配但任一维度非最优的候选，且未显式保持帕累托前沿多样性，也未系统分析多目标权衡。",
+      "primary_topic": "基于大语言模型反思的提示词多目标进化优化",
+      "relation_to_research": "论文事实：该工作属于大语言模型驱动的自动提示优化与反思式进化，涉及帕累托多目标搜索与多样性档案，属于 AI 驱动的优化方法学。与智能优化、生产调度无直接问题设定联系；其帕累托支配接受、非支配候选保留和多样性保持机制与多目标进化算法（如 NSGA-II）的公共部分较多。推测：若要迁移到柔性作业车间、分布式制造或生产运输协同等多目标调度问题，需要将“候选提示词+反思式变异”替换为调度解表示与邻域/变异算子，并以调度评估器给出目标向量，同时需要处理强约束可行性与仿真评估成本；这类迁移在论文中未被提出或验证。",
+      "relevance_score": 4,
+      "setting": "研究设定为联合优化大语言模型提示词的任务准确率与推理成本两个冲突目标，在一组候选提示词（以自然语言文本表示的决策对象）上进行演化搜索；优化器在训练集（每任务300条实例）上评估提示词，并以保持测试集（500条实例）泛化为评估目标；成本被取负后与准确率共同最大化；约束、信息假设（如是否允许访问测试反馈）在摘要与节选中未说明；环境为静态数据集，未涉及动态扰动。",
+      "tags": [
+        "大语言模型提示优化",
+        "反思式进化",
+        "多目标优化",
+        "帕累托前沿",
+        "多样性保持",
+        "大模型智能体"
+      ],
+      "title_zh": "MO-GEPA：反思式文本进化中的帕累托感知多目标搜索",
+      "uncertainty": "节选内容不完整，部分实验设置（如完整预算、反射迭代次数、epsilon 值）与归一化细节缺失；通讯作者未在材料中明确标注；节选中 D-MO-GEPA(P) 与档案比例对应的超体积差值表述不完整，因此无法完全核实该对比的细节；相关性判断依赖该方法机制的可迁移性，而非论文与调度问题的直接联系。",
+      "why_recommended": "对当前研究者而言，该文的价值有限但可借鉴：它展示了在多目标搜索中仅保留各维度最优候选会丢失全局非支配解这一常见问题，并用基于距离过滤的档案实现前沿压缩，同时报告了训练前沿到测试前沿的泛化（非支配率），与多目标生产调度中“解集紧凑性—前沿质量—泛化”的评估思路相通。由于面向提示词优化、不涉及调度约束与求解器，相关性评为4，仅在方法机制层面值得作为参考，不建议当作调度或 AI4OR 核心文献。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-27T03:16:06.400276Z",
+      "input_hash": "9f5bd481b363cebb034951dcc9cee139c016f43239f389fb4348df96c523e558",
       "model": "deepseek-v4-flash",
       "prompt_version": "optimization-analysis-v1",
       "reading_scope": "full_text"
@@ -79571,6 +79773,106 @@
       "reading_scope": "abstract"
     }
   },
+  "8fcf2985f69220b44ba7eb55a99e5157c464a56013311a1fd04e490a86f46f36": {
+    "analysis": {
+      "analysis": "作者将并网交换平方最小化作为自用率最大化的代理目标，把微电网能量管理建模为滚动时域大混合整数二次规划（MIQP），并设置三类基准：基于预测器的MIQP、基于持久性预测的MIQP以及使用真实未来信息的完美信息MIQP（oracle）。对OCL，作者从观测损失梯度更新决策并投影到可行运行域，不使用未来预测。作者进一步通过将总方差分解为小时均值间变化与小时内波动，量化分钟级反馈相对于小时级调度可捕获的收益；并通过变化基础发电容量、电池规模、小时内波动幅度、预测精度和更新频率等因子，扫描OCL与MIQP的相对性能以及盈亏平衡预测误差。",
+      "challenges": [
+        "在线凸学习基于梯度更新且不预留未来电池容量，是否优于或劣于带前瞻的预测控制器取决于具体工况",
+        "AI数据中心缺乏公开的、带小时内需求的实测电力数据集，需以工作负载轨迹与GPU功率测量合成负荷曲线",
+        "预测误差的大小决定前瞻价值，需刻画预测准确度与控制器相对性能的盈亏平衡点",
+        "小时级MIQP求解耗时长，难以匹配分钟级波动的时间分辨率",
+        "目标函数对进口与出口对称惩罚，忽略校园热需求等对CHP调度的约束"
+      ],
+      "corresponding_authors": [
+        "证据未提供"
+      ],
+      "evidence": [
+        {
+          "claim": "研究比较无需预测的在线凸学习与基于预测、持久性和完美信息的滚动时域MIQP控制器。",
+          "location": "abstract",
+          "quote": "The model is benchmarked against forecaster-based, persistence-based, and perfect-information rolling-horizon mixed-integer quadratic programming (MIQP) controllers for squared grid-exchange minimization as a proxy for self-consumption maximization."
+        },
+        {
+          "claim": "OCL在基础发电达到中位净需求后的校园需求以及AI推理需求大多数范围上达到或优于基于预测的MIQP。",
+          "location": "abstract",
+          "quote": "The results show that OCL matches or outperforms forecaster-based MIQP on campus demand once base generation capacity reaches median net demand and on AI inference demand over most of the tested range, and performs on par with it on AI training demand."
+        },
+        {
+          "claim": "完美信息基准的优势主要来自带后见之明调度电池。",
+          "location": "abstract",
+          "quote": "OCL's superior performance in experiments without storage indicates that the advantage of the perfect-information benchmark stems mainly from scheduling the battery with hindsight."
+        },
+        {
+          "claim": "每分钟MIQP在计算上不可行，预实验中360个二元变量30秒内未达1%最优性差距。",
+          "location": "supplied_full_text",
+          "quote": "One-minute MIQP was not pursued since in preliminary tests with 360 binary variables per solve, forecast-based solves did not reach a 1% optimality gap within 30s."
+        },
+        {
+          "claim": "更细控制分辨率有时可超越粗粒度完美预见。",
+          "location": "supplied_full_text",
+          "quote": "These cases suggest that finer control resolution can improve performance more than perfect foresight at a coarser resolution."
+        },
+        {
+          "claim": "第一单位为卡尔加里大学电气与软件工程系。",
+          "location": "supplied_full_text",
+          "quote": "The authors are with the Department of Electrical and Software Engineering, Schulich School of Engineering, University of Calgary, Calgary, AB T2N 1N4, Canada"
+        }
+      ],
+      "experiments": [
+        "对比基线：基于预测器的滚动时域MIQP、基于持久性预测的MIQP、完美信息oracle滚动时域MIQP；OCL仅在观测损失反馈下更新。",
+        "结果：当基础发电容量达到中位净需求后，OCL在校园需求上达到或优于基于预测的MIQP；在AI推理需求的大多数测试范围内达到或优于；在AI训练需求上与之相当。",
+        "在存在储能的这些区间，盈余与缺额交替为电池动作显著降低并网交换提供机会，更频繁反馈改善OCL对短期波动的响应。",
+        "无储能实验中OCL表现更优，说明完美信息基准的优势主要源于带后见之明地调度电池。",
+        "一分钟反馈的OCL在某些配置下损失低于小时级oracle，提示更细控制分辨率可能比粗粒度完美预见更有效。",
+        "计算开销：每分钟MIQP不可行，预实验中每次360个二元变量的MIQP求解在30s内未达1%最优性差距。",
+        "预测误差盈亏平衡：校园存在盈亏平衡预测误差，AI推理在f_base^max=0.55范围内OCL仍可匹配MIQP。",
+        "AI训练场景的预测器较弱，最后一值预测在6小时前瞻下MAE为30.2 MW，优于预测器的54.2 MW。",
+        "数据集：校园需求与光伏数据；AI训练与推理为合成曲线，训练需求约100 MW至略高于400 MW，推理需求空闲约20 MW、小时峰值30—39 MW、最大约48 MW。"
+      ],
+      "first_affiliation": "加拿大卡尔加里大学舒立克工程学院电气与软件工程系",
+      "insight": "该方法的有效性来自两点：其一，当本地发电接近中位净需求时，系统出现交替的盈余与缺额时段，电池的即时平衡动作可显著降低并网交换，这使基于梯度的即时反馈足以带来大部分收益；其二，完美信息基准的优势在无储能实验中消失，说明其优势主要来自带后见之明地调度电池，而非来自规划本身。于是权衡变成：即时平衡的收益是否大于为未来预留储能容量，而这由本地发电、电池容量与盈余/缺额时序以及预测误差决定；更细的控制分辨率有时能比粗粒度完美预测带来更低的损失。",
+      "limitations": [
+        "AI数据中心负荷曲线为合成构造，测试窗口仅一至两个月，代表工作负载模式而非实测设施需求。",
+        "目标函数对进口和出口对称惩罚，忽略了会约束CHP调度的校园热需求。",
+        "校园光伏预测器在与其训练集不同的季节测试，可能削弱Noisy MIQP的表现。",
+        "AI训练场景的预测器较弱，其噪声盈亏平衡点接近1，稍更准确的预测器将有利于MIQP。",
+        "将小时级MIQP调度与分钟级反馈修正相结合的方法留作未来工作。"
+      ],
+      "method": [
+        "使用在线凸学习（OCL）作为控制器：基于观测到的损失梯度更新决策，并将决策投影到可行运行区域，不使用未来预测。",
+        "构建滚动时域MIQP基准：分别输入预测未来、持久性假设和真实未来（完美信息oracle）三类信息。",
+        "以并网交换平方作为目标代理自用率最大化，衡量电池与本地发电的平衡效果。",
+        "用真实训练作业调度与推理请求构造合成AI数据中心负荷，并以小时均值和小时内方差分解刻画小时内波动。",
+        "设置因子实验：基础发电容量、电池容量、小时内波动规模（通过f_σ在基线的0.5至2倍间变化）、预测精度和更新频率。",
+        "按时间顺序划分训练集与测试集，分别评估校园、AI推理与AI训练三类场景。"
+      ],
+      "motivation": "基于预测-优化的控制器部署、许可与维护成本高，且需要反复求解优化问题；对AI数据中心而言，GPU工作负载在秒到分钟级波动，而小时级预测与每小时保持一次决策无法纠正小时内波动；每分钟运行MIQP在计算上不可行（预实验中360个二元变量在30s内未达1%最优性差距）。作者因此检验一个无需预测、计算轻量、可高频更新的在线凸学习反馈控制器是否能作为有竞争力的替代方案。",
+      "primary_topic": "微电网能量管理中无预测在线凸学习与滚动时域混合整数二次规划控制器的对比",
+      "relation_to_research": "该论文属于AI4OR与学习辅助优化的相邻方向：它以在线凸学习作为无预测的反馈控制机制，与滚动时域MIQP在不确定条件下进行公平对比，并系统讨论了预测误差、控制分辨率和电池容量对控制器相对优势的影响。这与研究者关注的约束可行性、求解质量、计算预算与学习-优化结合机制直接相关，但其问题对象是微电网储能调度而非生产调度。推测：若能获得生产调度问题的在线反馈损失与可控动作（如设备启停、缓冲库存），类似的在线梯度投影控制器可作为快速响应控制器，与周期性的滚动时域精确求解器组合；迁移需要动作空间可行投影便捷、目标可微或可估计梯度，并需考虑机器与工件的组合约束，这些在本论文中未涉及。",
+      "relevance_score": 6,
+      "setting": "研究校园微电网与AI数据中心微电网中可调度本地电源和电池储能的在线调度问题，目标是最小化并网交换功率的平方，以此代理自用率最大化；关键约束包括电池容量与功率、本地发电容量等。作者假设AI数据中心存在秒级到分钟级的负荷波动，而预测通常按小时粒度给出；系统在不确定运行条件下运行，可观测反馈用于更新决策。环境分为校园需求、AI推理负载与AI训练负载三类，AI负载为基于工作负载轨迹与GPU功率测量构造的合成小时与亚小时曲线。",
+      "tags": [
+        "在线凸优化",
+        "滚动时域优化",
+        "MIQP",
+        "微电网能量管理",
+        "储能调度",
+        "无预测反馈控制",
+        "数据中心负荷",
+        "预测误差分析"
+      ],
+      "title_zh": "面向校园与AI数据中心微电网的无预测能源管理：在线凸学习的优势论证",
+      "uncertainty": "本次判断基于摘要与部分正文节选，未提供完整实验数值表、MIQP具体约束形式和OCL的损失函数细节；AI数据中心结果为合成数据，向生产调度问题的迁移属于推测；通讯作者未在材料中明确标注。",
+      "why_recommended": "论文提供了一个清晰的对照研究：在不使用预测的轻量在线反馈与预测量驱动的滚动时域MIQP之间，收益来源不是规划前瞻而是高频响应与电池后见调度。对于关心学习辅助优化、预测误差对优化价值的量化、控制时间分辨率与计算预算权衡、以及在线反馈与数学规划组合的研究者，其因子实验设计和盈亏平衡分析是可直接借鉴的方法论。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-27T03:15:54.916979Z",
+      "input_hash": "7d86e336351a3fccaaf351fb62f6f967048580461a732141757df3f7559ac179",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "full_text"
+    }
+  },
   "8ff0d10b61050bca989db2edb7c1b8e4109326b8df037c5d6632d55a73aaf191": {
     "analysis": {
       "analysis": "作者提出一个统一框架：通过反复收缩问题的输入论域，同时保证间隙最大化实例仍被选中，逐步把实例族约简到可分析的具体子类，再显式求解其整性间隙。该方法利用问题实例的结构（如处理时间取值、机器集合、配置约束）做条件化归约；对于不可比机调度的受限指派问题使用配置LP松弛，并用该技术处理“容易”子类与剩余情形。材料未说明更细的形式化证明结构、归约的复杂度分析或下界构造细节。",
@@ -102938,6 +103240,94 @@
       "reading_scope": "full_text"
     }
   },
+  "b97add3238a26ff4ee5f53ccc9383e3db55455f25dcc9d06bf71845f68125b91": {
+    "analysis": {
+      "analysis": "作者将离线最优PC-TSP解的结构（对每个请求选择服务或支付惩罚）与在线阈值的比较联系起来，通过交换论证说明：若某些接受的请求集合不满足阈值条件，则可构造更便宜的离线解，从而与最优性矛盾；由此把在线损失分解为路线长度项与惩罚项，并设计lambda缩放的惩罚参数加以平衡。此外，作者证明可将任意确定性多项式时间rho-近似离线PC-TSP算法作为黑盒接入在线规则，得到竞争比alpha(rho)+epsilon，其中alpha(1)=2+sqrt2；并对任意在线算法（即使分布完全已知）给出约1.390的竞争比下界。",
+      "challenges": [
+        "在线决策不可撤销，且决策先于完整路线规划，导致接受与路径成本之间的耦合",
+        "最小化型先知不等式缺少最大化问题中可用的经典工具，需要新的分析框架",
+        "从信息论竞争比到多项式时间算法需控制近似离线求解器带来的额外损失",
+        "分布未知、仅单样本访问带来的估计误差",
+        "下界表明即使拥有完整分布信息也无法达到接近1的竞争比"
+      ],
+      "corresponding_authors": [
+        "证据未提供"
+      ],
+      "evidence": [
+        {
+          "claim": "论文研究请求按已知分布独立到达、需即时不可撤销接受或拒绝、拒绝有与位置相关惩罚的在线路由问题",
+          "location": "abstract",
+          "quote": "We study an online routing problem in which requests in a metric space are drawn independently from known distributions. Each time a request arrives, the algorithm must irrevocably accept or reject it, where a rejection incurs a location-dependent penalty."
+        },
+        {
+          "claim": "基准是提前看到全部请求的最优离线PC-TSP解",
+          "location": "abstract",
+          "quote": "We benchmark against a prophet that sees all requests in advance, and thus returns an optimal offline prize-collecting traveling salesman (PC-TSP) solution."
+        },
+        {
+          "claim": "每个分布仅用一个样本时得到2+sqrt2的竞争比",
+          "location": "abstract",
+          "quote": "Given a single sample from each request distribution, we obtain a competitive ratio of $2+\\sqrt2 \\approx 3.414$."
+        },
+        {
+          "claim": "可将任意确定性多项式时间rho-近似离线PC-TSP算法转换为多项式时间单样本在线算法",
+          "location": "abstract",
+          "quote": "We then show how to convert any deterministic polynomial-time $\\rho$-approximation for offline PC-TSP into a polynomial-time single-sample online algorithm with competitive ratio $\\alpha(\\rho)+\\varepsilon$ for every fixed $\\varepsilon>0$"
+        },
+        {
+          "claim": "应用已知离线近似界rho约1.556得到alpha(rho)约4.064",
+          "location": "abstract",
+          "quote": "Applying the best known offline bound, $\\rho\\approx1.556$, gives $\\alpha(\\rho)\\approx4.064$."
+        },
+        {
+          "claim": "即使具有完整分布信息，任意在线算法的竞争比下界约为1.390",
+          "location": "abstract",
+          "quote": "Finally, we prove a lower bound of roughly $1.390$ on the competitive factor of every online algorithm, even with full distributional information."
+        }
+      ],
+      "experiments": [
+        "材料未提供实验或数值评估，只给出理论竞争比：单样本信息论竞争比2+sqrt2约3.414",
+        "应用已知离线近似界rho约1.556，得到alpha(rho)约4.064",
+        "给出任意在线算法竞争比下界约1.390（即使拥有完整分布信息）",
+        "作者指出达到rho<123/122约1.008是NP难的"
+      ],
+      "first_affiliation": "H. Milton Stewart School of Industrial and Systems Engineering, Georgia Institute of Technology",
+      "insight": "把“拒绝支付惩罚”与“纳入路线支付长度”之间的取舍建模为离线PC-TSP的阈值结构，利用单样本估计各请求的“收益/惩罚”分布，从而构造一个只依赖阈值比较的在线接受规则；该规则使在线在线成本与一个可通过交换论证关联的离线最优解之间形成常数差距。关键不在于某个模块，而在于将随机在线接受决策归约为对离线最优解的结构性判定，并使近似离线求解器可以通过黑盒方式接入而保持常数竞争比。",
+      "limitations": [
+        "材料未说明"
+      ],
+      "method": [
+        "在线规则：对每个到达请求，依据位置相关惩罚与阈值lambda的比较决定接受或拒绝；阈值与接受集合的收益/惩罚满足H条件",
+        "信息论算法仅调用一次最优离线PC-TSP求解器；在扩展模型（随机请求相关惩罚、泊松到达）中通过类似结构推广",
+        "黑盒归约：给定确定性多项式时间rho-近似离线PC-TSP算法，构造(alpha(rho)+epsilon)-竞争的多项式时间单样本在线算法，对每个固定epsilon>0成立",
+        "用交换论证与缩放惩罚lambda w的离线最优解比较，证明任选拒绝都会产生矛盾，从而刻画在线规则的接受集合",
+        "下界构造：证明即使分布信息完全已知，任何在线算法的竞争比也不小于约1.390"
+      ],
+      "motivation": "电商退货等实际场景中，是否上门取件需要在客户到达流中实时决定，而未来到达未知，且部分请求可改为让客户送至集中点并支付惩罚。已有关于带释放日期的在线PC-TSP在最坏输入下不存在常数竞争比，而经典的先知不等式研究多针对最大化问题；作者希望证明：在随机分布假设下，即使每个分布只给一个样本，该最小化路由问题仍可获得常数竞争比。",
+      "primary_topic": "在线路由与路径规划的随机在线算法（奖品收集旅行商的在线接受/拒绝决策）",
+      "relation_to_research": "该论文属于随机在线优化与近似算法的理论研究，不直接涉及车间调度、神经网络辅助求解或强化学习。其与本研究画像的关联在于：把在线即时决策（接受/拒绝）与离线组合优化问题（带惩罚的路径规划）耦合起来，并研究学习/样本信息（单样本）如何支撑带常数保证的在线策略。推测：若把生产调度中的动态到达任务接受与路径/运输路线协同问题抽象为带拒绝惩罚的在线路由问题，这类单样本先知不等式框架可作为提供竞争性保证的理论参照；但迁移需要满足度量空间距离、独立已知或可单样本访问的分布等条件，且需重新推导对应调度问题的离线近似与阈值结构，不能视为作者结论。",
+      "relevance_score": 6,
+      "setting": "在度量空间中，请求按已知分布独立到达；每次请求到达时算法必须立即且不可撤销地决定接受或拒绝，拒绝会带来与位置相关的惩罚；所有请求到达后，算法为已接受请求规划从仓库出发的路线。目标是最小化路线长度加上被拒绝请求的惩罚，基准是能提前看到全部请求并给出最优离线奖品收集旅行商（PC-TSP）解的“先知”。论文还考虑分布未知、仅能对每个分布获得一个独立样本的情形，并讨论外生信息下文的计算效率扩展。",
+      "tags": [
+        "在线算法",
+        "先知不等式",
+        "单样本",
+        "奖品收集TSP",
+        "竞争比",
+        "随机优化"
+      ],
+      "title_zh": "奖品收集旅行商问题的单样本先知不等式",
+      "uncertainty": "仅依据摘要与部分正文节选，未看到完整证明与扩展细节；论文标题中的arXiv标识为2612，可能超出常规范围的影响需自行核实；作者单位由节选给出，通讯作者标注材料未提供；相关性评分基于方法可迁移性而非直接研究生产调度，故定为中等相关。",
+      "why_recommended": "对关注动态扰动下决策质量理论保证、样本受限条件下的在线优化，以及学习辅助搜索与离线求解器耦合的博士生，该文展示了如何把单样本学习信号嵌入在线决策规则并保持常数竞争比，同时给出了随离线近似质量变化的黑盒转换与下界，有助于理解随机在线学习与组合优化求解器结合时的公平分析口径（竞争比而非有限实验）。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-27T03:16:41.708980Z",
+      "input_hash": "b1489b914e664175f192ed2c04d7498b178d12288af8d6fc93248812f8a72dc3",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "full_text"
+    }
+  },
   "b983a687fd6364092766d9e97cabe2f236455c501b94323829700661bc752351": {
     "analysis": {
       "analysis": "材料仅说明作者通过一个含累积资源的松弛问题对资源按稀缺程度进行排序，并说明该排序规则在构造 GA 与 NS 算子时被应用；作者还指出资源冲突的消解是 RCPSP 的核心。其余关于问题分解、下界推导或搜索空间分析的具体做法，材料未说明。",
@@ -125093,6 +125483,92 @@
       "reading_scope": "full_text"
     }
   },
+  "e2ec4a2df91595d01b25f593dae618831a05ff5e54c08463556b2d352ae5e3fd": {
+    "analysis": {
+      "analysis": "作者利用真实城市路网的浮动车数据学习时变行程时间模式、其离散程度以及跨路段行程时间波动的相关性，并将这些学习到的交通特征用于候选路线评估，评估中考虑客户迟到、电池可行性与充电操作；随后通过因子分析分离学习信息与出发时间灵活性的作用，并用受控的路径选择实验区分与路线无关的固定路径和路线感知的静态优化，从而分析信息价值如何依赖决策自由度与信息进入阶段。",
+      "challenges": [
+        "时变、跨路段相关的行程时间不确定性下，快速近似评估大量候选路线的可行性与风险",
+        "将交通不确定性学习结果嵌入元启发式搜索的候选评估，同时处理时间窗、电池与完全充电策略的耦合约束",
+        "区分学习信息本身的价值与决策灵活性（出发时间优化、物理路径选择）带来的价值",
+        "判断历史信息是否已足够，以及当日信息与信息自适应路径选择在何时提供可测收益"
+      ],
+      "corresponding_authors": [
+        "Golman Rahmanifar"
+      ],
+      "evidence": [
+        {
+          "claim": "论文研究哪些交通不确定性特征值得学习及其运营价值如何依赖路径决策灵活性与信息进入规划的阶段",
+          "location": "abstract",
+          "quote": "This paper investigates which characteristics of traffic uncertainty are worth learning and how their operational value depends on the flexibility of routing decisions and the stage at which traffic information is incorporated into the planning process."
+        },
+        {
+          "claim": "学习到的交通信息被嵌入学习增强的自适应大邻域搜索，同时优化路线、充电站访问与出发时间",
+          "location": "abstract",
+          "quote": "We incorporate this information into a learning-enhanced adaptive large neighborhood search (ALNS) that optimizes vehicle routes, charging-station visits, and departure times, and further investigate physical path selection between consecutive stops."
+        },
+        {
+          "claim": "七个未见交通日上的样本外评估显示不可行路线率从 9.56% 降至 2.02%",
+          "location": "abstract",
+          "quote": "Out-of-sample evaluation on seven unseen traffic days shows that learned uncertainty reduces the infeasible-route rate from 9.56% to 2.02%, compared with mean-based planning with optimized departure times."
+        },
+        {
+          "claim": "路线感知路径选择相对自由流最短路基准降低惩罚运营损失 4.8%",
+          "location": "abstract",
+          "quote": "In contrast, route-aware path selection reduces penalized operational loss by 4.8% relative to the free-flow shortest-path baseline."
+        },
+        {
+          "claim": "交通学习的运营价值不仅取决于学什么，还取决于如何在路径决策中使用这些信息",
+          "location": "abstract",
+          "quote": "The results highlight that the operational value of traffic learning depends not only on what is learned, but also on how that information is used in routing decisions."
+        }
+      ],
+      "experiments": [
+        "使用真实城市路网的浮动车数据，在七个未见交通日上进行样本外评估",
+        "与采用优化出发时间的均值型规划相比，纳入学习到的不确定性将不可行路线率从 9.56% 降至 2.02%",
+        "当车辆路线固定时，基于历史均值成本独立选择相邻停靠点间的路网路径会降低行驶成本，但增加电池相关的路线不可行性",
+        "路线感知的路径选择相对自由流最短路基准将惩罚后的运营损失降低 4.8%",
+        "额外的当日交通信息仅带来有限的进一步改进",
+        "摘要中未报告运行时间、训练开销、实例规模与消融细节，材料未说明"
+      ],
+      "first_affiliation": "Eindhoven University of Technology, Department of Industrial Engineering & Innovation Sciences, The Netherlands",
+      "insight": "学习到的交通不确定性之所以有效，不在于信息表示本身更丰富，而在于它被嵌入到候选路线评估与搜索决策中，从而把行程时间波动转化为对客户迟到、电池可行性和充电操作的联合影响评估；同时，信息的价值取决于决策自由度（是否优化出发时间、是否允许路径选择）以及信息进入规划的阶段，局部更优的行进选择可能因忽视下游电池后果而降低整体路线可靠性。",
+      "limitations": [
+        "作者在摘要中指出额外的当日交通信息仅带来有限的进一步改进，但材料未说明其余明确陈述的研究局限"
+      ],
+      "method": [
+        "从历史浮动车数据学习时变行程时间模式、行程时间变异性以及路网范围内路段间行程时间波动的相关性度量",
+        "将学习到的交通特征嵌入学习增强的自适应大邻域搜索（ALNS），用于候选路线评估，评估对象包括客户迟到、电池可行性与充电操作",
+        "ALNS 同时优化客户路线、完全充电策略下的充电站访问以及出发时间，使路径决策能够响应学习到的交通信息",
+        "进一步研究相邻停靠点之间的物理路网路径选择，区分路线无关的固定路径与路线感知的路径选择",
+        "通过因子分析分离学习信息与出发时间灵活性的作用，并通过受控实验比较固定预发车计划、重优化的第一阶段决策、信号知情路径选择与完美信息基准"
+      ],
+      "motivation": "交通行程时间波动会与客户时间窗、电池约束及充电操作相互作用，使电动汽车路径规划的可靠性面临挑战；更丰富的交通不确定性表示并不必然带来更好的运营决策，因此需要厘清哪些交通不确定性特征值得学习，以及其运营价值如何依赖路径决策灵活性与交通信息进入规划过程的阶段。",
+      "primary_topic": "学习增强的自适应大邻域搜索用于带充电与时间窗的时变电动汽车路径规划",
+      "relation_to_research": "论文直接研究学习增强元启发式在带时间窗、电池与充电约束的时变随机路径规划中的应用，与学习辅助搜索、约束可行性和求解质量评估高度相关，其方法要素可迁移至生产调度与生产运输协同问题中的学习增强搜索与不确定性处理；迁移需要满足的条件包括：可将不确定性学习结果映射为调度或运输决策的候选评估信号、存在可分离决策灵活性的优化结构，以及能够定义类似的可靠性与可行性指标。将具体 ALNS 结构迁移到柔性作业车间或分布式制造属于推测，需要针对调度编码、邻域算子与约束检查重新设计。",
+      "relevance_score": 8,
+      "setting": "研究城市路网中电动汽车配送的预发车路径与充电决策问题：决策对象包括车辆客户路线、按完全充电策略选择的充电站访问以及出发时间，目标是在客户时间窗、电池容量与充电约束下降低客户迟到与路径不可行风险并优化运营损失；信息假设为基于历史浮动车数据学习时变行程时间均值、波动性及路段间相关性，并考察当日交通信息与物理路径选择带来的额外价值；环境为时变且不确定的交通条件，属于随机时变环境而非确定性静态环境。",
+      "tags": [
+        "电动汽车路径规划",
+        "充电站选择",
+        "学习增强优化",
+        "自适应大邻域搜索",
+        "交通不确定性",
+        "出发时间优化",
+        "路径选择",
+        "可靠性评估"
+      ],
+      "title_zh": "学习到的交通信息在电动汽车路径规划与充电中的运营价值",
+      "uncertainty": "相关性判断主要依据摘要与部分全文节选；摘要未给出实例规模、计算预算与训练开销等细节，全文节选不完整，因此对实验充分性与可复现性的判断存在不确定性；迁移到生产调度领域属于推测性关联，需进一步核实方法细节。",
+      "why_recommended": "该论文提供了在随机时变环境下把学习到的交通不确定性嵌入元启发式搜索并以样本外不可行率、运营损失等指标评估运营价值的完整分析框架，特别强调信息表示与决策灵活性、信息进入阶段之间的交互，对关注约束可行性、学习辅助搜索与不确定性下可靠优化的研究者具有方法借鉴价值。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-27T03:16:25.929011Z",
+      "input_hash": "85e030fcdad83283c604e8a263c26a0e0696d81f27d03fa9b79a6d94d22a610a",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "full_text"
+    }
+  },
   "e2fda94dc61f84186410e385f6362e71b104a43788acd8b51b22f081b1c32200": {
     "analysis": {
       "analysis": "作者通过区分一般情形与固定维度情形来分析问题：指出多种设定下复杂度可为 NP-Hard 或高效可解，并针对有界反向凸约束加多面体定义域的情形，引入 Boundary Hyperplane Cover 结构，利用该结构在固定维度且非线性反向凸集数量固定时给出多项式时间求解途径。",
@@ -133592,6 +134068,88 @@
       "model": "deepseek-v4-flash",
       "prompt_version": "optimization-analysis-v1",
       "reading_scope": "abstract"
+    }
+  },
+  "f36fc0efb1b0086a709a00bb552db9a8b8912f4fe142a054eea3828ed90cbbeb": {
+    "analysis": {
+      "analysis": "作者首先将HESS的MPC调度建模为MIQP；随后通过松弛二元充放电约束并添加辅助能量上界得到CQP，在充分成本权重条件下证明CQP唯一最优点满足充放电互补性，并利用两个CQP的最优值构造CQP与MIQP最优值差距的可计算界。进一步将预测器训练表述为闭环双层优化问题，利用约化KKT系统导出调度策略的保守映射以进行闭环反向传播，并给出渐近步长下的收敛性保证。",
+      "challenges": [
+        "充放电不能同时进行引入离散约束，使调度问题为MIQP，难以直接使用连续可微的决策聚焦学习层。",
+        "闭环 rollout 中的损失函数非光滑，需要设计保守梯度方法而非普通反向传播。",
+        "需要界定松弛CQP与原MIQP的最优值差距，以保证训练替代模型的可靠性。",
+        "训练需在有限计算预算内平衡 rollout 长度与更新开销，长时段闭环梯度计算代价高。"
+      ],
+      "corresponding_authors": [
+        "Changqing Wang"
+      ],
+      "evidence": [
+        {
+          "claim": "论文提出面向HESS MPC的闭环决策聚焦学习，训练预测器最小化实现运行成本，并考虑预测对当前动作与后续调度的影响。",
+          "location": "abstract",
+          "quote": "we propose closed-loop decision-focused learning (DFL) for MPC of HESS. A predictor is trained to minimize realized operating costs, accounting for how predictions affect executed control actions and, through state evolution, subsequent dispatch decisions."
+        },
+        {
+          "claim": "训练时以松弛充放电约束并添加辅助能量上界的CQP替代MIQP，并证明充分条件下CQP唯一最优点满足充放电互补性。",
+          "location": "abstract",
+          "quote": "We replace the mixed-integer dispatch problem with a convex quadratic program (CQP) obtained by relaxing charge–discharge constraints and adding an auxiliary energy upper bound. Under sufficient cost-weight conditions, the CQP has a unique optimal point which satisfies charge–discharge complementarity."
+        },
+        {
+          "claim": "作者推导了用于闭环反向传播的调度策略保守映射，以及CQP相对原问题最优值差距的可计算界。",
+          "location": "abstract",
+          "quote": "We derive a conservative mapping of this dispatch policy for backward propagation through the closed loop and a computable bound on the CQP's optimal-value gap to the original formulation."
+        },
+        {
+          "claim": "在MIT Supercloud的GPU功率轨迹上，DFL相对MSE训练的预测器显著降低平均实现调度成本。",
+          "location": "abstract",
+          "quote": "Simulations using held-out GPU power traces from MIT Supercloud show that DFL achieves a significant reduction in the mean realized dispatch cost relative to a predictor trained with mean squared error."
+        }
+      ],
+      "experiments": [
+        "数据：使用MIT Supercloud的GPU功率轨迹，100个训练、20个验证、20个测试的单节点BERT作业，两台GPU功率读数之和作为数据中心负荷代理。",
+        "基线：仅历史负荷的MSE预测器、状态感知的MSE预测器（用MIQP回放得到调度前状态）、5秒与60秒尾随均值预测器，以及实测负荷oracle。",
+        "主结果：主实验（K=60秒）下在相同MIQP MPC控制器中评估，DFL相对仅历史MSE预测器实现显著的平均实现调度成本降低；具体正文节选显示表IV中300秒服务节省约7.38%、600秒服务节省约8.25%。",
+        "rollout长度消融：K=1秒时成本比MSE高56%以上；K从60增至200秒，300秒与600秒服务的节省分别提高1.27与1.62个百分点，每次更新时间从3.73秒升至13.59秒；K=300秒时节省达8.88%与10.35%，每次更新19.04秒。",
+        "CQP代理效果：与MIQP最优值在99.17%的实例上差距在1e-6 CU以内，且单线程下CQP的中位和最大求解时间分别降低45.92%与88.57%。",
+        "重规划间隔、预测精度与调度性能的对比在节选中部分提及，但完整数值材料未给出。"
+      ],
+      "first_affiliation": "南方科技大学数学系（Qichao Cao）",
+      "insight": "通过松弛二元充放电约束并加入辅助能量上界，将混合整数调度问题替换为凸二次规划（CQP），在充分成本权重条件下该CQP具有满足充放电互补性的唯一最优点，且与原MIQP的最优值差距可用两个CQP界定，使得在闭环中构造可反向传播的保守映射成为可能。这样预测器训练目标从预测误差转向实际执行成本，同时兼顾了当前动作与后续状态演化。",
+      "limitations": [
+        "材料未提供作者明确陈述的局限；节选中的实验设置显示训练与评估在K=300秒时规划时域不同，但作者是否将其视为局限无法确认。"
+      ],
+      "method": [
+        "将HESS的MPC调度表述为MIQP，作为在线执行控制器。",
+        "训练时用CQP替代MIQP：松弛充放电二元限制并增加辅助能量上界；证明充分条件下CQP最优解唯一且满足充放电互补性。",
+        "建立CQP最优值与原MIQP最优值差距的可计算上界（基于两个CQP）。",
+        "将负荷预测器训练建模为闭环双层优化：预测影响调度动作，动作经执行与状态演化影响后续决策。",
+        "基于约化KKT系统推导调度策略的保守映射，用于非光滑闭环损失的反向传播，并设计小批量保守梯度算法；给出渐近步长下的收敛保证。",
+        "预测器为MLP结构：输入10维储能、电网与服务时间特征经10→32→16 tanh层编码，拼接405维负荷历史特征后接入64个GELU隐藏单元和20个softplus输出的预测头。",
+        "训练采用闭环rollout（主实验K=60秒，1秒重规划、20秒预测时域），以Adam优化；测试时预测器固定，由Gurobi求解20步MIQP在线执行。"
+      ],
+      "motivation": "现有负荷预测器通常独立于控制训练，预测误差降低并不必然带来运行成本降低。预测会影响当前执行的控制动作，并通过状态演化影响后续调度决策，因此需要在整个闭环 rollout 上训练预测器；而HESS调度中的离散充放电互补约束又使已有连续规划DFL方法无法直接应用。",
+      "primary_topic": "闭环决策聚焦学习与模型预测控制结合的储能调度",
+      "relation_to_research": "论文事实：该工作将学习与混合整数MPC闭环结合，用凸松弛替代离散调度以支持决策聚焦反向传播，并在储能调度上验证成本降低。与当前研究的关系：这是学习辅助优化与数学规划结合的直接案例，其“松弛离散互补约束—构造可微替代—闭环决策聚焦训练”的机制与生产调度中学习辅助搜索、学习型预测与调度耦合问题具有方法同构性；但论文本身不属于生产调度、流水车间或分布式制造。推测：若要迁移到柔性作业车间或生产运输协同，需要将离散决策（如机器-工序分配、运输批次）的互补/二元约束构造为具有紧松弛与唯一最优条件的替代模型，并在存在动态扰动与多目标约束时重新验证最优值差距界与训练稳定性。",
+      "relevance_score": 6,
+      "setting": "研究AI数据中心中混合储能系统（HESS）的充放电调度问题，目标是在有限控制时域内通过负荷预测平滑电网输入、降低实现运行成本，并使用模型预测控制滚动重规划；约束为离散的充放电互补限制，且不允许同时充放电；环境为以GPU功率轨迹为负荷的动态过程；关于负荷预测误差、先验分布等具体信息假设，材料仅部分说明，未见完整形式化描述。",
+      "tags": [
+        "决策聚焦学习",
+        "模型预测控制",
+        "混合储能系统",
+        "混合整数二次规划",
+        "凸二次规划松弛",
+        "保守梯度",
+        "负荷预测"
+      ],
+      "title_zh": "面向AI数据中心混合储能模型预测控制的闭环决策聚焦学习",
+      "uncertainty": "本次仅依据摘要与部分全文节选，缺少完整实验表、消融细节与作者明确局限陈述；表中部分数值依赖节选排版，DFL与各基线的完整比较结果未全部可见；跨领域迁移属于推测，需原文完整内容核实。",
+      "why_recommended": "对AI4OR研究者有借鉴价值：它展示了在含离散约束的调度问题中，如何用可证明的凸松弛与保守梯度实现闭环决策聚焦学习，并给出最优值差距界与收敛保证；其闭环比单纯“预测后调度”更贴近学习辅助运筹优化的研究关切，且实验报告了rollout长度的计算-收益权衡，有助于理解公平计算预算下的训练设计。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-27T03:16:28.945312Z",
+      "input_hash": "acb21dda7859916ffd891232a41a8be3555a493fe2f7e3ee3f4ade151b702a84",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "full_text"
     }
   },
   "f3b198fa1077e3d8782032fe966613f57e4ba0222fac2fb62ad26b31239c49d7": {
