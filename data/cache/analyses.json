@@ -46603,6 +46603,92 @@
       "reading_scope": "abstract"
     }
   },
+  "54752693f64bae008511ad545f2e91dfc1e14d21d5af2a3f7d63d79db75fa7e9": {
+    "analysis": {
+      "analysis": "作者利用图结构定义变量间的信息交换：图指定了哪些变量互为邻居，共享神经网络 f_θ 以自身及邻居状态 z_i 为输入输出更新量，并通过投影 Π 保持状态在可行域内。训练时从持久池 B 中抽取 (实例, 状态)，经扰动（温度 σζ 加投影）、破坏（重置部分单元）、重连（G→G'，保留状态）后展开 N 步，用最终读出分布 p(x^(N)) 的松弛能量 H_G(p(x^(N)))/Z_G 作为损失反传，再把最终状态（截断梯度）写回池中。推理时通过并行多次 rollout、niche-capped halving 限制相似解继续、仅更新被选中的单元并复用注意力权重与缓存投影来降低计算。",
+      "challenges": [
+        "需要无标签地训练一个多步迭代求解器，梯度须穿过 N 步 rollout（BPTT），并保持训练稳定",
+        "在不熟悉的图族上泛化，避免神经求解器的性能显著下降",
+        "在相同推理时间预算下与强采样/启发式基线公平比较",
+        "rollout 后期多数被选中的顶点保持原状态，单次改变仍需多次网络评估，计算效率受限"
+      ],
+      "corresponding_authors": [
+        "Idriss Malek"
+      ],
+      "evidence": [
+        {
+          "claim": "NCA-CO 让每个变量依据邻居状态用图中共享的小神经网络更新，并支持无标签训练与跨图族迁移",
+          "location": "abstract",
+          "quote": "We introduce Neural Cellular Automata for Combinatorial Optimization (NCA-CO), in which each variable updates its state based on its neighbors' states using a small neural network shared across the graph."
+        },
+        {
+          "claim": "训练通过对多步 rollout 末端期望目标值优化实现，允许造成最终能量更低的变差移动",
+          "location": "abstract",
+          "quote": "To train this neural rule without labels, we optimize the expected objective value at the end of a multi-step rollout, allowing worsening moves that contribute to a lower final energy."
+        },
+        {
+          "claim": "作者报告在 21 次时间匹配比较中 20 次达到最佳或并列最佳，且迁移到未见图族优于其他神经求解器",
+          "location": "abstract",
+          "quote": "Across seven benchmarks, NCA-CO achieves the best or joint-best result in 20 of 21 time-matched comparisons with the baselines. The learned rule also transfers better to unseen graph families than other neural solvers."
+        },
+        {
+          "claim": "研究动机是现有神经求解器不稳定超越强采样方法且在不熟悉图族上性能下降",
+          "location": "abstract",
+          "quote": "However, they do not consistently outperform strong sampling methods and can show a significant decrease in performance on unfamiliar graph families."
+        },
+        {
+          "claim": "作者明确承认 rollout 后期多数更新不改变赋值、单次改变仍需多次网络评估，且不提供最优性证明",
+          "location": "supplied_full_text",
+          "quote": "Late in a rollout, most vertices selected to update keep their current assignment."
+        }
+      ],
+      "experiments": [
+        "在 MaxCut、Minimum Dominating Set、Maximum Independent Set、Maximum Clique 四个任务上评估",
+        "与 DiffUCO、SDDS（rKL/fKL）、RLSA 等学习型/启发式求解器及 Gurobi、KaMIS（MIS）在匹配推理时间下比较，配置 NCA-CO fast/medium/slow 分别对齐 DiffUCO、SDDS、RLSA 的运行时",
+        "摘要报告：在 7 个基准、21 次时间匹配比较中，20 次取得最佳或并列最佳结果",
+        "迁移实验：以 BA-small 上训练的 MaxCut 模型在 ER、HK、WS、RR-3、RR-8、RGG、Gset 等未见图族上测试，报告 gap；摘要称其在 WS 与 RGG 上三档预算均取得低于 0.5% 的平均 gap，而扩散采样器在两族上均高于 5%",
+        "MIS 迁移实验报告 gap 与 opt. 指标（如 NCA-CO slow 在 RB-small 上 gap 0.15±0.12、opt. 96.8±2.6），但部分表格数据被截断，未完整呈现；训练开销与消融实验在节选中未完整说明"
+      ],
+      "first_affiliation": "Electrical and Computer Engineering, New York University, Tandon School of Engineering, New York, USA",
+      "insight": "贡献的核心不在于引入新模块，而在于把搜索本身写成所有顶点共享的小型神经更新规则，让 rollout 结束时的目标函数值作为无监督训练信号，从而允许中间出现使能量变差的移动以换取更低的最终能量；同时训练时从持久状态池出发做多步 BPTT，使规则学到的是跨多步的搜索动力学而非单步贪心，这解释了它为何能在给定推理预算下与强采样器竞争并在图族间迁移。",
+      "limitations": [
+        "作者明确指出：rollout 后期多数被选中的顶点保持当前赋值，有些步仅改变一个赋值、有些步不改变任何赋值，但每个被选中顶点仍需一次更新网络评估，因此单次改变可能要多次网络评估；贪心启发式或模拟退火有时能一步完成同样改变",
+        "作者指出 NCA-CO 返回解但不提供最优性证明",
+        "未来方向：用廉价启发式处理常规移动、仅在搜索停滞时使用学习规则，或学习每步应更新哪些顶点，以在保持解质量的同时降低 rollout 成本"
+      ],
+      "method": [
+        "局部神经规则：每个顶点以自身及邻居状态构成 z_i，共享小型网络 f_θ 输出状态增量，更新为 x_i(t+1)=Π(x_i(t)+m_i f_θ(z_i))，其中 m_i~Bern(p_fire) 决定该单元是否触发更新",
+        "无监督训练：优化多步 rollout 结束时的期望目标值（松弛能量 H_G(p(x^(N)))/Z_G），允许导致中间能量上升的移动",
+        "持久状态池训练：从池中抽样 (实例, 状态)，施加扰动、单元破坏与图重连，展开 N 步后反传更新 θ，并将最终状态截断写回池中",
+        "测试时的搜索与加速：并行执行 K 次 rollout、每步执行 D 步更新；用 niche-capped halving 淘汰相似解，仅更新触发单元并复用注意力权重与缓存投影",
+        "同一架构统一处理 MaxCut、MDS、MIS、MaxClique 四类任务，推理阶段通过改变 rollout 数 K 与步数 D 配置 fast/medium/slow 三档时间预算"
+      ],
+      "motivation": "传统启发式（贪心下降、模拟退火、Langevin 采样等）依赖手工设计的局部更新规则；现有神经求解器学习可行解分布，但并不能稳定超越强采样方法，且在不熟悉的图族上性能明显下降。作者因此探究：一个可学习的神经局部规则能否同时与传统启发式和神经求解器竞争，并更好地迁移到未见图族。",
+      "primary_topic": "用可学习局部规则（神经细胞自动机）求解图上的组合优化问题",
+      "relation_to_research": "论文事实：NCA-CO 直接研究学习型组合优化求解器，用共享神经局部规则展开 rollout 并以最终目标值为无监督信号，报告了与强采样器的公平时间预算比较和跨图族迁移结果，这属于学习辅助搜索/神经求解器方向的实质工作。迁移设想（推测）：其“共享局部更新规则 + rollout 末端目标信号 + 持久池训练”的机制在形式上可移植到生产调度中的局部邻域邻接结构（例如任务—机器—工序图上的局部决策），但需解决调度特有的可行性约束（工序先后、机器容量）如何通过投影式约束满足、以及面向流水/柔性作业车间的图构造与人工干预流程；论文没有涉及约束可行性的专门机制、动态扰动或能效多目标，因此迁移有效性未经作者验证。",
+      "relevance_score": 7,
+      "setting": "论文研究定义在无向图 G=(V,E) 上的组合优化问题，每个顶点携带一个变量 s_i（MaxCut 取 {-1,+1}，集合类问题取 {0,1}），目标是在满足任务特定约束的前提下最小化能量或目标函数；求解器需在固定实例上通过多步 rollout 搜索解，并在训练分布之外的图族上保持性能。环境被建模为图上的同步/异步状态更新过程，信息假设为仅使用顶点及其邻居的状态（局部邻域信息），不依赖解标签；任务是静态图实例，但训练池通过扰动、破坏、重连操作引入实例变化。",
+      "tags": [
+        "神经细胞自动机",
+        "组合优化",
+        "图优化",
+        "无监督学习",
+        "局部搜索",
+        "学习型求解器",
+        "迁移泛化"
+      ],
+      "title_zh": "用于组合优化的神经细胞自动机",
+      "uncertainty": "全文为节选，多处表格和正文被截断，训练开销、消融实验、基线实现的公平性细节以及 MDS/MaxCl 结果的完整数字无法核实；摘要宣称的 20/21 最佳结果与迁移结论为作者报告，未见完整实验设置，故相关性按“方法可迁移”评为 7 而非更高。",
+      "why_recommended": "该方法把“学习什么规则、在什么步数预算下搜索、如何跨分布迁移”作为核心问题，训练信号与推理预算对齐的做法对学习辅助搜索与神经求解器研究有参考价值；其明确讨论的推理成本瓶颈（后期多数更新无效）也为设计混合式“廉价启发式+学习规则”求解器提供启示。但若当前研究重心为生产调度、动态扰动或多目标约束，则需谨慎评估其迁移所需条件。"
+    },
+    "provenance": {
+      "analyzed_at": "2026-12-28T03:47:39.010518Z",
+      "input_hash": "3e6e020b46619e144f13f593805d4d9525013e71248a00f1b003f70d93b90401",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "full_text"
+    }
+  },
   "54a1148e242780a586e105a0dcb2db386b3fdb232e2561e6e2aaf1fc669c64be": {
     "analysis": {
       "analysis": "作者从直接法与直接多重打靶的转录结构出发，把阶段划分为区间网格，在每个区间上顺序求解初值问题，并用重置值定义打靶残差；通过把受时间索引的 Julia 表达式收集进评估网格并编译，处理多点评约束；再利用问题的时间结构，通过图着色计算稀疏雅可比与海森矩阵，并将专门应用（符号建模、反向模式微分规则、稀疏导数）以 Julia 包扩展方式条件加载。",
