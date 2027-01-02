@@ -106048,6 +106048,95 @@
       "reading_scope": "abstract"
     }
   },
+  "b26eedbc3a6291a528cc0696cc9368ac1d9251b30c7b04eb68ee58a6ac0e3ebf": {
+    "analysis": {
+      "analysis": "摘要表明作者从权重信号在编码—解码流程中的流动方式入手分析问题：指出权重仅在解码注入一次或在编码主导注入会造成上下文建模不足或信号稀释，并把偏好优化训练效率低归因于随机采样构造的解对信息量不足。摘要未给出更形式化的分析（如问题结构分解、下界或理论证明），材料未说明。",
+      "challenges": [
+        "权重向量与实例特征在编码、解码不同阶段的交互不充分，权重条件上下文建模受限",
+        "解码阶段权重信号被稀释，导致按权重生成的解偏离预期偏好",
+        "偏好优化训练依赖随机策略采样，解对信息量低、训练有效性差",
+        "在多目标解集质量（HV）与推理时间之间取得平衡"
+      ],
+      "corresponding_authors": [
+        "证据未提供"
+      ],
+      "evidence": [
+        {
+          "claim": "现有神经求解器在解码阶段注入权重一次或在编码阶段主导注入，分别导致权重条件上下文建模受限与解码权重信号稀释",
+          "location": "abstract",
+          "quote": "they either inject weights only once during decoding, limiting weight-conditioned context modeling, or primarily during encoding, causing weight-signal dilution during decoding"
+        },
+        {
+          "claim": "偏好优化依赖随机策略采样构造解对，解对信息量不足导致训练有效性低",
+          "location": "abstract",
+          "quote": "their preference optimization methods rely on stochastic policy sampling to construct solution pairs for training solvers, which often produces less informative pairs and thus leads to low training effectiveness"
+        },
+        {
+          "claim": "编码器包含两个注意力块与双阶段权重融合块，以促进实例特征与权重的交互",
+          "location": "abstract",
+          "quote": "we design an encoder layer with two attention blocks and our proposed Dual-Stage Weight Fusion block to facilitate harmonious interaction between instance features and weights"
+        },
+        {
+          "claim": "解码器引入即插即用的残差融合块以缓解权重信号稀释",
+          "location": "abstract",
+          "quote": "we further introduce a plug-and-play Residual Fusion block in the decoder to alleviate weight-signal dilution"
+        },
+        {
+          "claim": "WeCon在HV性能上与POCCO-W相当，推理时间约减少40%",
+          "location": "abstract",
+          "quote": "WeCon achieves HyperVolume (HV) performance comparable to the state-of-the-art (SOTA) mixture-of-experts solver POCCO-W, while requiring approximately 40% less inference time"
+        },
+        {
+          "claim": "WeCon-CCO采用增强解码器，取得最佳整体HV性能但推理时间增加",
+          "location": "abstract",
+          "quote": "the variant WeCon-CCO, which adopts an enhanced decoder, achieves the best overall HV performance with increased inference time"
+        }
+      ],
+      "experiments": [
+        "在四种MOCOP变体、不同问题规模和分布模式上进行实验",
+        "与SOTA混合专家求解器POCCO-W相比，WeCon取得相当的HyperVolume（HV）性能，同时推理时间约减少40%",
+        "变体WeCon-CCO采用增强解码器，取得最佳整体HV性能，但推理时间增加",
+        "消融研究验证了所有提出设计的贡献",
+        "摘要未说明具体基线清单、实例规模数值、约束可行性检查、训练开销、公平计算预算设置及泛化到未见分布的量化结果"
+      ],
+      "first_affiliation": "证据未提供",
+      "insight": "权重信号必须在编码与解码两个阶段持续且和谐地与实例特征交互，才能产生有信息量的权重条件上下文；同时，训练解对的质量而非数量决定了偏好优化的有效性。作者据此在编码器引入双阶段权重融合并在解码器引入残差融合以抑制权重稀释，再用构造高质量解的方式生成更具信息量的解对，从而在保持解集质量的同时降低推理开销。",
+      "limitations": [
+        "材料未说明"
+      ],
+      "method": [
+        "设计包含两个注意力块的编码器层，并引入所提出的双阶段权重融合块（Dual-Stage Weight Fusion），促进实例特征与权重之间的和谐交互，生成有信息量的权重条件上下文",
+        "在解码器中引入即插即用的残差融合块（Residual Fusion），缓解解码过程中的权重信号稀释",
+        "提出有效偏好优化（Effective Preference Optimization），通过构造高质量解生成更具信息量的解对以提升训练有效性",
+        "给出采用增强解码器的变体WeCon-CCO，以更多推理时间为代价追求更好的HV性能"
+      ],
+      "motivation": "现有面向MOCOP的神经求解器普遍采用基于分解的策略，将问题标量化为与不同权重向量关联的多个子问题，但存在两点不足：一是在解码阶段只注入一次权重，限制了权重条件上下文建模，或主要在编码阶段注入权重，导致解码阶段权重信号被稀释；二是偏好优化依赖随机策略采样构造训练解对，往往得到信息量不足的解对，训练效率低。",
+      "primary_topic": "多目标组合优化问题的权重条件神经求解",
+      "relation_to_research": "论文直接研究多目标组合优化的神经求解，属于AI4OR与学习辅助优化范畴。其分解—权重条件建模思路、编码/解码阶段权重融合机制以及基于高质量解构造的偏好优化，可迁移到多目标柔性作业车间调度、流水车间、分布式制造或多目标生产运输协同等问题：需将调度解编码为问题实例与解的图/序列表示，并把多目标（如完工时间、能耗、拖期）映射为权重向量进行分解。上述调度迁移属于推测，需要验证权重融合模块在调度约束满足与解码可行性方面的适配性，以及在公平计算预算下与进化算法、数学规划基线的比较。论文未涉及动态扰动、多智能体或大模型智能体。",
+      "relevance_score": 8,
+      "setting": "论文研究多目标组合优化问题（MOCOP）的神经求解：决策对象是一组非劣解（解集），目标是在多个冲突目标之间取得权衡并以HyperVolume等指标评价解集质量；核心策略是把MOCOP按权重向量分解为多个标量子问题并学习在给定权重条件下生成高质量解。摘要未说明具体约束形式、可行性与信息假设，也未明确问题是静态还是动态的；实验覆盖四种MOCOP变体、不同问题规模和分布模式。",
+      "tags": [
+        "多目标组合优化",
+        "神经求解器",
+        "分解策略",
+        "权重条件建模",
+        "偏好优化",
+        "注意力机制",
+        "进化算法与神经方法结合",
+        "AI4OR"
+      ],
+      "title_zh": "WeCon：一种用于多目标组合优化问题的高效权重条件神经求解器",
+      "uncertainty": "仅能依据标题与摘要判断：具体问题约束、实例规模数值、基线清单、训练开销、公平计算预算设置和泛化结果均未提供；文中未说明方法是否直接面向调度问题，因此与生产调度的关联主要是机制层面的可迁移性判断。",
+      "why_recommended": "对关注多目标组合优化与学习辅助搜索的研究者而言，该文给出了权重条件神经求解器在编码、解码与训练三个环节的系统性改进，并报告了在保持HV水平前提下显著降低推理时间的证据，为多目标调度中偏好引导的解集生成与训练解对构造提供了可借鉴的机制设计，且消融验证了各模块贡献。"
+    },
+    "provenance": {
+      "analyzed_at": "2027-01-02T03:58:17.020384Z",
+      "input_hash": "74d06a72a7b130ad128b93493c6c2c3090ee6a7ce820a1d942b6d09e7f746d57",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "abstract"
+    }
+  },
   "b2818c1521931c99abfdae77d82ad5b023c2909d602617c9ca4c889e46415470": {
     "analysis": {
       "analysis": "作者通过多智能体合成与模拟执行引擎结合，在生成阶段即进行约束检查，从而构建高质量训练语料；在微调阶段，采用上下文检索增强的目标，通过检索标准操作流程作为上下文，训练模型进行类比推理，同时设计噪声鲁棒目标以增强对检索结果的辨别力，从而提升泛化性能。",
@@ -142779,6 +142868,96 @@
       "model": "deepseek-v4-flash",
       "prompt_version": "optimization-analysis-v1",
       "reading_scope": "abstract"
+    }
+  },
+  "f160f0126240a37ab1130385f7885b7a223f94dd65de5e4b8e994ee23b769c20": {
+    "analysis": {
+      "analysis": "作者利用问题的组合结构：用覆盖设计保证每个像素集落在某个块中，再在聚焦集与层级构成的节点上做分支定界；对不可证明节点区分超分支（用覆盖设计细化聚焦集）与具体分支（移到上影集并层级加一）；并对每个输入先用动态规划在节点规模上选择估计时间最低的计划（起始层、初始节点覆盖设计、各规模的细化大小），估计时间超限则放弃。重实现上针对节点搜索与节点界代理两处做GPU向量化与融合核设计。",
+      "challenges": [
+        "l0球非凸导致线性松弛过松，逐盒检查在超过三个像素时不可行",
+        "五像素时组合数超过10^12，搜索空间巨大",
+        "节点界计算的核启动开销与重复系数读取",
+        "覆盖块生成与具体节点构建的二次复杂度",
+        "难节点依赖MILP求解器导致时间开销大"
+      ],
+      "corresponding_authors": [
+        "证据未提供"
+      ],
+      "evidence": [
+        {
+          "claim": "研究问题是l0少像素鲁棒性的组合验证",
+          "location": "abstract",
+          "quote": "Changing a few pixels can be enough to flip an image classifier's prediction. Proving that no such perturbation exists is a combinatorial problem"
+        },
+        {
+          "claim": "前作仍有12%实例未解决",
+          "location": "abstract",
+          "quote": "its evaluation took hundreds of GPU-hours and still left 12% of the instances unresolved"
+        },
+        {
+          "claim": "覆盖块生成向量化与Apriori连接降低复杂度",
+          "location": "abstract",
+          "quote": "uses an Apriori join for building the next level of concrete nodes, which reduces the complexity from quadratic to almost linear"
+        },
+        {
+          "claim": "融合核只读取一次仿射界系数",
+          "location": "abstract",
+          "quote": "it uses two fused kernels that read the coefficients of affine bounds only once, one for $\\ell_0$ concretization and one for ReLU back-substitution"
+        },
+        {
+          "claim": "输入盒分裂降低对MILP求解器的依赖",
+          "location": "abstract",
+          "quote": "it splits their input boxes, which considerably reduces the reliance on a mixed-integer programming solver"
+        },
+        {
+          "claim": "加速与未解决实例的改善",
+          "location": "abstract",
+          "quote": "8.2x faster in total running time. Among the 389 instances left unresolved by FocusBranch, FocusBranch 2 verifies 218 and refutes 29"
+        }
+      ],
+      "experiments": [
+        "在相同基准与GPU类型上，FocusBranch 2验证了FocusBranch能验证的全部实例",
+        "总运行时间加速8.2倍",
+        "在FocusBranch未解决的389个实例中，FocusBranch 2验证218个、反驳29个",
+        "基准包含13个网络，覆盖MNIST、Fashion-MNIST与CIFAR等数据集，其中仅7个实例为彩色图像",
+        "材料未说明与其它验证工具的对比、公平计算预算、训练开销与消融实验"
+      ],
+      "first_affiliation": "Simon Fraser University, Burnaby, Canada",
+      "insight": "贡献的有效性来自把验证流程中计算最重的两个环节（节点生成与节点界计算）改造成适合GPU的结构化并行：用覆盖块的向量化生成和Apriori式连接把具体节点扩展从二次复杂度降为近似线性；用只读一次仿射界系数的融合核函数完成l0具体化与ReLU反代；并对剩余困难节点做输入盒分裂以降低对MILP求解器的依赖。",
+      "limitations": [
+        "材料未提供作者明确陈述的局限；仅提到剪枝、区间界与稀疏核假设激活函数为ReLU，扩展其它激活需另行实现"
+      ],
+      "method": [
+        "节点搜索：在GPU上向量化覆盖块生成器，并用Apriori连接构建下一层具体节点，复杂度由二次降为近似线性",
+        "节点界代理：两个融合核函数仅读取一次仿射界系数，分别做l0具体化和ReLU反代",
+        "沿用稀疏反代、稳定神经元剪枝与区间界",
+        "难节点求解：对输入盒做分裂，显著减少对MILP求解器的依赖",
+        "系统结构：verifier负责规划与调度搜索，GPU worker持有网络与输入盒、做节点界与超分支，MILP worker用Gurobi处理第epsilon层未知具体节点",
+        "搜索循环优先处理最小节点，池满时按批取；结束时合并多种规模节点以减少核启动开销；搜索在首个反例处停止"
+      ],
+      "motivation": "既有的FocusBranch通过节点上的分支定界验证了比更早工具更多的实例，但评估耗费数百GPU小时且仍有12%实例未解决，因此需要重工程化实现以加速验证流程的各个阶段。",
+      "primary_topic": "神经网络l0少像素鲁棒性形式化验证的GPU加速",
+      "relation_to_research": "论文本身是神经网络形式化验证与GPU系统实现，不是优化求解方法研究，与智能优化、生产调度、强化学习或智能体优化的直接关联很弱。推测层面，其分支定界调度、先深度后宽度以减少节点池规模、融合核减少重复读取、用输入分裂降低MILP依赖、用规划器估计节点代价选择搜索计划等机制，可能对学习辅助搜索或混合整数规划加速有借鉴价值；但迁移到生产调度需要重新构造覆盖/细化算子、保证调度约束可行性的界代理以及对应的时间估计模型，作者并未涉及这些。",
+      "relevance_score": 2,
+      "setting": "研究问题是对图像分类器在l0少像素扰动球内保持标签的形式化验证：给定输入图像和像素预算，判定所有至多改变指定数量像素的图像是否都不会翻转预测；决策对象是验证搜索中节点（聚焦像素集与层级的组合）的划分与求解；约束来自l0球非凸且可组合爆炸（五像素即超过10^12个集合）以及时间限制；信息假设是网络结构与输入有效范围已知，节点时间通过采样规划得到；环境是离线静态验证基准，未涉及动态扰动。",
+      "tags": [
+        "神经网络验证",
+        "l0鲁棒性",
+        "分支定界",
+        "GPU加速",
+        "混合整数规划",
+        "覆盖设计"
+      ],
+      "title_zh": "FocusBranch 2：GPU上的快速少像素鲁棒性验证",
+      "uncertainty": "全文为节选，缺少实验表格、对比基线与计算预算细节，无法判断加速是否在公平预算下获得；未提供通讯作者信息；与优化求解领域的迁移属推测而非作者结论。",
+      "why_recommended": "对当前研究主题相关性低，仅在‘分支定界+混合整数规划+GPU并行’的求解器工程与代价估计式规划上有间接参考价值；若研究重点在生产调度或AI4OR的学习型求解机制，本文优先级不高。"
+    },
+    "provenance": {
+      "analyzed_at": "2027-01-02T03:57:38.283519Z",
+      "input_hash": "ab7668f44d730e30cdeb9f4bfcef02f7edc10afbdb8d514f6792434b67130097",
+      "model": "deepseek-v4-flash",
+      "prompt_version": "optimization-analysis-v1",
+      "reading_scope": "full_text"
     }
   },
   "f173a893458b2efcecf6b2bcd0b357c1244bee2a5bc91ff44818a3374f224b18": {
